@@ -22,6 +22,14 @@ namespace FChatDicebot.Tests.Unit
         private int _setProfileCalls;
         private int _changeCurrencyCalls;
 
+        // In-memory stand-in for the Identifiers collection, keyed by category.
+        private readonly Dictionary<string, string[]> _words = new Dictionary<string, string[]>
+        {
+            { "monster", new[] { "harpy", "slime", "darkangel" } },
+            { "object", new[] { "statue", "trinket" } },
+            { "attire", new[] { "latex", "trinket" } },
+        };
+
         private RandomEventEngine NewEngine(int seed = 12345, Action<string> log = null)
         {
             return new RandomEventEngine(
@@ -37,6 +45,7 @@ namespace FChatDicebot.Tests.Unit
                     if (p.currencies.ContainsKey(key)) p.currencies[key] += amount;
                     else p.currencies[key] = amount;
                 },
+                category => _words.TryGetValue(category, out var words) ? words : new string[0],
                 new Random(seed),
                 log);
         }
@@ -129,9 +138,9 @@ namespace FChatDicebot.Tests.Unit
             {
                 label = "test",
                 weight = 1,
-                // Contains every possible KeywordPool word, so whichever one gets rolled is
+                // Contains every word the engine could pick, so whichever one gets rolled is
                 // "coincidentally" present here even though there's no {keyword} placeholder.
-                announceText = "The air smells of rose, velvet, candle, satin, amber, ivory, ribbon, lace, ember, petal, feather, crimson, violet, honey, pearl, and thorn.",
+                announceText = "A harpy, a slime and a darkangel walk into a bar.",
                 responseType = RandomEventEngine.ResponseTypeKeyword,
                 responseWindowSeconds = 60,
                 winnerRule = RandomEventEngine.WinnerRuleFirstValid,
@@ -144,6 +153,71 @@ namespace FChatDicebot.Tests.Unit
             var ae = engine.ForceOpen(Channel, ev, DateTime.UtcNow);
 
             Assert.Contains("!random " + ae.Keyword, ae.AnnounceText);
+        }
+
+        private HashSet<string> KeywordsRolled(params string[] wordCategories)
+        {
+            var engine = NewEngine();
+            var ev = EventWith(RandomEventEngine.ResponseTypeKeyword, RandomEventEngine.WinnerRuleFirstValid);
+            ev.wordCategories = wordCategories;
+            return new HashSet<string>(Enumerable.Range(0, 200)
+                .Select(_ => engine.ForceOpen(Channel, ev, DateTime.UtcNow).Keyword));
+        }
+
+        [Fact]
+        public void Keyword_NoCategories_DrawsFromMonsters()
+        {
+            Assert.True(KeywordsRolled(null).SetEquals(_words["monster"]));
+            Assert.True(KeywordsRolled().SetEquals(_words["monster"]));
+        }
+
+        [Fact]
+        public void Keyword_NamedCategories_DrawFromAllOfThemAndNothingElse()
+        {
+            Assert.True(KeywordsRolled("object").SetEquals(new[] { "statue", "trinket" }));
+            Assert.True(KeywordsRolled(" Object ", "attire").SetEquals(new[] { "statue", "trinket", "latex" }));
+        }
+
+        [Fact]
+        public void Keyword_CategoryWithNoWords_FallsBackToMonsters()
+        {
+            Assert.True(KeywordsRolled("objcet").SetEquals(_words["monster"]));
+        }
+
+        [Fact]
+        public void Validation_Keyword_IgnoresSpaces()
+        {
+            _words["monster"] = new[] { "darkangel" };
+            var engine = NewEngine();
+            var ae = engine.ForceOpen(Channel, EventWith(RandomEventEngine.ResponseTypeKeyword, RandomEventEngine.WinnerRuleFirstValid), DateTime.UtcNow);
+
+            Assert.Contains("!random darkangel", ae.AnnounceText);
+            Assert.True(engine.IsValidArg(ae, "Dark Angel"));
+            Assert.False(engine.IsValidArg(ae, "dark"));
+            Assert.False(engine.IsValidArg(ae, ""));
+        }
+
+        [Fact]
+        public void Tick_NoWordsAnywhere_SkipsTheEventAndLogsWhy()
+        {
+            _words.Clear();
+            var logs = new List<string>();
+            var engine = NewEngine(log: logs.Add);
+            var events = new List<RandomEvent> { EventWith(RandomEventEngine.ResponseTypeKeyword, RandomEventEngine.WinnerRuleFirstValid) };
+            var t0 = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            engine.Tick(Channel, t0, () => events);
+            var due = t0.AddHours(RandomEventEngine.IntervalMaxHours + 1);
+            engine.RecordActivity(Channel, due);
+
+            Assert.Empty(engine.Tick(Channel, due, () => events));
+            Assert.False(engine.HasActiveEvent(Channel));
+            Assert.Contains(logs, l => l.Contains("no words were found"));
+            Assert.DoesNotContain(logs, l => l.Contains("no events are authored"));
+
+            // Rescheduled rather than retried on every tick.
+            logs.Clear();
+            engine.Tick(Channel, due.AddSeconds(10), () => events);
+            Assert.Empty(logs);
         }
 
         [Fact]

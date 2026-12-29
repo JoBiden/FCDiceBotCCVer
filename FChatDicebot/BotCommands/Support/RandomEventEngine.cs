@@ -67,18 +67,16 @@ namespace FChatDicebot.BotCommands.Support
         public const string WinnerRuleNth = "nth";
         public const string WinnerRuleRandom = "random";
 
-        // Pool of simple tokens used to randomize the "keyword" anti-snipe arg per fire.
-        public static readonly string[] KeywordPool = new string[]
-        {
-            "rose", "velvet", "candle", "satin", "amber", "ivory", "ribbon", "lace",
-            "ember", "petal", "feather", "crimson", "violet", "honey", "pearl", "thorn",
-        };
+        // Identifier category the "keyword" anti-snipe word is drawn from when an event names no
+        // wordCategories of its own, or names only categories that turn out to hold no words.
+        public const string DefaultWordCategory = "monster";
 
         private readonly object _lock = new object();
         private readonly Random _rng;
         private readonly Func<string, Profile> _getProfile;
         private readonly Action<string, Profile> _setProfile;
         private readonly Action<string, string, int> _changeCurrency;
+        private readonly Func<string, IEnumerable<string>> _getWordsInCategory;
         // Optional diagnostic sink (prod: Console + Utils.AddToLog; tests: capture list; may be
         // null). Used only for operator-facing scheduler diagnostics (quiet-arm, no-events) —
         // never for player-facing channel text.
@@ -98,12 +96,17 @@ namespace FChatDicebot.BotCommands.Support
         /// mutating the currency on the loaded profile and persisting it with the whole-profile
         /// save (the pre-B12-2 behavior, kept only as a degraded mode for a caller that has no
         /// atomic path).</param>
+        /// <param name="getWordsInCategory">Every identifier name in a category — the words a
+        /// "keyword" event can ask for. Prod reads the Identifiers collection, tests a dictionary.
+        /// Only called when a keyword event is actually firing.</param>
         public RandomEventEngine(Func<string, Profile> getProfile, Action<string, Profile> setProfile,
-            Action<string, string, int> changeCurrency, Random rng = null, Action<string> log = null)
+            Action<string, string, int> changeCurrency, Func<string, IEnumerable<string>> getWordsInCategory,
+            Random rng = null, Action<string> log = null)
         {
             _getProfile = getProfile;
             _setProfile = setProfile;
             _changeCurrency = changeCurrency;
+            _getWordsInCategory = getWordsInCategory;
             _rng = rng ?? new Random();
             _log = log;
         }
@@ -215,7 +218,7 @@ namespace FChatDicebot.BotCommands.Support
                             RescheduleLocked(key, utcNow);
                             if (fired != null)
                                 output.Add(fired.AnnounceText);
-                            else
+                            else if (events == null || events.Count == 0)
                                 Log("[random-events] " + channel + ": a fire came due in an active channel but no events are authored (RandomEvents collection is empty); nothing posted, rescheduled for the next interval.");
                         }
                     }
@@ -451,7 +454,8 @@ namespace FChatDicebot.BotCommands.Support
         // ============================ Firing / materialization ============================
 
         // Assumes the instance lock is held. Picks an event by weight, materializes the
-        // per-fire anti-snipe state, stores it active, and returns it (null if no events).
+        // per-fire anti-snipe state, stores it active, and returns it (null if there are no events,
+        // or if a keyword event has no word to ask for).
         private ActiveRandomEvent OpenEventLocked(string key, string channel, List<RandomEvent> events, DateTime utcNow)
         {
             RandomEvent chosen = SelectByWeight(events, _rng);
@@ -472,7 +476,12 @@ namespace FChatDicebot.BotCommands.Support
             switch (type)
             {
                 case ResponseTypeKeyword:
-                    ae.Keyword = KeywordPool[_rng.Next(KeywordPool.Length)];
+                    ae.Keyword = PickKeyword(chosen);
+                    if (ae.Keyword == null)
+                    {
+                        Log("[random-events] " + channel + ": skipped \"" + chosen.label + "\" because no words were found in its categories or in \"" + DefaultWordCategory + "\".");
+                        return null;
+                    }
                     announce = Substitute(template, ae.Keyword, "", windowSeconds);
                     // Check whether the *template* actually used the {keyword} placeholder
                     // (B12-4), not whether the substituted output happens to contain the
@@ -499,6 +508,28 @@ namespace FChatDicebot.BotCommands.Support
             ae.AnnounceText = announce;
             _active[key] = ae;
             return ae;
+        }
+
+        // The word a keyword event asks for: any identifier across the event's wordCategories,
+        // falling back to DefaultWordCategory. Null when neither holds a single word.
+        private string PickKeyword(RandomEvent ev)
+        {
+            List<string> words = WordsIn(ev.wordCategories);
+            if (words.Count == 0)
+                words = WordsIn(new[] { DefaultWordCategory });
+            return words.Count == 0 ? null : words[_rng.Next(words.Count)];
+        }
+
+        // Distinct, so a word sitting in two of the event's categories isn't twice as likely.
+        private List<string> WordsIn(IEnumerable<string> categories)
+        {
+            if (categories == null || _getWordsInCategory == null) return new List<string>();
+            return categories
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .SelectMany(c => _getWordsInCategory(c.Trim().ToLowerInvariant()) ?? Enumerable.Empty<string>())
+                .Where(w => !string.IsNullOrWhiteSpace(w))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         // ============================ Scheduling (lock-held) ============================
@@ -758,7 +789,9 @@ namespace FChatDicebot.BotCommands.Support
             switch (type)
             {
                 case ResponseTypeKeyword:
-                    return string.Equals(trimmed, ae.Keyword, StringComparison.OrdinalIgnoreCase);
+                    // Spaces are ignored: identifiers are run together ("darkangel"), and a
+                    // resident who types it as two words has still clearly read the prompt.
+                    return string.Equals(WithoutSpaces(trimmed), WithoutSpaces(ae.Keyword), StringComparison.OrdinalIgnoreCase);
                 case ResponseTypeChallenge:
                     return string.Equals(trimmed, ae.ChallengeAnswer, StringComparison.OrdinalIgnoreCase);
                 default: // "none" ignores the arg entirely
@@ -772,6 +805,11 @@ namespace FChatDicebot.BotCommands.Support
         {
             if (profile.characteristics == null) profile.characteristics = new Dictionary<string, string>();
             profile.characteristics[CorruptionProcessor.CorruptionCharacteristicKey] = value.ToString();
+        }
+
+        private static string WithoutSpaces(string text)
+        {
+            return (text ?? "").Replace(" ", "");
         }
 
         private static void GenerateChallenge(Random rng, out string problem, out string answer)

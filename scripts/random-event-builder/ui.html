@@ -192,7 +192,7 @@
           <label>Response type</label>
           <select id="f_responseType">
             <option value="none">none — any !random counts</option>
-            <option value="keyword">keyword — must repeat a random word</option>
+            <option value="keyword">keyword — must repeat a random word from the database</option>
             <option value="challenge">challenge — must solve a small sum</option>
           </select>
         </div>
@@ -212,6 +212,12 @@
         <div class="field num" id="winnerNField" style="display:none">
           <label>N</label>
           <input id="f_winnerN" type="number" min="1" value="3">
+        </div>
+      </div>
+      <div class="row" id="wordCategoriesField">
+        <div class="field grow2">
+          <label>Word categories (blank = monster)</label>
+          <input id="f_wordCategories">
         </div>
       </div>
       <div class="hint" id="ruleHint" style="margin-bottom:6px"></div>
@@ -265,7 +271,7 @@
 
 // ============================ state ============================
 
-var catalogs = { currencies: [], trainings: [], curses: [], keywordPool: [], rewardTypes: [],
+var catalogs = { currencies: [], trainings: [], curses: [], wordsByCategory: {}, defaultWordCategory: 'monster', rewardTypes: [],
                  conditionStats: [], conditionStatsNeedingKey: [] };
 var events = [];
 var current = null;        // working copy being edited
@@ -345,7 +351,7 @@ function selectEvent(label) {
 function newEvent() {
   current = {
     label: '', categories: [], weight: 10, announceText: '',
-    responseType: 'keyword', responseWindowSeconds: 60,
+    responseType: 'keyword', wordCategories: [], responseWindowSeconds: 60,
     winnerRule: 'allInWindow', winnerN: 0,
     outcomes: [{ weight: 1, resultText: '', rewards: [], conditions: [] }]
   };
@@ -379,6 +385,7 @@ function loadForm() {
   setVal('f_categories', (current.categories || []).join(', '));
   setVal('f_announce', current.announceText);
   setVal('f_responseType', current.responseType || 'none');
+  setVal('f_wordCategories', (current.wordCategories || []).join(', '));
   setVal('f_window', current.responseWindowSeconds);
   setVal('f_winnerRule', current.winnerRule || 'firstValid');
   setVal('f_winnerN', current.winnerN > 0 ? current.winnerN : 3);
@@ -391,7 +398,7 @@ function loadForm() {
 function setVal(id, v) { document.getElementById(id).value = v == null ? '' : v; }
 
 ['f_label', 'f_weight', 'f_categories', 'f_announce', 'f_responseType',
- 'f_window', 'f_winnerRule', 'f_winnerN'].forEach(function (id) {
+ 'f_wordCategories', 'f_window', 'f_winnerRule', 'f_winnerN'].forEach(function (id) {
   document.getElementById(id).addEventListener('input', refresh);
 });
 
@@ -403,6 +410,8 @@ function collect() {
     weight: num('f_weight', 10),
     announceText: document.getElementById('f_announce').value.trim(),
     responseType: document.getElementById('f_responseType').value,
+    wordCategories: document.getElementById('f_wordCategories').value
+      .split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean),
     responseWindowSeconds: num('f_window', 60),
     winnerRule: document.getElementById('f_winnerRule').value,
     winnerN: document.getElementById('f_winnerRule').value === 'nth' ? num('f_winnerN', 1) : 0,
@@ -677,6 +686,18 @@ function rewardRow(outcome, r, ri) {
 
 // ============================ engine-mirroring preview ============================
 
+// Mirrors RandomEventEngine.PickKeyword's pool: every distinct word across the event's word
+// categories, or the default category when those hold none. A mistyped category therefore shows
+// up here as monster words, exactly as it would in the channel.
+function wordPool(doc) {
+  var byCategory = catalogs.wordsByCategory || {};
+  var words = [];
+  (doc.wordCategories || []).forEach(function (c) {
+    (byCategory[c] || []).forEach(function (w) { if (words.indexOf(w) < 0) words.push(w); });
+  });
+  return words.length ? words : (byCategory[catalogs.defaultWordCategory] || []);
+}
+
 function refresh() {
   if (!current) return;
   var doc = collect();
@@ -684,11 +705,13 @@ function refresh() {
 
   document.getElementById('winnerNField').style.display =
     doc.winnerRule === 'nth' ? '' : 'none';
+  document.getElementById('wordCategoriesField').style.display =
+    doc.responseType === 'keyword' ? '' : 'none';
 
   var hints = {
     none: 'Any <b>!random</b> during the window counts — no argument needed.',
-    keyword: 'The engine picks a random word from its pool (' +
-      (catalogs.keywordPool || []).slice(0, 5).join(', ') + ', …) each time this fires. ' +
+    keyword: 'The engine picks a random word from the chosen categories (' +
+      wordPool(doc).slice(0, 5).join(', ') + ', …) each time this fires. ' +
       'Use <b>{keyword}</b> in the announcement to place it; if you don’t, the engine auto-appends ' +
       'a [sub]Quick, !random WORD to take part![/sub] instruction line.',
     challenge: 'The engine generates a small sum like “4 + 7”. Use <b>{challenge}</b> to place it; ' +
@@ -759,7 +782,7 @@ function rewardPredicate(r) {
 
 function renderPreview(doc) {
   var windowSecs = doc.responseWindowSeconds > 0 ? doc.responseWindowSeconds : 60;
-  var kw = (catalogs.keywordPool || ['velvet'])[1] || 'velvet';
+  var kw = wordPool(doc)[0] || 'harpy';
   var challenge = '4 + 7';
 
   var announce = doc.announceText

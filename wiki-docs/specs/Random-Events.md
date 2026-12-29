@@ -32,6 +32,7 @@ public class RandomEvent
     public int weight { get; set; }              // selection weight among eligible events
     public string announceText { get; set; }      // posted to the channel when the event fires
     public string responseType { get; set; }      // "none" | "keyword" | "challenge"
+    public string[] wordCategories { get; set; }  // identifier categories a "keyword" event draws from
     public int responseWindowSeconds { get; set; } // how long !random is accepted (e.g. 60)
     public string winnerRule { get; set; }         // "firstValid" | "allInWindow" | "nth" | "random"
     public int winnerN { get; set; }               // for "nth": which responder wins (e.g. 4)
@@ -57,7 +58,7 @@ public class EventReward
 
 **Response types (B12.3 — "depends on the event, could be any of the three"):**
 - `none` — `!random` with no arg participates.
-- `keyword` — `announceText` instructs the user to include a token; only `!random <token>` (matched case-insensitively) counts. The token is chosen per-fire (so it can be randomized) and held in the active-event state. Defeats pre-typed snipes.
+- `keyword` — `announceText` instructs the user to include a token; only `!random <token>` (matched case-insensitively) counts. The token is chosen per-fire (so it can be randomized) and held in the active-event state. Defeats pre-typed snipes. See [Where the word comes from](#where-the-word-comes-from).
 - `challenge` — a tiny generated problem (e.g. a small sum); the user submits the answer as the arg. Generated per-fire; expected answer held in active-event state.
 
 > **As-built design change (owner, 2026-07-01): the third response type ("delay" — reject responses before a randomized minimum time after the fire) was dropped.** The anti-snipe protection is entirely the keyword/challenge itself — you can't pre-type an answer you don't yet know. A pure time-gate would instead penalize residents who genuinely react fast and correctly, which isn't the goal. So `responseType` is now exactly `none` | `keyword` | `challenge`, and an invalid response is always just nudged (never time-gated) with no attempt consumed.
@@ -157,7 +158,7 @@ Per-channel opt-in + a tick handler parallel to `HandleFutureMessagesTick`:
 ## Tests
 
 - **Selection:** weighted event pick is deterministic under a seeded RNG; category filter respected.
-- **Response validation:** `keyword` accepts only the matching token (case-insensitive) and rejects others; `challenge` accepts only the correct answer; `none` accepts a bare `!random`.
+- **Response validation:** `keyword` accepts only the matching token (ignoring case and spaces) and rejects others; `challenge` accepts only the correct answer; `none` accepts a bare `!random`.
 - **Winner rules:** `firstValid` resolves on the first valid response; `nth` selects exactly the N-th; `allInWindow` grants every valid responder; `random` picks among valid responders (seeded); duplicate responses from one user ignored.
 - **Reward application:** each `type` mutates the right store by the rolled amount (currency add; training clamp 0–100; title added once; corruption up / purity down; curse added; `none` no write); profile saved once.
 - **Multi-winner resolution:** an outcome's `{winners}` placeholder substitutes every winner's tag with no reward line appended when nothing was granted; winners who receive identical reward fragments are combined onto one grouped line with the correct singular/plural verb.
@@ -185,7 +186,7 @@ All framework strings live as `const`s on `RandomEventEngine` (search `// Framew
   - *Already responded* (`AlreadyRespondedMessage`): "You can't participate twice! Wait for next event."
   - *Accepted, waiting* (`AcceptedWaitMessage`, PM'd, non-firstValid): "You're in! We'll announce the results once everyone has had some time to join."
   - *No winner / window closed* (`NoWinnerMessage`): "Time's up for now. Until next time~"
-  - *Auto-appended anti-snipe hint* (when `announceText` omits the `{keyword}`/`{challenge}` placeholder): `[sub]Quick, [b]!random rose[/b] to take part![/sub]`
+  - *Auto-appended anti-snipe hint* (when `announceText` omits the `{keyword}`/`{challenge}` placeholder): `[sub]Quick, [b]!random harpy[/b] to take part![/sub]`
   - *Win line*: `[user]Name[/user] receives [b]5 rosequartz[/b] and the title ·Lucky·!` for a single winner. Beyond this, all other resolution text is event-authored — see *Multi-winner resolution* below.
 - **Tuning numbers** (all `const` on `RandomEventEngine`): jitter `IntervalMinHours=6`/`IntervalMaxHours=8`; `ActivityWindowMinutes=15`; `WakeDelayMaxMinutes=10` (post-wake hold for an armed channel — **must stay below `ActivityWindowMinutes`** so a lone wake message still counts as active when the delay elapses); `DefaultResponseWindowSeconds=60` (used only when an event leaves `responseWindowSeconds` at 0). Per-reward magnitude ranges are authored per-event (engine just rolls `min..max` inclusive). Scheduler scan throttle `BotMain.RandomEventScanIntervalSeconds=10`.
 - **Invalid `!random` does NOT consume the attempt** — a wrong keyword/answer gets a PM nudge and the resident can retry immediately. There is no time-based rejection (see the dropped `delay` type above): the anti-snipe value is entirely in needing the right token/answer, so a genuinely quick, correct response should never be filtered out.
@@ -198,6 +199,15 @@ All framework strings live as `const`s on `RandomEventEngine` (search `// Framew
 ## Authoring events
 
 Events live only in the `RandomEvents` collection, so the database is the place to see the current pool. The first one, "Cutie says {word}", is a `keyword` / `allInWindow` event that grants the `Cutie` title to everyone who repeats the word in time. Add more with `scripts/random-event-builder`. The scheduler picks among all of them by `weight`, with no code change or deploy. More variety is always welcome; see [Feature-Requests](../Feature-Requests.md).
+
+## Where the word comes from
+
+Approved by the owner 2026-12-29, replacing a fixed word list in code. A `keyword` event asks for an identifier from the database, so new identifiers join the pool with no code change.
+
+- **Default category:** `monster` (`RandomEventEngine.DefaultWordCategory`). The whole identifier catalog is deliberately not used, because some names read oddly as an announced word ("it", "nothing").
+- **Per-event categories:** the optional `wordCategories` array names the identifier categories to draw from instead. A word in several of them is no likelier than any other. This is separate from `categories`, which groups the events themselves.
+- **Shown as typed:** the announcement uses the identifier's `type`, never its `displayText`, because the resident has to type what they see. Matching ignores case and spaces, so "dark angel" answers `darkangel`.
+- **No words found:** the event falls back to the default category. If that is empty too, the event is skipped and logged, and the channel waits for its next interval.
 
 ## Winner conditions and the `invert` reward (shipped 2026-08-30)
 
