@@ -8,7 +8,7 @@ using Xunit;
 namespace FChatDicebot.Tests.Unit
 {
     /// <summary>
-    /// Tests for the atomic guarded-debit primitive (FIX_SPEC.md Phase 1a) and the
+    /// Tests for the atomic guarded-debit primitive and the
     /// targeted collectibles write it accompanies (Phase 1e). These are the choke-point
     /// tests: everything that routes currency through TryDebitCurrency inherits the
     /// zero-floor and no-mint guarantees asserted here.
