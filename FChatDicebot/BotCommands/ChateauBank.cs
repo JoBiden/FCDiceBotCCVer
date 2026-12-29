@@ -23,7 +23,7 @@ namespace FChatDicebot.BotCommands
             ShortDescription = "See what currencies you or another resident have accumulated";
             LongDescription = "View the currencies stored in the Chateau's vault for yourself or another resident. Currencies don't have any inherent value beyond the worth other residents place in it.";
             Usage = "!bank\nor\n!bank [noparse][user]NameInUserTag[/user][/noparse]";
-            RelatedCommands = new string[] { "work", "volunteer", "employ"};
+            RelatedCommands = new string[] { "work", "volunteer", "employ", "collection" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = null;
@@ -133,41 +133,41 @@ namespace FChatDicebot.BotCommands
                         .OrderBy(kv => kv.Key)
                         .Select(kv => ReadoutText.Row(Utils.Capitalize(kv.Key), ReadoutText.Num(kv.Value)))
                         .ToList();
-                    bankText += ReadoutText.InlineSection("In the vault", ReadoutDomain.Economy, currencyCells)
+                    bankText += ReadoutText.InlineSection("Currencies", ReadoutDomain.Economy, currencyCells)
                         .TrimEnd('\n');
                 }
 
-                // Bottles live outside the vault, so they hang off both branches: a resident with
+                // Collectibles aren't currency, so they hang off both branches: a resident with
                 // no currency but a full collection was previously told they owned nothing.
-                string collectionLine = BuildCollectionLine(profile, ownAccount);
-                if (!string.IsNullOrEmpty(collectionLine))
+                string collectionLines = BuildCollectionLines(profile, ownAccount);
+                if (!string.IsNullOrEmpty(collectionLines))
                 {
-                    bankText += "\n" + collectionLine;
+                    bankText += "\n" + collectionLines;
                 }
             }
             bot.SendPrivateMessage(bankText, characterName);
         }
 
         /// <summary>
-        /// One-line summary of the resident's bottle collection, pointing at !collection for the
-        /// detail. Empty string when they hold nothing, so an untouched collection adds no noise.
+        /// One line per collectible type the resident holds, each under its own header, pointing at
+        /// !collection for the detail. Empty string when they hold nothing, so an untouched
+        /// collection adds no noise. Reads <see cref="CollectionSections"/> so a new type shows up
+        /// here without an edit.
         /// </summary>
-        public static string BuildCollectionLine(Profile profile, bool ownAccount)
+        public static string BuildCollectionLines(Profile profile, bool ownAccount)
         {
-            if (profile == null || profile.collectibles == null) return string.Empty;
-            int full = CollectionInventory.OfType<MilkBottle>(profile).Count(b => !b.IsEmpty);
-            int empty = CollectionInventory.OfType<MilkBottle>(profile).Count(b => b.IsEmpty);
-            if (full == 0 && empty == 0) return string.Empty;
+            if (CollectionInventory.IsEmpty(profile)) return string.Empty;
 
-            var pieces = new List<string>();
-            if (full > 0) pieces.Add(ReadoutText.Num(full) + " bottle" + (full == 1 ? "" : "s"));
-            if (empty > 0) pieces.Add(ReadoutText.Num(empty) + " empt" + (empty == 1 ? "y" : "ies"));
-            string held = string.Join(" and ", pieces);
+            string lines = string.Concat(CollectionSections.InPrintOrder.Select(s =>
+                ReadoutText.InlineSection(s.Header, ReadoutDomain.Economy, s.TallyCells(profile))));
+            if (lines.Length == 0) return string.Empty;
+            if (!ownAccount) return lines.TrimEnd('\n');
 
-            // Bottles sit outside the vault, so they get their own section rather than trailing
-            // the currency line as loose prose.
-            return ReadoutText.Section("Held personally", ReadoutDomain.Economy) + " " + held
-                + (ownAccount ? "\n" + ReadoutText.Footer("Use !collection to look them over, or !sell to trade them in.") : "");
+            // Panties can't be sold, so !sell is only worth mentioning to someone holding bottles.
+            bool hasFullBottles = CollectionInventory.OfType<MilkBottle>(profile).Any(b => !b.IsEmpty);
+            return lines + ReadoutText.Footer(hasFullBottles
+                ? "Use !collection to look them over, or !sell to trade in your bottles."
+                : "Use !collection to look them over.");
         }
     }
 }

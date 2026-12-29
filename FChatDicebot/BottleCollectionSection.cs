@@ -88,6 +88,17 @@ namespace FChatDicebot
             return result;
         }
 
+        public override List<string> TallyCells(Profile profile)
+        {
+            var cells = new List<string>();
+            var bottles = CollectionInventory.OfType<MilkBottle>(profile);
+            int empty = bottles.Count(b => b.IsEmpty);
+            int full = bottles.Count - empty;
+            if (full > 0) cells.Add(ReadoutText.Num(full) + " full");
+            if (empty > 0) cells.Add(ReadoutText.Num(empty) + " empty");
+            return cells;
+        }
+
         /// <summary>
         /// Full bottles only. Someone asking for "3 bottles" means three with something in them,
         /// and the friction of naming a number is the right price for moving an empty.

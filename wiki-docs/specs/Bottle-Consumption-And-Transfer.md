@@ -382,6 +382,8 @@ Assembled: `How delightfully dark and rich~ No effect though... maybe tomorrow t
 Appended to both the has-currency and no-currency branches, omitted when the collection is empty:
 > You're also holding [b]7 bottles[/b] and [b]4 empties[/b] of your own. Use !bottles to look them over.
 
+> **As shipped now:** `!bank` prints one line per collectible type under that type's own header (`Bottles:`, `Panties:`), from `CollectionSection.TallyCells`. `ChateauBank.BuildCollectionLines` is authoritative.
+
 ### `!dossier` cell
 
 > [b]Bottled:[/b] 7 bottles (3 milk, 2 cum, 2 saliva) and 4 empties
