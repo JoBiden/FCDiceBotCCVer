@@ -208,6 +208,50 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Assert.True(result.IsValid);
         }
 
+        [Theory]
+        [InlineData("climax")]
+        [InlineData("climaxfor")]
+        public void ValidateInteraction_BrokenPart_BlocksOnlyTheClimaxer(string typeKey)
+        {
+            // The sides come from ResolveClimaxer, so the block table can't drift from who
+            // the verb actually makes climax.
+            string climaxer = ClimaxforProcessor.ResolveClimaxer(typeKey, "Alice", "Bob");
+            string partner = climaxer == "Alice" ? "Bob" : "Alice";
+            string identifier = ClimaxforProcessor.ComposeIdentifier(typeKey, 0);
+
+            SaveWithBreak(climaxer, broken: true);
+            SaveWithBreak(partner, broken: false);
+            var climaxerBroken = _processor.ValidateInteraction("Alice", "Bob", identifier);
+            Assert.False(climaxerBroken.IsValid);
+            Assert.Contains(climaxer, climaxerBroken.ErrorMessage);
+
+            _fixture.Reset();
+            SaveWithBreak(climaxer, broken: false);
+            SaveWithBreak(partner, broken: true);
+            Assert.True(_processor.ValidateInteraction("Alice", "Bob", identifier).IsValid);
+        }
+
+        [Theory]
+        [InlineData("climax")]
+        [InlineData("climaxfor")]
+        public void ValidateSelfTarget_BrokenPart_BlocksBothVerbs(string typeKey)
+        {
+            SaveWithBreak("Alice", broken: true);
+
+            Assert.False(_processor.ValidateSelfTarget("Alice", typeKey).IsValid);
+        }
+
+        private void SaveWithBreak(string name, bool broken)
+        {
+            var profile = new ProfileBuilder().WithUserName(name).WithDisplayName(name).BuildAndSave(_database);
+            if (!broken) return;
+            BreakInstance.SaveAll(profile, new System.Collections.Generic.List<BreakInstance>
+            {
+                new BreakInstance { Part = "dick", Severity = 5, BrokenBy = "TestSetter", BrokenAt = DateTime.UtcNow, LastTickedAt = DateTime.UtcNow.Date },
+            });
+            _database.SetProfile(name, profile);
+        }
+
         // -------------------------------------------------------------------
         // ValidateSelfTarget
         // -------------------------------------------------------------------

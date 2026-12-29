@@ -55,8 +55,8 @@ A self-command with no consent flow (`ChateauRest.ExecuteRest`). It needs at lea
 | `!handhold` | recipient | hand |
 | `!spank` | recipient | ass, body, torso |
 | `!bully` | initiator | body, torso |
-| `!climax` | initiator | dick, ball, pussy, ass |
-| `!climaxfor` | recipient | dick, ball, pussy, ass |
+| `!climax` | recipient (the one climaxing) | dick, ball, pussy, ass |
+| `!climaxfor` | initiator (the one climaxing) | dick, ball, pussy, ass |
 
 **Blocked by what was typed**
 
@@ -73,10 +73,6 @@ A self-command with no consent flow (`ChateauRest.ExecuteRest`). It needs at lea
 - A broken nose silences scents: `OdorizeStatusContributor` contributes nothing for that resident, and their scent layers don't tick down.
 
 **No effect at all** — `BreakStatusContributor.UntouchedInteractions` is the list: break itself, and the transformations and paperwork where a sore part has no bearing (consume, petrify, plant, corrupt, purify, bond, objectify, entitle, employ, monsterize, rename, dressup).
-
-## Known gaps
-
-- **The climax rows look reversed.** `!climax` makes the *recipient* climax and `!climaxfor` the *initiator* (`ClimaxforProcessor.ClimaxRoles`), so with another resident the table above stops the helper instead of the resident whose part is broken. The `chastity` curse has it the right way round. `Breakstatuscontributortests` pins the current behavior, so a fix changes both.
 
 ## Differences from the original spec
 

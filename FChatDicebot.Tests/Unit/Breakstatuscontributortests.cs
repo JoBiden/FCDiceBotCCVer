@@ -99,10 +99,10 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("spank", "ass")]
         [InlineData("spank", "body")]
         [InlineData("spank", "torso")]
-        [InlineData("climaxfor", "dick")]
-        [InlineData("climaxfor", "ball")]
-        [InlineData("climaxfor", "pussy")]
-        [InlineData("climaxfor", "ass")]
+        [InlineData("climax", "dick")]
+        [InlineData("climax", "ball")]
+        [InlineData("climax", "pussy")]
+        [InlineData("climax", "ass")]
         public void Contribute_RecipientBlockingPart_EmitsRecipientBlocker(string interactionType, string brokenPart)
         {
             var profile = MakeProfileWithBreaks("Bob", brokenPart);
@@ -130,10 +130,10 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         // -------------------------------------------------------------------
 
         [Theory]
-        [InlineData("climax", "dick")]
-        [InlineData("climax", "ball")]
-        [InlineData("climax", "pussy")]
-        [InlineData("climax", "ass")]
+        [InlineData("climaxfor", "dick")]
+        [InlineData("climaxfor", "ball")]
+        [InlineData("climaxfor", "pussy")]
+        [InlineData("climaxfor", "ass")]
         [InlineData("bully", "body")]
         [InlineData("bully", "torso")]
         public void Contribute_InitiatorBlockingPart_EmitsInitiatorBlocker(string interactionType, string brokenPart)
@@ -156,22 +156,20 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         }
 
         [Fact]
-        public void Contribute_ClimaxForRecipientSide_Blocks()
+        public void Contribute_Climax_InitiatorSide_DoesNotBlock()
         {
-            // climaxfor (recipient is climaxer): broken pussy on recipient blocks.
-            var profile = MakeProfileWithBreaks("Bob", "pussy");
-            var result = _contributor.Contribute(profile, StatusEffectCallSite.Consent, "climaxfor", parentIdentifier: "", isInitiator: false);
-            Assert.Single(result.Blockers);
-            Assert.True(result.Blockers[0].BlocksRecipient);
+            // !climax makes the recipient climax, so the initiator's own breaks are irrelevant.
+            var profile = MakeProfileWithBreaks("Alice", "dick");
+            var result = _contributor.Contribute(profile, StatusEffectCallSite.Consent, "climax", parentIdentifier: "", isInitiator: true);
+            Assert.Empty(result.Blockers);
         }
 
         [Fact]
-        public void Contribute_ClimaxForInitiatorSide_DoesNotBlock()
+        public void Contribute_ClimaxFor_RecipientSide_DoesNotBlock()
         {
-            // For climaxfor, the recipient is the climaxer — initiator's broken anatomy is
-            // irrelevant.
-            var profile = MakeProfileWithBreaks("Alice", "dick");
-            var result = _contributor.Contribute(profile, StatusEffectCallSite.Consent, "climaxfor", parentIdentifier: "", isInitiator: true);
+            // !climaxfor makes the initiator climax, so the recipient's breaks are irrelevant.
+            var profile = MakeProfileWithBreaks("Bob", "pussy");
+            var result = _contributor.Contribute(profile, StatusEffectCallSite.Consent, "climaxfor", parentIdentifier: "", isInitiator: false);
             Assert.Empty(result.Blockers);
         }
 
