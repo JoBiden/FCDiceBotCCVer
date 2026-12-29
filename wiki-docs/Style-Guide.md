@@ -24,8 +24,8 @@ Every prompt asks `Do you !consent to ___?` and closes with `(or !no)`:
 
 - **Intent verb phrases** vary by tier flavor: "wants to" (casual, friendly), "is going to" (most involved/consequence), "is about to", "intends for", "is gearing up to", "would like to declare", "graciously offers to". Match the tone of the act.
 - **The `to ___` blank rephrases the action from the recipient's perspective:** "to a smooch", "to that sting", "to becoming an object", "to being bred", "to this life-changing occasion", "to receiving this payment". It should read as something the recipient experiences, not what the initiator does.
-- **The seriousness warning is canonical for commitment and consequence tiers** and is almost always the literal phrase:
-  > `[b]This should not be taken lightly, and can not be done frequently.[/b]`
+- **The seriousness warning is canonical for commitment and consequence tiers** and is composed by `ConsentWarningText.Block`, never typed out:
+  > `[b]This should not be taken lightly. {how often} {what else the reader should know}[/b]`
 
   Casual prompts skip it. Custom warnings exist (e.g. `EntitleProcessor`, `RenameProcessor`) when there's something specific the recipient needs to know — keep them bold.
 - **Never write the `(or !no)` reminder yourself.** It's applied by `InteractionProcessorBase.GetConsentWarning` from `ConsentWarningText.DeclineHint`, so it stays identical everywhere and reaches group announcements too. It's there because a consent flow that only names the yes command isn't offering a real choice.

@@ -212,6 +212,16 @@ Reversals go through the themed recovery commands listed above — there is no g
 - `!statistics` (alias `!stats`) — Chateau-wide statistics, with drill-downs: `!populations`, `!flora`, `!birthrates`, `!parasites`, `!payroll`, `!economics`, `!statues`.
 - `!bondtree` / `!familytree` — bond-graph maps N degrees out from a resident.
 
+## Intended Behavior That Looks Like a Bug
+
+Owner decisions from the July 2026 audit. Leave these as they are:
+
+- **Some balances may go negative.** `CurrencyRules.AllowsNegative` lists the exempt currencies: an IOU balance represents debt. Every other currency stops at zero.
+- **The dossier's "Last seen" skips casual interactions**, so a passing kiss doesn't bury something meaningful.
+- **Unregistered characters can only use `!joinchateau`.** The gate is in `BotCommandController` and covers the dicebot commands too.
+- **`!consent` also accepts a game wager aimed at you**, and `!no` declines one.
+- **`!rename` strikes through the F-List login name.** That name is already public.
+
 ## See Also
 
 - [Command Reference](Command-Reference) - Full list of interaction commands
