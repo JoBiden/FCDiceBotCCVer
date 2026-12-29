@@ -62,6 +62,16 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
+        public void AttireToText_NameSharedWithAnotherCategory_UsesTheAttireDocument()
+        {
+            _fixture.SeedIdentifier(new Identifier { type = "office", categories = new[] { "location" }, displayText = "in the office" });
+            _fixture.SeedIdentifier(new Identifier { type = "office", categories = new[] { "attire" }, displayText = "office attire" });
+
+            Assert.Equal("office attire", Utils.AttireToText("office"));
+            Assert.Equal("in the office", Utils.LocationToText("office", "Alice", "Bob"));
+        }
+
+        [Fact]
         public void ValidateInteraction_CurseNameSharedWithAnotherCategory_IsAccepted()
         {
             new ProfileBuilder().WithUserName("Alice").WithDisplayName("Alice").BuildAndSave(_database);

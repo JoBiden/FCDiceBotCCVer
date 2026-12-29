@@ -55,7 +55,7 @@ If you add a new interaction whose past/present/future form isn't a regular `-ed
 - **Never interpolate the raw identifier** for substances, bodyparts, attire, jobs, bonds, locations. Use the matching `Utils.SubstanceToText` / `BodypartToText` / `AttireToText` / `JobToText` / `BondToText` / `LocationToText`.
 - **For monsters/plants/objects use `Utils.AnOrA(id) + " " + id`** for "a wolf"/"an alraune". See `MonsterizeProcessor`.
 - **For scents use `ScentText.ScentPhrase`** — it data-drives the form ("Alice's musk" vs "a scent of lemonade" vs "a wood scent") from the identifier's categories. Re-use this same helper in every place a scent surfaces so the rendering doesn't drift.
-- **Missing-mapping fallback is a spoiler tag that calls out the admin to fix it.** Pattern: `"something ineffable [spoiler]that means [user]Queen Contract[/user] needs to update Utils.XToText to include " + foo + ", go tell her to fix it![/spoiler]"`. Preserve this exact tone — it doubles as a bug report.
+- **New wording goes in the database, not the code.** Set `displayText` on the identifier; the `Utils.*ToText` helpers read it. Substances, attire and locations have no code dictionary at all, and without a `displayText` they render as the plain name (locations as "in the {name}"). Location text may use `{initiator}` and `{recipient}`.
 
 ## 7. BBCode conventions
 

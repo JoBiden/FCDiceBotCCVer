@@ -222,6 +222,26 @@ namespace FChatDicebot
             }
         }
 
+        /// <summary>
+        /// Category-scoped <see cref="tryGetIdentifier(string)"/>. Names are unique only within a
+        /// category, so display text must come from the document in the category being rendered.
+        /// </summary>
+        internal static Identifier tryGetIdentifier(string identifier, string category)
+        {
+            if (_database == null || string.IsNullOrEmpty(identifier))
+            {
+                return null;
+            }
+            try
+            {
+                return _database.GetIdentifier(identifier, category);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         internal static void removePendingInteraction(ObjectId idToRemove)
         {
             GetDatabase().DeletePendingCommand(idToRemove);
