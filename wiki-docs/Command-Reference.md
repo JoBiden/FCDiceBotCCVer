@@ -170,7 +170,7 @@ Self-targeted reversals, each with its own cost or time gate.
 |---------|-------|--------------|
 | `!work` (`!w`) | `!work`, then `!w {choice number}` | Perform your job duties for currency (daily; PM'd a choice of chores) |
 | `!volunteer` (`!v`) | `!volunteer {job}`, then `!v {choice number}` | Try a job you're not employed in (separate daily timer) |
-| `!bank` (`!balance`, `!money`) | `!bank` or `!bank [user]Name[/user]` | See accumulated currencies |
+| `!bank` (`!balance`, `!money`) | `!bank` or `!bank [user]Name[/user]` | See accumulated currencies, plus a count of each kind of collectible held |
 | `!business` | `!business` | See what your employees have earned you (25% MANOR kickback from their `!work`) |
 | `!sell` | `!sell {amount} {substance}` | Sell full bottles to the Chateau (the bottle number leaves your collection) |
 

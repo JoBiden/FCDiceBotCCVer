@@ -69,6 +69,14 @@ namespace FChatDicebot
             return result;
         }
 
+        public override List<string> TallyCells(Profile profile)
+        {
+            var cells = new List<string>();
+            int pairs = CollectionInventory.OfType<Panties>(profile).Count;
+            if (pairs > 0) cells.Add(ReadoutText.Num(pairs) + (pairs == 1 ? " pair" : " pairs"));
+            return cells;
+        }
+
         /// <summary>
         /// Every pair, newest first. A pair has no equivalent of a bottle's full/empty state, so
         /// there is nothing to hold back — which is most of what makes this type a good test of

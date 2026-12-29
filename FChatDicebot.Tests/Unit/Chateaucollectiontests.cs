@@ -359,30 +359,57 @@ namespace FChatDicebot.Tests.Unit
         }
 
         // -------------------------------------------------------------------
-        // !bank's one-line summary, which shares this data
+        // !bank's line per type, which shares this data
         // -------------------------------------------------------------------
 
         [Fact]
-        public void BuildCollectionLine_ZeroBottles_IsOmittedFromBank()
+        public void BuildCollectionLines_NothingHeld_IsOmittedFromBank()
         {
             var profile = new ProfileBuilder().Build();
 
-            Assert.Equal(string.Empty, ChateauBank.BuildCollectionLine(profile, ownAccount: true));
+            Assert.Equal(string.Empty, ChateauBank.BuildCollectionLines(profile, ownAccount: true));
         }
 
         [Fact]
-        public void BuildCollectionLine_CountsFullAndEmptySeparately()
+        public void BuildCollectionLines_CountsFullAndEmptySeparately()
         {
             var profile = new ProfileBuilder()
                 .WithMilkBottle(Bottle(11, "cum", "Bob", hour: 2))
                 .WithMilkBottle(Emptied(Bottle(12, "cum", "Bob", hour: 1)))
                 .Build();
 
-            string line = ChateauBank.BuildCollectionLine(profile, ownAccount: true);
+            string lines = ChateauBank.BuildCollectionLines(profile, ownAccount: true);
 
-            Assert.Contains("[b]1[/b] bottle", line);
-            Assert.Contains("[b]1[/b] empty", line);
-            Assert.Contains("!collection", line);
+            Assert.Equal(
+                "[b][color=brown]Bottles:[/color][/b] [b]1[/b] full   [b]1[/b] empty\n"
+                + "[sub]Use !collection to look them over, or !sell to trade in your bottles.[/sub]", lines);
+        }
+
+        [Fact]
+        public void BuildCollectionLines_EachTypeGetsItsOwnLine()
+        {
+            var profile = new ProfileBuilder()
+                .WithMilkBottle(Bottle(11, "cum", "Bob", hour: 2))
+                .WithCollectible(Pair(12, "Bob", hour: 1))
+                .WithCollectible(Pair(13, "Bob", hour: 0))
+                .Build();
+
+            // Someone else's account: counts only, no pointer at commands that act on your own.
+            Assert.Equal(
+                "[b][color=brown]Bottles:[/color][/b] [b]1[/b] full\n"
+                + "[b][color=brown]Panties:[/color][/b] [b]2[/b] pairs",
+                ChateauBank.BuildCollectionLines(profile, ownAccount: false));
+        }
+
+        [Fact]
+        public void BuildCollectionLines_OnlyPanties_ShowsThemWithoutSuggestingSell()
+        {
+            var profile = new ProfileBuilder().WithCollectible(Pair(12, "Bob", hour: 1)).Build();
+
+            Assert.Equal(
+                "[b][color=brown]Panties:[/color][/b] [b]1[/b] pair\n"
+                + "[sub]Use !collection to look them over.[/sub]",
+                ChateauBank.BuildCollectionLines(profile, ownAccount: true));
         }
 
         // -------------------------------------------------------------------

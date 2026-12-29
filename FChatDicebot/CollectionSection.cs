@@ -130,6 +130,14 @@ namespace FChatDicebot
         public abstract CollectionSectionResult Build(
             IChateauDatabase database, Profile profile, CollectionFilter filter);
 
+        /// <summary>
+        /// This type's counts for its own line in <c>!bank</c>, one cell per count and empty when
+        /// the resident holds none. The line's header already names the type, so cells carry only
+        /// what the header doesn't ("[b]7[/b] full", "[b]3[/b] pairs"). Counts only: <c>!bank</c>
+        /// can be read by other residents, and whose items these are isn't their business.
+        /// </summary>
+        public abstract List<string> TallyCells(Profile profile);
+
         /// <summary>Whether a type filter (if any) names this section.</summary>
         public bool MatchesTypeFilter(CollectionFilter filter)
         {
