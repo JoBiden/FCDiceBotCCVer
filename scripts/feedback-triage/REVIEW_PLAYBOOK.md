@@ -17,7 +17,7 @@ Read each row's `dossierPath`. Also run `ft.ps1 status -Open` once so you can me
 already approved or in flight if the owner asks.
 
 If nothing is awaiting a decision, say so, mention what is in flight, and stop. Do not go
-hunting for new feedback — `ft.ps1 new` is the daily pass's job (though if it reports entries
+hunting for new feedback — `ft.ps1 new` is the triage pass's job (though if it reports entries
 and the owner wants them assessed now, follow `TRIAGE_PLAYBOOK.md` for those first).
 
 ## 2. Present one item at a time

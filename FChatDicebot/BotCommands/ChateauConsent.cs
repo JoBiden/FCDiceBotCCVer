@@ -127,7 +127,7 @@ namespace FChatDicebot.BotCommands
                 }
                 else
                 {
-                    channelMessage += ProcessOneToOneSeat(bot, seat);
+                    channelMessage = AppendResult(channelMessage, ProcessOneToOneSeat(bot, seat));
                 }
             }
 
@@ -136,11 +136,7 @@ namespace FChatDicebot.BotCommands
             foreach (string groupId in touchedGroups)
             {
                 string groupMessage = Support.GroupResolutionSupport.ResolveAndFormat(bot, database, groupId);
-                if (!string.IsNullOrEmpty(groupMessage))
-                {
-                    if (!string.IsNullOrEmpty(channelMessage)) channelMessage += "\n\n";
-                    channelMessage += groupMessage;
-                }
+                channelMessage = AppendResult(channelMessage, groupMessage);
             }
 
             // Consenting into a group is the one path where saying yes produces nothing visible
@@ -172,6 +168,18 @@ namespace FChatDicebot.BotCommands
             {
                 bot.SendPrivateMessage(privateMessage, characterName);
             }
+        }
+
+        /// <summary>
+        /// Add one resolved interaction's text to the channel message, with a blank line between
+        /// results so '!consent all' doesn't run them together. A seat that produced nothing
+        /// (declined at validation, aborted payment) adds no gap.
+        /// </summary>
+        internal static string AppendResult(string channelMessage, string result)
+        {
+            if (string.IsNullOrEmpty(result)) return channelMessage;
+            if (string.IsNullOrEmpty(channelMessage)) return result;
+            return channelMessage + "\n\n" + result;
         }
 
         /// <summary>

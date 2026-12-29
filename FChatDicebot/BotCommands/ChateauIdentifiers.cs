@@ -100,7 +100,7 @@ namespace FChatDicebot.BotCommands
             string lowerTerm = string.Empty;
             if (terms.FirstOrDefault() != null)
             {
-                lowerTerm = terms.FirstOrDefault().ToLower();
+                lowerTerm = ResolveCategoryKey(terms.FirstOrDefault(), categoryDisplay.Keys.Concat(subCategoryDisplay.Keys));
             }
             string returnText = string.Empty;
             if (terms.Length < 1 || terms == null)
@@ -142,6 +142,19 @@ namespace FChatDicebot.BotCommands
             bot.SendPrivateMessage(returnText, characterName);
 
             
+        }
+
+        /// <summary>
+        /// Match a typed term to a category key, accepting the key's plural ("jobs" finds "job",
+        /// "currencies" finds "currency"). An exact key always wins, and a term that matches
+        /// nothing comes back lowercased so the caller's not-found path still applies.
+        /// </summary>
+        internal static string ResolveCategoryKey(string term, IEnumerable<string> keys)
+        {
+            string lower = (term ?? string.Empty).ToLowerInvariant();
+            List<string> known = keys.ToList();
+            if (known.Contains(lower)) return lower;
+            return known.FirstOrDefault(k => TextFormat.PluralizeNoun(k) == lower) ?? lower;
         }
     }
 }

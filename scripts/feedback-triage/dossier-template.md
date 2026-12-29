@@ -61,5 +61,5 @@ wiki-docs/Style-Guide.md. Write "none" if the change is invisible to residents.>
 
 ## Owner decision
 
-<Left empty by the daily pass. The review pass appends the decision, the answers to the
+<Left empty by the triage pass. The review pass appends the decision, the answers to the
 questions above, and the date. Never overwrite an earlier decision — append.>

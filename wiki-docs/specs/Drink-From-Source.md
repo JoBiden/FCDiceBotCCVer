@@ -140,6 +140,9 @@ Consequences, stated plainly because they are the balance decision:
 - Bob drawing from Alice is unaffected, in either direction.
 - Carol drawing from Bob is unaffected.
 
+The refusal always goes to whoever typed the command. On `!forcedrink` that is the source, not the
+drinker holding the lock, so it uses `SourceDrawLock.LockMessageForSource` instead of `LockMessage`.
+
 `MilkProcessor.HasActiveDirectionLock` and `DirectionTimerKey` survive as thin delegates to
 `SourceDrawLock`, so every existing caller and test keeps working; `HasActiveDirectionLock` now
 answers "drawn from by any verb". `ChateauMilk`'s self-milk pre-check and

@@ -1,6 +1,6 @@
 # Feedback triage
 
-A daily pass over the bot's `Feedback` collection (what residents send with `!feedback` /
+A monthly pass over the bot's `Feedback` collection (what residents send with `!feedback` /
 `!suggestion`): assess each new submission against the actual code, write it up, ask the owner
 for a decision, then take the approved ones through to a PR.
 
@@ -8,7 +8,7 @@ Three phases, each with its playbook in this folder:
 
 | Phase | When | Playbook | Ends with |
 |-------|------|----------|-----------|
-| **Triage** | daily, unattended | [TRIAGE_PLAYBOOK.md](TRIAGE_PLAYBOOK.md) | a dossier per new submission + a notification |
+| **Triage** | monthly, unattended | [TRIAGE_PLAYBOOK.md](TRIAGE_PLAYBOOK.md) | a dossier per new submission + a notification |
 | **Review** | when you run `/feedback-review` | [REVIEW_PLAYBOOK.md](REVIEW_PLAYBOOK.md) | your decision + design answers recorded |
 | **Implement** | straight after approval | [IMPLEMENT_PLAYBOOK.md](IMPLEMENT_PLAYBOOK.md) | a PR (bugs) or a spec for sign-off (features) |
 
@@ -26,14 +26,14 @@ follows, so improving the system is a normal PR.
 - Messages residents as the bot. A submission needing clarification becomes a `needs_info`
   item for you to relay.
 
-## Daily run
+## Monthly run
 
 Installed as a Claude Code scheduled task (`feedback-triage` in
-`C:\Users\blazi\.claude\scheduled-tasks\`), firing daily at 08:12 local. It runs while the
+`C:\Users\blazi\.claude\scheduled-tasks\`), firing on the 1st of each month at about 08:12 local. It runs while the
 desktop app is open; if the app was closed at that time, it runs on next launch.
 
 You get a push notification **only when something needs you** — a new assessment, a stalled
-item, a merged fix, or entries left over past the per-run cap. Quiet days stay quiet, and the
+item, a merged fix, or entries left over past the per-run cap. Quiet months stay quiet, and the
 run still appends a line to `triage-log.md`.
 
 To run the pass by hand: `/feedback-triage`. To review what is waiting: `/feedback-review`
@@ -84,10 +84,10 @@ bin/ft.js               mongosh backend (source, not build output - the root
 dossier-template.md     the per-submission write-up format
 queue/                  dossiers awaiting a decision, or deferred
 done/                   dossiers for shipped, declined, and obsolete items
-triage-log.md           one line per daily run (created on first run)
+triage-log.md           one line per monthly run (created on first run)
 ```
 
-Dossiers are written untracked by the daily pass and get committed alongside the fix, so the
+Dossiers are written untracked by the monthly pass and get committed alongside the fix, so the
 assessment and the owner decision land in the PR that resolves them.
 
 ## Troubleshooting

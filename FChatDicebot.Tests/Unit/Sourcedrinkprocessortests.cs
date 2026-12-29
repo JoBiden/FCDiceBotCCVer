@@ -346,6 +346,22 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Assert.Contains("already drunk from", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
         }
 
+        [Theory]
+        [InlineData(DrawVerb.DrinkFrom, "has already drunk from you today. They can drink from you again in")]
+        [InlineData(DrawVerb.Milk, "has already milked you today. They can bottle from you again in")]
+        public void Validate_ForceDrinkOnALockedDrinker_IsWordedForTheSource(DrawVerb heldBy, string expected)
+        {
+            // Bob offers; Alice drinks and holds the lock. Bob is the one who reads the refusal.
+            SeedPair();
+            StampLock("Alice", heldBy, "Bob");
+
+            var result = _processor.ValidateInteraction(
+                "Bob", "Alice", "cum", SourceDrinkProcessor.ForceDrinkType);
+
+            Assert.False(result.IsValid);
+            Assert.Contains("Alice " + expected, result.ErrorMessage);
+        }
+
         [Fact]
         public void Validate_ReverseDirection_IsAllowedTheSameDay()
         {
