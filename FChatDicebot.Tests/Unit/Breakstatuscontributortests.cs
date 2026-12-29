@@ -270,6 +270,15 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Assert.Equal("Bob's mouth is too broken for kissing.", msg);
         }
 
+        [Theory]
+        [InlineData("climax")]
+        [InlineData("climaxfor")]
+        public void ComposeBlockReason_Climax_ReadsNaturally(string interactionType)
+        {
+            var msg = BreakStatusContributor.ComposeBlockReason("Bob", new List<string> { "dick" }, interactionType);
+            Assert.Equal("Bob's dick is too broken for climaxing.", msg);
+        }
+
         [Fact]
         public void ComposeBlockReason_TwoParts_JoinsWithAnd()
         {
