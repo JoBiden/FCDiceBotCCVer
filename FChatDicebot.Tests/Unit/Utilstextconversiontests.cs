@@ -169,36 +169,10 @@ namespace FChatDicebot.Tests.Unit
 
         #region AttireToText Tests
 
-        [Theory]
-        [InlineData("bottomless", "a bottomless outfit")]
-        [InlineData("oriental", "oriental garb")]
-        [InlineData("regal", "regal attire")]
-        [InlineData("nude", "their birthday suit")]
-        [InlineData("wedding", "wedding attire")]
-        [InlineData("stripper", "stripper clothes")]
-        [InlineData("piercings", "piercings and only piercings")]
-        [InlineData("bondage", "some form of bondage")]
-        [InlineData("bunnygirl", "a bunnygirl leotard")]
-        [InlineData("maidoutfit", "a maid outfit")]
-        [InlineData("swimsuit", "a swimsuit")]
-        [InlineData("slutty", "something super slutty")]
-        [InlineData("casual", "casual clothes")]
-        [InlineData("lingerie", "sexy lingerie")]
-        [InlineData("latex", "a latex outfit")]
-        public void AttireToText_KnownAttire_ReturnsCorrectText(string attire, string expected)
-        {
-            string result = Utils.AttireToText(attire);
-
-            Assert.Equal(expected, result);
-        }
-
         [Fact]
-        public void AttireToText_UnknownAttire_ReturnsFallbackMessage()
+        public void AttireToText_NoDisplayText_ReturnsPlainName()
         {
-            string result = Utils.AttireToText("unknownattire");
-
-            Assert.Contains("something ineffable", result);
-            Assert.Contains("unknownattire", result);
+            Assert.Equal("unknownattire", Utils.AttireToText("unknownattire"));
         }
 
         [Fact]
@@ -215,47 +189,10 @@ namespace FChatDicebot.Tests.Unit
 
         #region SubstanceToText Tests
 
-        [Theory]
-        [InlineData("fire", "literal fire")]
-        [InlineData("water", "water")]
-        [InlineData("earth", "elemental earth")]
-        [InlineData("air", "air")]
-        [InlineData("golden", "golden fluid")]
-        [InlineData("cum", "cum")]
-        [InlineData("goo", "slimy goo")]
-        [InlineData("pollen", "pollen")]
-        [InlineData("sap", "sap")]
-        [InlineData("pre", "precum")]
-        [InlineData("saliva", "saliva")]
-        [InlineData("sweat", "sweat")]
-        [InlineData("drug", "sort of drug")]
-        [InlineData("drink", "drink")]
-        [InlineData("food", "food")]
-        [InlineData("energy", "pure energy")]
-        [InlineData("milk", "milk")]
-        public void SubstanceToText_KnownSubstance_ReturnsCorrectText(string substance, string expected)
-        {
-            string result = Utils.SubstanceToText(substance);
-
-            Assert.Equal(expected, result);
-        }
-
         [Fact]
-        public void SubstanceToText_LustEssence_ReturnsColoredText()
+        public void SubstanceToText_NoDisplayText_ReturnsPlainName()
         {
-            string result = Utils.SubstanceToText("lustessence");
-
-            Assert.Contains("[color=purple]", result);
-            Assert.Contains("Lust Essence", result);
-        }
-
-        [Fact]
-        public void SubstanceToText_UnknownSubstance_ReturnsFallbackMessage()
-        {
-            string result = Utils.SubstanceToText("unknownsubstance");
-
-            Assert.Contains("something ineffable", result);
-            Assert.Contains("unknownsubstance", result);
+            Assert.Equal("unknownsubstance", Utils.SubstanceToText("unknownsubstance"));
         }
 
         [Fact]
@@ -302,62 +239,10 @@ namespace FChatDicebot.Tests.Unit
 
         #region LocationToText Tests
 
-        [Theory]
-        [InlineData("magiclibrary", "Alice", "Bob", "in the magic library")]
-        [InlineData("guestroom", "Alice", "Bob", "in a guest room")]
-        [InlineData("queenstudy", "Alice", "Bob", "in the Queen's study")]
-        [InlineData("cuddlepuddle", "Alice", "Bob", "in the cuddlepuddle")]
-        [InlineData("storage", "Alice", "Bob", "in the storage room")]
-        [InlineData("library", "Alice", "Bob", "in the library")]
-        [InlineData("kitchen", "Alice", "Bob", "in the kitchen")]
-        [InlineData("stables", "Alice", "Bob", "in the stables")]
-        [InlineData("garden", "Alice", "Bob", "out in the garden")]
-        public void LocationToText_KnownLocation_ReturnsCorrectText(string location, string initiator, string recipient, string expected)
-        {
-            string result = Utils.LocationToText(location, initiator, recipient);
-
-            Assert.Equal(expected, result);
-        }
-
         [Fact]
-        public void LocationToText_TheirRoom_UsesRecipientName()
+        public void LocationToText_NoDisplayText_ReturnsReadablePhrase()
         {
-            string result = Utils.LocationToText("theirroom", "Alice", "Bob");
-
-            Assert.Equal("in Bob's room", result);
-        }
-
-        [Fact]
-        public void LocationToText_MyRoom_UsesInitiatorName()
-        {
-            string result = Utils.LocationToText("myroom", "Alice", "Bob");
-
-            Assert.Equal("in Alice's room", result);
-        }
-
-        [Fact]
-        public void LocationToText_TheirOffice_UsesRecipientName()
-        {
-            string result = Utils.LocationToText("theiroffice", "Alice", "Bob");
-
-            Assert.Equal("in Bob's office", result);
-        }
-
-        [Fact]
-        public void LocationToText_MyOffice_UsesInitiatorName()
-        {
-            string result = Utils.LocationToText("myoffice", "Alice", "Bob");
-
-            Assert.Equal("in Alice's office", result);
-        }
-
-        [Fact]
-        public void LocationToText_UnknownLocation_ReturnsFallbackMessage()
-        {
-            string result = Utils.LocationToText("unknownlocation", "Alice", "Bob");
-
-            Assert.Contains("somewhere ineffable", result);
-            Assert.Contains("unknownlocation", result);
+            Assert.Equal("in the unknownlocation", Utils.LocationToText("unknownlocation", "Alice", "Bob"));
         }
 
         [Fact]
@@ -380,6 +265,14 @@ namespace FChatDicebot.Tests.Unit
             string result = Utils.LocationToText("theirdungeon", "Alice", "Bob", identifier);
 
             Assert.Equal("in Bob's dungeon", result);
+        }
+
+        [Fact]
+        public void LocationToText_InitiatorTemplate_SubstitutesInitiator()
+        {
+            var identifier = new Identifier { type = "myroom", displayText = "in {initiator}'s room" };
+
+            Assert.Equal("in Alice's room", Utils.LocationToText("myroom", "Alice", "Bob", identifier));
         }
 
         #endregion

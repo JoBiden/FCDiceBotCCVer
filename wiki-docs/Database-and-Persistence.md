@@ -248,7 +248,7 @@ straight into it.
 | `type` | The token residents type. Lowercase, and unique **within a category** — not globally. The catalog carries an attire `bimbo` and a curse `bimbo`. |
 | `description` | Prose shown by `!whatis`. |
 | `categories` | Every category this identifier belongs to. One identifier can be in several. |
-| `displayText` | Optional flavor-text override consumed by the `Utils.*ToText` helpers. Unset = render the raw `type`. |
+| `displayText` | Optional flavor-text override consumed by the `Utils.*ToText` helpers. Unset = render the raw `type` (locations: "in the {type}"). It is the only home for substance, attire and location wording; location text may use `{initiator}` and `{recipient}`. `scripts/seed-identifier-displaytext.js` restores the original wording. |
 | `eicon` | Optional bot-wide decorative icon, full `[eicon]…[/eicon]` bbcode. Shown by `!whatis`; set with the admin-only `!setidentifiereicon`. |
 | `gestationDays`, `broodSizeMin`, `broodSizeMax` | Monster-only `!breed` overrides. Zero/absent = fall back to the category defaults. |
 

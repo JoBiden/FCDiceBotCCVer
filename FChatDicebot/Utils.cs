@@ -478,21 +478,26 @@ namespace FChatDicebot
         /// "ToText" helper below: it prefers an explicitly-passed <paramref name="identifier"/>
         /// (used by unit tests so they stay database-free and deterministic) and otherwise
         /// self-resolves via <see cref="MonDB.tryGetIdentifier"/>, which safely returns null
-        /// when no database is available. A null return means "no DB override — fall through
-        /// to the hardcoded dictionary", which preserves the exact pre-existing behavior.
+        /// when no database is available. A null return means "no DB override": the helper falls
+        /// through to its hardcoded dictionary if it still has one, or to the plain name.
+        /// Substances, attire and locations have no dictionary; their wording lives only in the
+        /// Identifiers collection (scripts/seed-identifier-displaytext.js holds the originals).
+        ///
+        /// The lookup is scoped to <paramref name="category"/> because names repeat across
+        /// categories: "bimbo" is both an attire and a curse.
         ///
         /// This is why a new identifier added to the Identifiers collection renders correctly
         /// with no code change: set its <c>displayText</c> and every ToText helper picks it up.
         /// </summary>
-        private static string DisplayOverride(string key, Identifier identifier)
+        private static string DisplayOverride(string key, string category, Identifier identifier)
         {
-            identifier = identifier ?? MonDB.tryGetIdentifier(key);
+            identifier = identifier ?? MonDB.tryGetIdentifier(key, category);
             return string.IsNullOrEmpty(identifier?.displayText) ? null : identifier.displayText;
         }
 
         public static string TrainingToText(string training, Identifier identifier = null)
         {
-            string over = DisplayOverride(training, identifier);
+            string over = DisplayOverride(training, "training", identifier);
             if (over != null)
             {
                 return over;
@@ -585,7 +590,7 @@ namespace FChatDicebot
 
         public static string JobToText(string job, Identifier identifier = null)
         {
-            string over = DisplayOverride(job, identifier);
+            string over = DisplayOverride(job, "job", identifier);
             if (over != null)
             {
                 return over;
@@ -1211,164 +1216,43 @@ namespace FChatDicebot
             // {initiator} and {recipient} are substituted with the display names, so a new
             // location can be either static ("in the wine cellar") or name-relative
             // ("in {recipient}'s dungeon") without a code change.
-            string over = DisplayOverride(location, identifier);
+            string over = DisplayOverride(location, "location", identifier);
             if (over != null)
             {
                 return over.Replace("{initiator}", initiatorDisplayName).Replace("{recipient}", recipientDisplayName);
             }
 
-            Dictionary<string, string> locationText = new Dictionary<string, string>
-                    {
-                        { "theirroom", "in " + recipientDisplayName + "'s room" },
-                        { "myroom", "in " + initiatorDisplayName + "'s room" },
-                        { "theiroffice", "in " + recipientDisplayName + "'s office" },
-                        { "myoffice", "in " + initiatorDisplayName + "'s office" },
-                        { "theircave", "in " + recipientDisplayName + "'s cavernous abode" },
-                        { "mycave", "in " + initiatorDisplayName + "'s cavernous abode" },
-                        { "theirworkshop", "in " + recipientDisplayName + "'s workshop" },
-                        { "myworkshop", "in " + initiatorDisplayName + "'s workshop" },
-                        { "magiclibrary", "in the magic library" },
-                        { "guestroom", "in a guest room" },
-                        { "queenstudy", "in the Queen's study" },
-                        { "cuddlepuddle", "in the cuddlepuddle" },
-                        { "rootgarden", "in the root garden" },
-                        { "storage", "in the storage room" },
-                        { "treasury", "in the treasury" },
-                        { "loom", "by the grand loom" },
-                        { "topfloor", "somewhere on the top floor" },
-                        { "basement", "somewhere in the basement" },
-                        { "outside", "somewhere outside" },
-                        { "groundfloor", "somewhere on the ground floor" },
-                        { "secondfloor", "somewhere on the second floor" },
-                        { "milkingstall", "in the milking stalls" },
-                        { "cellar", "in the cellar" },
-                        { "gloryhole", "in the gloryholes" },
-                        { "throne", "in the throneroom" },
-                        { "chapel", "in the chapel" },
-                        { "aquarium", "in the aquarium" },
-                        { "lounge", "in the lounge" },
-                        { "giftshop", "in the giftshop" },
-                        { "labs", "in the labs" },
-                        { "kitchen", "in the kitchen" },
-                        { "entrance", "in the entrancehall" },
-                        { "library", "in the library" },
-                        { "reception", "in reception" },
-                        { "stables", "in the stables" },
-                        { "forest", "out in the forest" },
-                        { "beastpens", "out in the beastpens" },
-                        { "garden", "out in the garden" },
-                        { "fields", "out in the fields" },
-                        { "hotsprings", "in the hotsprings" },
-                        { "restroom", "in one of the restrooms" },
-                        { "arena", "out in the arena" }
-                    };
-            if (locationText.ContainsKey(location)){
-                return locationText[location];
-            } 
-            else
-            {
-                return "somewhere ineffable [spoiler]that means [user]Queen Contract[/user] needs to update Utils.LocationToText to include " + location + ", go tell her to fix it!";
-            }
+            // No displayText yet: still a readable phrase, since callers drop this mid-sentence.
+            return "in the " + location;
         }
 
         public static string AttireToText(string attire, Identifier identifier = null)
         {
-            string over = DisplayOverride(attire, identifier);
+            string over = DisplayOverride(attire, "attire", identifier);
             if (over != null)
             {
                 return over;
             }
 
-            Dictionary<string, string> attireText = new Dictionary<string, string>
-                    {
-                        { "bottomless", "a bottomless outfit" },
-                        { "oriental", "oriental garb"},
-                        { "regal", "regal attire"},
-                        { "nude", "their birthday suit"},
-                        { "wedding", "wedding attire"},
-                        { "stripper", "stripper clothes"},
-                        { "piercings", "piercings and only piercings"},
-                        { "gyaru", "gyaru garb"},
-                        { "bondage", "some form of bondage"},
-                        { "idol", "an idol costume"},
-                        { "bunnygirl", "a bunnygirl leotard"},
-                        { "shibari", "complicated shibari ropes"},
-                        { "maidoutfit", "a maid outfit"},
-                        { "swimsuit", "a swimsuit"},
-                        { "slutty", "something super slutty"},
-                        { "punk", "something punk"},
-                        { "office", "office attire"},
-                        { "casual", "casual clothes"},
-                        { "bimbo", "bimbo stuff"},
-                        { "armored", "protective armor"},
-                        { "practical", "something practical"},
-                        { "traditional", "something traditional"},
-                        { "bitchsuit", "piddlefours"},
-                        { "socks", "just their socks"},
-                        { "lingerie", "sexy lingerie"},
-                        { "cosplay", "a custom cosplay"},
-                        { "formal", "formalwear"},
-                        { "topless", "a topless outfit"},
-                        { "workout", "workout clothes"},
-                        { "ruined", "some ruined fabric"},
-                        { "western", "western attire"},
-                        { "latex", "a latex outfit"},
-
-                    };
-            if (attireText.ContainsKey(attire))
-            {
-                return attireText[attire];
-            }
-            else
-            {
-                return "something ineffable [spoiler]that means [user]Queen Contract[/user] needs to update Utils.AttireToText to include " + attire + ", go tell her to fix it!";
-            }
+            return attire;
         }
 
         public static string SubstanceToText(string substance, Identifier identifier = null)
         {
-            string over = DisplayOverride(substance, identifier);
+            string over = DisplayOverride(substance, "substance", identifier);
             if (over != null)
             {
                 return over;
             }
 
-            Dictionary<string, string> substanceText = new Dictionary<string, string>
-                    {
-                        { "fire", "literal fire"},
-                        { "water", "water"},
-                        { "earth", "elemental earth"},
-                        { "air", "air"},
-                        { "golden", "golden fluid"},
-                        { "cum", "cum"},
-                        { "goo", "slimy goo"},
-                        { "lustessence", "[color=purple]Lust Essence[/color]"},
-                        { "pollen", "pollen"},
-                        { "sap", "sap"},
-                        { "pre", "precum"},
-                        { "saliva", "saliva"},
-                        { "sweat", "sweat"},
-                        { "drug", "sort of drug"},
-                        { "drink", "drink"},
-                        { "food", "food"},
-                        { "energy", "pure energy"},
-                        { "milk", "milk"}
-                    };
-            if (substanceText.ContainsKey(substance))
-            {
-                return substanceText[substance];
-            }
-            else
-            {
-                return "something ineffable [spoiler]that means [user]Queen Contract[/user] needs to update Utils.SubstanceToText to include " + substance + ", go tell her to fix it!";
-            }
+            return substance;
         }
         public static string BodypartToText(string bodypart, Identifier identifier = null)
         {
             // Bodyparts already render as their own type (the only historic special-case is
             // "lowerback" -> "lower back"), so the DB override mainly exists for future
             // multiword parts that shouldn't read as a bare key.
-            string over = DisplayOverride(bodypart, identifier);
+            string over = DisplayOverride(bodypart, "bodypart", identifier);
             if (over != null)
             {
                 return over;
@@ -1392,7 +1276,7 @@ namespace FChatDicebot
             // naive "s". A bond that needs perspective-specific or irregular-plural wording
             // (e.g. offspring/parent) should keep using the code dictionaries below and leave
             // displayText unset.
-            string over = DisplayOverride(bond, identifier);
+            string over = DisplayOverride(bond, "bond", identifier);
             if (over != null)
             {
                 return over + "s";
@@ -1580,7 +1464,7 @@ namespace FChatDicebot
             // so a DB override is applied symmetrically to both perspectives. Bonds needing a
             // perspective-specific label (e.g. offspring→"offspring"/"parent") stay in the
             // code dictionaries and leave displayText unset.
-            string over = DisplayOverride(bond, identifier);
+            string over = DisplayOverride(bond, "bond", identifier);
             if (over != null)
             {
                 return over;
