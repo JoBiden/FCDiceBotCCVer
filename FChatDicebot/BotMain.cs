@@ -204,6 +204,7 @@ namespace FChatDicebot
             _discordUsers = new List<SocketUser>();
             DiceBot = new DiceFunctions.DiceBot(this);
             RandomEventEngine = new BotCommands.Support.RandomEventEngine(MonDB.getProfile, MonDB.setProfile, MonDB.changeCurrency,
+                category => MonDB.getIdentifiers(category).Select(i => i.type),
                 log: msg => { Console.WriteLine(msg); Utils.AddToLog(msg, null); });
             VelvetcuffConnection = new FChatDicebot.VelvetcuffConnection(WebRequests, AccountSettings);
 

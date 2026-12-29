@@ -24,7 +24,7 @@ namespace FChatDicebot.BotCommands
             LongDescription = "Take part in the random event the bot is currently running in this channel. " +
                 "The bot fires an event into the channel every so often; respond with !random to join in. " +
                 "Some events ask you to include an extra word or answer (it'll say so) to keep things fair — " +
-                "for those, type it after the command, e.g. !random rose. Winners may earn currency, a title, " +
+                "for those, type it after the command, e.g. !random harpy. Winners may earn currency, a title, " +
                 "training, a shift in corruption or purity, a curse, or just a bit of fun. There's no cooldown; " +
                 "participation is limited by the event's own response window.";
             Usage = "!random\nor\n!random <keyword/answer>";

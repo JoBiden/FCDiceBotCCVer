@@ -26,12 +26,9 @@ class RandomEventBuilderServer
         "greed", "antisocial", "mooing", "tsundere", "blushing", "horny", "bimbo", "vibrating",
     };
 
-    // Mirrors RandomEventEngine.KeywordPool - used only for the UI's announce preview.
-    static readonly string[] KeywordPool = new string[]
-    {
-        "rose", "velvet", "candle", "satin", "amber", "ivory", "ribbon", "lace",
-        "ember", "petal", "feather", "crimson", "violet", "honey", "pearl", "thorn",
-    };
+    // Mirrors RandomEventEngine.DefaultWordCategory - where a keyword event with no (usable)
+    // wordCategories draws its word from. Used only for the UI's hint and announce preview.
+    const string DefaultWordCategory = "monster";
 
     static readonly string[] ResponseTypes = new string[] { "none", "keyword", "challenge" };
     static readonly string[] WinnerRules = new string[] { "firstValid", "allInWindow", "nth", "random" };
@@ -147,7 +144,8 @@ class RandomEventBuilderServer
                 { "currencies", new BsonArray(IdentifierTypes("currency")) },
                 { "trainings", new BsonArray(IdentifierTypes("training")) },
                 { "curses", new BsonArray(CurseKeys) },
-                { "keywordPool", new BsonArray(KeywordPool) },
+                { "wordsByCategory", WordsByCategory() },
+                { "defaultWordCategory", DefaultWordCategory },
                 { "responseTypes", new BsonArray(ResponseTypes) },
                 { "winnerRules", new BsonArray(WinnerRules) },
                 { "rewardTypes", new BsonArray(RewardTypes) },
@@ -239,6 +237,18 @@ class RandomEventBuilderServer
             {
                 if (c.IsString && c.AsString.Trim().Length > 0)
                     categories.Add(c.AsString.Trim());
+            }
+        }
+
+        // Lowercased to match the identifier catalog, whose category lookup is case-sensitive.
+        BsonArray wordCategories = new BsonArray();
+        BsonValue rawWordCategories;
+        if (body.TryGetValue("wordCategories", out rawWordCategories) && rawWordCategories.IsBsonArray)
+        {
+            foreach (BsonValue c in rawWordCategories.AsBsonArray)
+            {
+                if (c.IsString && c.AsString.Trim().Length > 0)
+                    wordCategories.Add(c.AsString.Trim().ToLowerInvariant());
             }
         }
 
@@ -385,7 +395,7 @@ class RandomEventBuilderServer
             outcomes.Add(outcomeDoc);
         }
 
-        return new BsonDocument
+        BsonDocument eventDoc = new BsonDocument
         {
             { "label", label },
             { "categories", categories },
@@ -397,6 +407,10 @@ class RandomEventBuilderServer
             { "winnerN", winnerN },
             { "outcomes", outcomes },
         };
+        // Omitted entirely when blank, so an event using the default words keeps the document
+        // shape it had before wordCategories existed.
+        if (wordCategories.Count > 0) eventDoc.InsertAt(eventDoc.IndexOfName("responseType") + 1, new BsonElement("wordCategories", wordCategories));
+        return eventDoc;
     }
 
     // ============================ Mongo helpers ============================
@@ -432,6 +446,27 @@ class RandomEventBuilderServer
         }
         names.Sort(StringComparer.OrdinalIgnoreCase);
         return names;
+    }
+
+    static BsonDocument WordsByCategory()
+    {
+        SortedDictionary<string, List<string>> words = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (BsonDocument d in _db.GetCollection<BsonDocument>("Identifiers").Find(new BsonDocument()).ToList())
+        {
+            string name = Str(d, "type");
+            BsonValue cats;
+            if (string.IsNullOrEmpty(name) || !d.TryGetValue("categories", out cats) || !cats.IsBsonArray) continue;
+            foreach (BsonValue c in cats.AsBsonArray)
+            {
+                if (!c.IsString) continue;
+                if (!words.ContainsKey(c.AsString)) words[c.AsString] = new List<string>();
+                words[c.AsString].Add(name);
+            }
+        }
+        BsonDocument result = new BsonDocument();
+        foreach (KeyValuePair<string, List<string>> entry in words)
+            result.Add(entry.Key, new BsonArray(entry.Value));
+        return result;
     }
 
     // ============================ Field helpers ============================

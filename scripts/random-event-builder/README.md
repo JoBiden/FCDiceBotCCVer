@@ -54,7 +54,8 @@ as its own app. Re-run the copy above after changing the tool in the repo.
 | label | Unique id for the event (used by this tool to address it) |
 | weight | Selection weight relative to **all** events (categories are stored but not used for selection yet) |
 | announceText | Posted to the channel when the event fires. BBCode ok. Placeholders: `{keyword}`, `{challenge}`, `{window}` |
-| responseType | `none` (any `!random` counts), `keyword` (must repeat a random word from the engine's pool), `challenge` (must solve a generated sum) |
+| responseType | `none` (any `!random` counts), `keyword` (must repeat a random word from the database, see `wordCategories`), `challenge` (must solve a generated sum) |
+| wordCategories | `keyword` events only. The identifier categories the word is drawn from, comma-separated, such as `object, substance`. Blank uses `monster`, and so does a category with no words in it, so check the preview after typing one |
 | responseWindowSeconds | How long `!random` responses are accepted (0 = engine default, 60s) |
 | winnerRule | `firstValid`, `allInWindow`, `nth` (with `winnerN`), `random` |
 | outcomes | Rolled by weight when the event resolves. `resultText` may use `{winners}`; rewards apply per winner. Add **conditions** to make an outcome apply only to certain winners — see below |
@@ -126,6 +127,8 @@ from the `Identifiers` collection.
 
 ## Safety notes
 
+- **A running bot build older than `wordCategories` can't read an event that sets it**, and
+  random events stop firing until that build is replaced. Update the bot before you use the field.
 - **Save writes to the live database.** The Export buttons (JSON / mongosh insert)
   are there if you'd rather stage an event elsewhere first.
 - Deleting asks for confirmation, but there is no undo.

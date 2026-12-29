@@ -363,6 +363,10 @@ namespace FChatDicebot.Model
         public int weight { get; set; }                // selection weight among eligible events
         public string announceText { get; set; }       // posted to the channel when the event fires
         public string responseType { get; set; }       // "none" | "keyword" | "challenge"
+        // Identifier categories a "keyword" event draws its word from. Unset means the engine's
+        // DefaultWordCategory. Unrelated to `categories` above, which groups the events themselves.
+        [BsonIgnoreIfNull]
+        public string[] wordCategories { get; set; }
         public int responseWindowSeconds { get; set; } // how long !random is accepted (0 => engine default)
         public string winnerRule { get; set; }         // "firstValid" | "allInWindow" | "nth" | "random"
         public int winnerN { get; set; }               // for "nth": which valid responder wins (1-based)
