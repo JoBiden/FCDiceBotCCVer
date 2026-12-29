@@ -49,6 +49,7 @@ The full set, as of mid-2026 (grep `GetCollection<` in `Chateaudatabase.cs` for 
 | `RandomEvents` | Authored ambient channel events for `!random` / the scheduler (authored via `scripts/random-event-builder`) |
 | `ModMessages` | Moderator announcements shown by `!modmessage` |
 | `MonsterStats` | Per-monster breeding statistics (pregnancy/offspring counts) |
+| `BirthRecords` | One append-only document per completed `!birth`: carrier, sire, species, brood size, date. Read by `!discover offspring` |
 | `Counters` | Atomic counters — currently the shared collectible-serial counter (`ClaimCollectibleSerials`). Its stored `_id` is still `bottleSerial`, deliberately: see `ChateauDatabase.CollectibleSerialCounterId` |
 | `Commands` | Command metadata documents (aliases/params); legacy, not the source of `!help` (that's the command classes) |
 | `SlotsJackpots` | Persistent slots jackpot state |
@@ -267,7 +268,20 @@ Identifiers are curated directly in Mongo — `SetIdentifierEicon` is the one in
 
 #### Other collections
 
-`Pledges` (`Pledge`), `Feedback` (`FeedbackEntry`), `RandomEvents` (`RandomEvent`), `ModMessages`, `MonsterStats`, and `SlotsJackpots` are small and single-purpose; their model classes in `Model/ChateauDB.cs` are the schema documentation. `Counters` holds atomic counters claimed with `FindOneAndUpdate` + `$inc` (currently just collectible serials).
+`Pledges` (`Pledge`), `Feedback` (`FeedbackEntry`), `RandomEvents` (`RandomEvent`), `ModMessages`, `MonsterStats`, `BirthRecords` (`BirthRecord`), and `SlotsJackpots` are small and single-purpose; their model classes in `Model/ChateauDB.cs` are the schema documentation. `Counters` holds atomic counters claimed with `FindOneAndUpdate` + `$inc` (currently just collectible serials).
+
+### BirthRecords and the offspring log line
+
+A completed `!birth` is written twice, on purpose:
+
+- a `BirthRecord` document (structured: carrier, sire, species or per-child `childSpecies`, brood size, `bornAt`, the breed-time `categories` snapshot, mystery/twin flags);
+- the long-standing human-readable line appended to the carrier's `lists["offspring"]`, now with the record's id stamped on the end as `[record: {ObjectId}]`.
+
+The line survives because two readouts still parse it: `ChateauStatisticsSupport.TryParseOffspringEntry` and `SiredByMonsterType` back the sired/birthed split in `!birthrates` and `!dossier`. Both scan forwards for their own markers, so the appended pointer does not disturb them — `ChateauBirthTests.ExecuteBirth_StampedLineStillParsesForTheStatisticsReadouts` is what holds that guarantee.
+
+**New readers should take the record, not the line.** Parsing a display string is fragile in the obvious way, and it loses real information: a mixed brood's logged type comes back as the literal `"mixed (lamia, harpy)"` rather than as species. `ChateauBirth.BuildBirthRecord` and `ChateauBirth.RecordPointer` are authoritative for both shapes.
+
+Births that predate this change were reconstructed from their log lines by `scripts/backfill-birth-records.js`; those records carry `backfilled: true` and have no category snapshot or mystery/twin flags, because the line never held them.
 
 ## File-Based Storage
 

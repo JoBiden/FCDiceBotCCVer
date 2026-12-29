@@ -46,7 +46,8 @@ Only the carrier can give birth, and only once `ReadyAt` has passed. With exactl
 
 Each birth:
 
-- removes the pregnancy and adds a line to the carrier's `lists["offspring"]`;
+- removes the pregnancy and adds a line to the carrier's `lists["offspring"]`, stamped with `[record: {ObjectId}]`;
+- writes the `BirthRecord` that stamp points at, which is what new readers should use (see [Discovery](Discovery.md));
 - raises the carrier's `birth` count by one per pregnancy, and the global `MonsterStats` offspring counters;
 - posts the announcement in the channel, with the carrier's own `!seteicon birth` icon if set.
 

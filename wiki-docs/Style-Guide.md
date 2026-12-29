@@ -6,7 +6,7 @@ A first-draft style guide for any string a resident will see — consent prompts
 
 - **The Chateau is the narrator** — a place/institution that speaks for itself in first-person plural ("We welcome all monsters to our Chateau", "Our policy is...", "according to our records", "our clerks"). Use this voice for errors and meta commentary.
 - **Channel-visible interactions are third-person narration.** Subject is always the initiator's `displayName`; the recipient is the object.
-- **The reader is addressed as "you" only in two cases:** private error messages, and consent prompts (which the recipient receives).
+- **The reader is addressed as "you" only in three cases:** private error messages, consent prompts (which the recipient receives), and `!discover` results, which narrate what the resident just came across.
 - **Tone is warm, playful, and welcoming — even for hostile or transformative acts.** "We welcome all monsters", "May you enjoy a bright future together", "Wear it with pride~". The Chateau is benevolent and a little mischievous.
 - **Players are "residents."** Not "users", not "players."
 

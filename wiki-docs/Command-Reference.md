@@ -243,6 +243,23 @@ Chateau-wide reports, all read-only:
 | `!bondtree` | Everyone connected to a resident by bonds, N degrees out |
 | `!familytree` | A resident's family bonds, N degrees out |
 
+### !discover
+
+`!discover {subject}` rolls something out of the Chateau's own data and narrates it as a find. `!generate` does the same thing. Nothing is invented or persisted: the species, jobs, rooms, objects and scents all come from the Identifiers collection, and `!discover offspring` reads a real birth out of the `BirthRecords` ledger.
+
+| Subject | What it turns up |
+|---------|------------------|
+| `npc` (`!discover resident`, `!discover person`) | A species, a job, and what they are wearing |
+| `encounter` (`!discover creature`) | Something waiting in one of the Chateau's rooms |
+| `scene` (`!discover room`) | A room somebody has only just left: an object and a lingering scent |
+| `offspring` (`!discover child`, `!discover birth`) | A real child born in the Chateau, naming both parents |
+
+Any identifier category also works on its own (`!discover monster`, `!discover attire`, `!discover curse`), turning up a single entry with its description. Categories come from the database, so one added there is discoverable with no code change; `!category` lists them.
+
+Anything after the subject settles one of its rolls in advance, by identifier (`!discover npc harpy`, `!discover npc maid`) or by subcategory (`!discover encounter aquatic`, `!discover scene topfloor`). A word that is both, such as `dragon`, means the identifier. `!discover` with no subject lists what can be discovered.
+
+Distinct from the legacy `!rolltable`, which rolls hand-authored tables off disk and is gated by per-channel table settings. `!discover` reads the Chateau database and is not.
+
 ## Chateau Admin Commands
 
 | Command | Usage | What it does |
@@ -274,6 +291,8 @@ Related (no help metadata): `!luckforecast`, `!dicehelp`, and the admin-only `!u
 ## Roll Tables
 
 `!savetable`, `!savetablesimple`, `!showtables`, `!mytables`, `!tableinfo`, `!tablejson`, `!deletetable` — create, inspect, and remove weighted random tables, rolled with `!rolltable`.
+
+These tables are hand-authored and stored on disk. For the Chateau-database counterpart, which composes its results from identifiers and birth records instead, see [`!discover`](#discover).
 
 ## Games
 
@@ -333,6 +352,7 @@ Many commands answer to a second name. Either name does exactly the same thing; 
 | `!climaxfor` | `!cumfor` |
 | `!consent` | `!c`, `!accept` |
 | `!cuddle` | `!hug` |
+| `!discover` | `!generate` |
 | `!dossier` | `!profile`, `!bio` |
 | `!dressup` | `!dress` |
 | `!employ` | `!hire` |

@@ -441,6 +441,69 @@ namespace FChatDicebot.Model
         public bool IsActive => status == "active";
     }
 
+    /// <summary>
+    /// One completed <c>!birth</c>, recorded as structured data rather than only as the
+    /// human-readable line appended to the carrier's <c>lists["offspring"]</c>.
+    ///
+    /// That log line predates this record and is still written, because two readouts parse
+    /// it (<see cref="BotCommands.Support.ChateauStatisticsSupport.TryParseOffspringEntry"/>
+    /// backs the sired/birthed split in <c>!birthrates</c> and <c>!dossier</c>). Parsing a
+    /// display string is exactly as fragile as it sounds — a mixed brood's logged type comes
+    /// back as the literal <c>"mixed (lamia, harpy)"</c> — so new readers should take the
+    /// record and leave the line alone. Each new line carries this record's id (see
+    /// <see cref="BotCommands.ChateauBirth.RecordPointer"/>) so the two can be matched up.
+    ///
+    /// Written once at birth and never edited: it is history, not state.
+    /// </summary>
+    public class BirthRecord
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public ObjectId Id { get; set; }
+
+        /// <summary>Login name of the resident who carried and birthed the brood.</summary>
+        public string carrier { get; set; }
+
+        /// <summary>Login name of whoever initiated the <c>!breed</c>. May equal the carrier.</summary>
+        public string sire { get; set; }
+
+        /// <summary>
+        /// The brood's species. For a mixed brood this is the literal <c>"mixed"</c> and the
+        /// real species live one per entry in <see cref="childSpecies"/>; every other brood
+        /// leaves that null and names its single species here.
+        /// </summary>
+        public string species { get; set; }
+
+        /// <summary>Per-child species for a mixed brood; null for a single-species brood.</summary>
+        [BsonIgnoreIfNull]
+        public List<string> childSpecies { get; set; }
+
+        public int broodSize { get; set; }
+        public DateTime bornAt { get; set; }
+
+        /// <summary>The breed-time category snapshot, carried over from the pregnancy.</summary>
+        [BsonIgnoreIfNull]
+        public List<string> categories { get; set; }
+
+        /// <summary>The pregnancy was a "random" or "mixed" mystery; null for an ordinary one.</summary>
+        [BsonIgnoreIfNull]
+        public string mysteryKind { get; set; }
+
+        [BsonIgnoreIfDefault]
+        public bool isRareTwins { get; set; }
+
+        /// <summary>
+        /// True for a record reconstructed by <c>scripts/backfill-birth-records.js</c> from a
+        /// pre-existing log line rather than written by a live birth. Such a record has only
+        /// what the line carried: no category snapshot, no mystery/twin flags, and a
+        /// date-only <see cref="bornAt"/>.
+        /// </summary>
+        [BsonIgnoreIfDefault]
+        public bool backfilled { get; set; }
+
+        public bool IsMixedBrood => childSpecies != null && childSpecies.Count > 0;
+    }
+
     public class FeedbackEntry
     {
         [BsonId]

@@ -201,6 +201,9 @@ See the walkthrough in the [Development Guide](Development-Guide.md): processor 
 4. A `CollectionSection` subclass, plus one line in `CollectionSections`. It owns how the type renders in `!collection`, its count line in `!bank`, and how it moves through `!pay` (keywords, what an amount means, the consent-prompt parcel, the completion noun and flavor). Without it the type is held but invisible and unpayable, and `CollectionSectionTests` fails
 5. Tests
 
+### Adding a New Discovery
+A `!discover` composite is an `IDiscovery` implementation plus one `Register` line in `DiscoveryRegistry.Initialize()` (`FChatDicebot/BotCommands/Discovery/`). Rolling a *new identifier category* needs nothing at all — the generic half of `ChateauDiscover` reads categories out of the database. See [specs/Discovery](specs/Discovery.md).
+
 ### Adding a New Game
 1. Implement `IGame` (`FChatDicebot/DiceFunctions/Base/IGame.cs`)
 2. Register it where `DiceBot` builds its game list

@@ -103,6 +103,11 @@ namespace FChatDicebot
             return GetDatabase().GetAllMonsterStats();
         }
 
+        internal static List<BirthRecord> getAllBirthRecords()
+        {
+            return GetDatabase().GetAllBirthRecords();
+        }
+
         internal static void setInteraction(Interaction editedInteraction)
         {
             GetDatabase().SetInteraction(editedInteraction);

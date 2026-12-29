@@ -1,6 +1,7 @@
 /*
  * Give substance, attire and location identifiers the wording that used to be hardcoded in
- * Utils.SubstanceToText / AttireToText / LocationToText.
+ * Utils.SubstanceToText / AttireToText / LocationToText, and give monsters whose key runs two
+ * words together a name !discover can print.
  *
  * The bot reads this from Identifier.displayText. An identifier without one renders as its
  * plain name, so names that already read well ("milk", "water") are left out on purpose.
@@ -100,6 +101,22 @@ const TEXT = {
         lab: "in the labs",
         milkingstalls: "in the milking stalls",
         queenroom: "in the Queen's room",
+    },
+    monster: {
+        airelemental: "air elemental",
+        earthelemental: "earth elemental",
+        fireelemental: "fire elemental",
+        waterelemental: "water elemental",
+        essenceelemental: "essence elemental",
+        darkangel: "dark angel",
+        darkvalkyrie: "dark valkyrie",
+        queenslime: "queen slime",
+        slimecarrier: "slime carrier",
+        coinmimic: "coin mimic",
+        mindflayer: "mind flayer",
+        livinglava: "sentient lava",
+        armor: "sentient armor",
+        sword: "sentient sword",
     },
 };
 
