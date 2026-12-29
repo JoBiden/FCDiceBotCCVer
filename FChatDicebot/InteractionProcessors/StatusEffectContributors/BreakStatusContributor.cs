@@ -19,8 +19,8 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
     /// <item><term>!cuddle (recipient)</term><description>body, torso, arm</description></item>
     /// <item><term>!handhold (recipient)</term><description>hand</description></item>
     /// <item><term>!spank (recipient)</term><description>ass, body, torso</description></item>
-    /// <item><term>!climaxfor (recipient is climaxer)</term><description>dick, ball, pussy, ass</description></item>
-    /// <item><term>!climax (initiator is climaxer)</term><description>dick, ball, pussy, ass</description></item>
+    /// <item><term>!climax (recipient is climaxer)</term><description>dick, ball, pussy, ass</description></item>
+    /// <item><term>!climaxfor (initiator is climaxer)</term><description>dick, ball, pussy, ass</description></item>
     /// <item><term>!bully (initiator)</term><description>body, torso</description></item>
     /// </list>
     ///
@@ -56,15 +56,16 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
             ["cuddle"]    = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "body", "torso", "arm" },
             ["handhold"]  = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "hand" },
             ["spank"]     = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ass", "body", "torso" },
-            ["climaxfor"] = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "dick", "ball", "pussy", "ass" },
+            // The climaxer, never the partner helping: see ClimaxforProcessor.ClimaxRoles.
+            ["climax"]    = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "dick", "ball", "pussy", "ass" },
         };
 
         // Initiator-side block table — interactionType → broken parts on the *initiator*
         // that prevent it.
         private static readonly Dictionary<string, HashSet<string>> InitiatorBlocks = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase)
         {
-            ["climax"] = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "dick", "ball", "pussy", "ass" },
-            ["bully"]  = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "body", "torso" },
+            ["climaxfor"] = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "dick", "ball", "pussy", "ass" },
+            ["bully"]     = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "body", "torso" },
         };
 
         // Per-interaction verb used in the block-replacement template

@@ -35,7 +35,7 @@ Since [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions
 
 - Both parties must be registered (base validation).
 - Self-target is allowed at the **command** layer but explicitly **rejected** by `ClimaxforProcessor.ValidateInteraction` as a defensive guard — self-targets bypass the consent flow via `PerformSelfTarget` and must never enter the consent-driven `ProcessInteraction` path.
-- Status-effect blockers are checked against the verb that was typed (`CheckClimaxStatusBlockers`), on both parties, and on solo climaxes too. See the known gap about broken parts in [Break-and-Rest](Break-and-Rest.md#known-gaps).
+- Status-effect blockers are checked against the verb that was typed (`CheckClimaxStatusBlockers`), on both parties, and on solo climaxes too. Broken parts and the `chastity` curse both stop the one climaxing, never the partner helping.
 
 ## Self-target shortcut
 
