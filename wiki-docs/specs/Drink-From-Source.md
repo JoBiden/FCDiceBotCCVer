@@ -87,8 +87,7 @@ both usages carry `[user]`, so `ChatBotCommand.AcceptsRecipient` derives.
 ### Aliases
 
 None initially. `!suckle` and `!nurse` are obvious full-word candidates and cost one array entry
-each if the owner wants them — an alias of an interaction also needs an
-`InteractionEiconSupport.TokenToVerbKeys` entry.
+each if the owner wants them.
 
 ---
 
@@ -107,12 +106,9 @@ Runs in `SourceDrinkProcessor.ValidateInteraction`, in this order:
    is a no-op with flavor. Reject at the command layer with a message pointing at `!drink`.
 4. **Per-direction lock** (see below) — reject if the drinker has already drawn from the source
    today.
-5. **Broken-part gate.** `MilkProcessor.CheckBreakBlockForSubstance` maps a substance to the
-   bodyparts that produce it and blocks when the source's relevant part is broken. A source drink
-   must respect the same gate — you cannot drink milk from a broken breast. Promote
-   `CheckBreakBlockForSubstance` and `BodypartsForSubstance` out of `MilkProcessor` into a shared
-   helper (`SubstanceBodyparts`, alongside the other interaction support classes) and call it from
-   both. Leaving a copy in each is how the two silently diverge the next time a substance is added.
+5. **Broken-part gate.** `SubstanceBodyparts` maps a substance to the bodyparts that produce it,
+   and `CheckBreakBlock` refuses when the source's relevant part is broken. `!milk` calls the same
+   helper, so a newly mapped substance gates both.
 
 ---
 
@@ -219,7 +215,7 @@ delegates.
 
 ### No keepsake
 
-No `MilkBottle` is created, **no serial is claimed** (`ClaimBottleSerials` is not called), nothing
+No `MilkBottle` is created, **no serial is claimed** (`ClaimCollectibleSerials` is not called), nothing
 lands in `!collection` (`!bottles` at the time; renamed when the listing became cross-type), and
 there is nothing to `!sell`. The bottle path gives you a permanent
 numbered empty; the source path gives you a stronger hit and no proof it happened.
@@ -449,7 +445,7 @@ DB-touching tests use `TestDatabaseFixture` and join the `Database` collection.
 **No keepsake**
 - neither command creates a `MilkBottle` or advances the bottle serial counter — assert the
   `Counters` document is untouched, which is the assertion that would actually catch a stray
-  `ClaimBottleSerials`
+  `ClaimCollectibleSerials`
 
 **Validation**
 - missing substance, non-substance identifier, self-target, broken source part
@@ -538,6 +534,6 @@ claims about the codebase turned out to be wrong.
    which reads as a bug on `!dossier`.
 5. **Shift of 2 and a 20% addiction chance** — double the bottled numbers, chosen because doubling
    is legible to residents and keeps the shared budget arithmetic clean.
-6. **No aliases** initially. `!suckle` and `!nurse` remain one array entry each plus a
-   `TokenToVerbKeys` entry if the owner wants them.
+6. **No aliases** initially. `!suckle` and `!nurse` remain one array entry each if the
+   owner wants them.
 7. **No `!drinkfrom` for NPCs or self** — residents only, like every other interaction.

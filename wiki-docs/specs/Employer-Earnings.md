@@ -1,7 +1,6 @@
 # Employer Earnings — `!work` kickback + `!business`
 
-**Status:** ✅ Shipped 2026-06-22. `!work` kickback hook + `!business` command + `Profile.employeeEarnings` landed; final user-facing strings owner-approved (see below). A one-time historic backfill is provided at [`scripts/backfill-employee-earnings.js`](../../scripts/backfill-employee-earnings.js).
-**Status (original):** Proposed (design-complete, owner-reviewed 2026-06-21).
+**Status:** Implemented. Shipped 2026-06-22. `!work` kickback hook + `!business` command + `Profile.employeeEarnings` landed; final user-facing strings owner-approved (see below). A one-time historic backfill is provided at [`scripts/backfill-employee-earnings.js`](../../scripts/backfill-employee-earnings.js).
 **Feature-Requests source:** "if someone is !employed by another (not themselves), give their employer some currency when the employee works… should also include some sort of command for employers to see how much employees have earned them" (B6).
 
 > The sibling request B8 ("in-system flow to walk users through creating a !work duty") was **resolved out-of-band** — there is now a short tutorial paragraph on the Chateau Contract profile, also reachable via `!modmessage duty`, and no in-bot builder will be implemented. It is intentionally not specced here.

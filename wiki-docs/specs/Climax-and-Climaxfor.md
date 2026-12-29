@@ -5,7 +5,7 @@ Two commands backed by a single processor. `!climaxfor` reads as "I climax (for/
 **Status:** Implemented.
 **Investment level:** Involved.
 **Reversal:** none.
-**Depends on:** [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md). Interacts with [Dose-and-Detox](Dose-and-Detox.md) (vice cravings) once that lands.
+**Depends on:** [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md). Interacts with [Dose-and-Detox](Dose-and-Detox.md): climaxing can deepen the partner's existing cum, pre and seminal addictions.
 
 ## Command syntax
 
@@ -35,7 +35,7 @@ Since [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions
 
 - Both parties must be registered (base validation).
 - Self-target is allowed at the **command** layer but explicitly **rejected** by `ClimaxforProcessor.ValidateInteraction` as a defensive guard — self-targets bypass the consent flow via `PerformSelfTarget` and must never enter the consent-driven `ProcessInteraction` path.
-- Status-effect hook gates both verbs automatically: any recipient-side blocker from a future contributor will gate them without code changes here.
+- Status-effect blockers are checked against the verb that was typed (`CheckClimaxStatusBlockers`), on both parties, and on solo climaxes too. See the known gap about broken parts in [Break-and-Rest](Break-and-Rest.md#known-gaps).
 
 ## Self-target shortcut
 
@@ -57,8 +57,6 @@ Since [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions
 4. `AddInteraction`; `SetProfile(climaxer)` *before* the count-helper writes (read-modify-write ordering trap shared with `MilkProcessor`).
 5. `IncrementDifferentCountsWithRateLimit(initiator, recipient, …, …, 30 min)` with the climaxer's label set to `climaxtake` and the partner's to `climaxgive` regardless of which side they happen to be on.
 6. Deletes the pending command.
-
-`ChateauConsent.GetCountKeys` knows both type keys so the post-process rate-limit message text picks the right (give/take) pair.
 
 ## Counts
 
@@ -102,7 +100,7 @@ Flavor descriptor pool is keyed by the climaxer's today count. Counts 1, 2, 3, a
 
 **Volume language stays constant across counts** — no "diminishing" / "dribble" / "running dry" descriptors. The regression test enforces this.
 
-After the opening sentence, status-effect contributors (currently only `CorruptionStatusContributor`) decorate the message via `GetActiveStatusEffects` keyed on the **climaxer's** profile — their corruption / vice state (once `!dose` lands) drives the appendix. This is per spec: the flavor attaches to the person actually having the orgasm, not whoever typed the command.
+After the opening sentence, status-effect contributors decorate the message, reading the **climaxer's** profile (contributors that read both parties, such as dose cravings, still do). The flavor attaches to the person actually having the orgasm, not whoever typed the command.
 
 ## Consent warning
 
@@ -143,7 +141,6 @@ The command layer passes the typed verb into `processor.GetConsentWarning(…, t
 - `FChatDicebot/InteractionProcessors/InteractionProcessorRegistry.cs` — single instance registered under both type keys.
 - `FChatDicebot/Model/ChateauDB.cs` — `Profile.dailyClimaxCounts`.
 - `FChatDicebot/BotCommands/ChateauSystemTitles.cs` — climax total-count titles + new `CheckDailyClimaxTitles` for the daily-streak titles.
-- `FChatDicebot/BotCommands/ChateauConsent.cs` — `GetCountKeys` mapping for both type keys.
 - `FChatDicebot.Tests/Builders/Profilebuilder.cs` — `WithDailyClimaxCount` helper.
 - `FChatDicebot.Tests/Unit/Climaxforprocessortests.cs` *(new)*
 

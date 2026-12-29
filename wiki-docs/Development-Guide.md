@@ -23,7 +23,7 @@ dotnet test FChatDicebot.Tests\FChatDicebot.Tests.csproj
 
 NuGet packages are committed under `packages\`. Visual Studio works too, but **don't add files through the VS Solution Explorer** — `FChatDicebot.csproj` globs `**\*.cs`, and the IDE can expand that wildcard back into explicit entries. A new `.cs` file builds with no csproj edit. (`Model\MonsterGenerator\**` is deliberately excluded: unported code that cannot compile.)
 
-Running the bot for real needs `C:\BotData\DiceBot\account_settings.txt` (JSON of `SavedData/AccountSettings.cs`) plus MongoDB. Run modes: `-flist` (default), `-discord`, `-both`, `-none`.
+Running the bot for real needs `C:\BotData\DiceBot\account_settings.txt` (JSON of `SavedData/AccountSettings.cs`) plus MongoDB. Run modes: `-flist` (default) and `-none` (no chat connection). `-discord` and `-both` are still parsed, but the Discord loop is switched off in `BotMain.Run`, so `-discord` connects to nothing and `-both` runs F-Chat only. Debug builds ignore the arguments.
 
 ### Project Structure
 

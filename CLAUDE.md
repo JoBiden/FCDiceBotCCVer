@@ -23,7 +23,7 @@ dotnet test FChatDicebot.Tests\FChatDicebot.Tests.csproj --filter "FullyQualifie
 - DB-touching tests join the `Database` collection and use `TestDatabaseFixture` (call `Reset()` for isolation); pure helpers get plain unit tests.
 - `FChatDicebot.csproj` is a legacy non-SDK project that **globs `**\*.cs`** — a new source file builds with no csproj edit. Don't add files through the VS Solution Explorer (it can expand the wildcard back into explicit entries). `Model\MonsterGenerator\**` is deliberately excluded: unported code that cannot compile.
 - NuGet packages are committed under `packages\`. The test project is SDK-style.
-- Running the bot for real needs `C:\BotData\DiceBot\account_settings.txt` (JSON of `SavedData/AccountSettings.cs`) plus MongoDB. Run modes: `-flist` (default), `-discord`, `-both`, `-none`.
+- Running the bot for real needs `C:\BotData\DiceBot\account_settings.txt` (JSON of `SavedData/AccountSettings.cs`) plus MongoDB. Run modes: `-flist` (default) and `-none` (no chat connection). `-discord` and `-both` are still parsed, but the Discord loop is switched off in `BotMain.Run`, so `-discord` connects to nothing and `-both` runs F-Chat only. Debug builds ignore the arguments.
 
 ## Architecture
 

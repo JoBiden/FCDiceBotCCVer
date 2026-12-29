@@ -140,7 +140,7 @@ Private self-command, modeled on [`ChateauBank`](../../FChatDicebot/BotCommands/
 
 Full bottles first, grouped by `(substance, sourceName, corruptionTag)`, ordered **newest-first** so the top line is what an unfiltered `!sell` or `!drink` acts on next. Each group lists its serials. Empties follow in their own section, grouped the same way — they have no sell value, so they carry no price column.
 
-Serial lists cap at `BottleSerialDisplayCap` per group with an `and N more` tail, so a large collection stays in one readable message. The empties section as a whole caps too; a resident with 200 empties wants the count and a sample, not a wall.
+Serial lists cap at `ChateauCurrency.SerialDisplayCap` per group with an `and N more` tail, so a large collection stays in one readable message. The empties section as a whole caps too; a resident with 200 empties wants the count and a sample, not a wall.
 
 Substance names render through `Utils.SubstanceToText`. **Donor names render through `MonDB.getDisplayName(sourceName)`** — `sourceName` is a stored `userName` and must never reach a player-facing string raw. (Note: [`ChateauSell.BuildResultMessage`](../../FChatDicebot/BotCommands/ChateauSell.cs) currently interpolates `line.SourceName` directly, which is this same bug already shipped. Fix it while in the area.)
 
@@ -148,7 +148,7 @@ Substance names render through `Utils.SubstanceToText`. **Donor names render thr
 
 ## 3. `!drink` — consume
 
-**Channel self-command** (`RequireChannel = true`), **no consent flow** (you own the bottle). Structured like [`ChateauWash`](../../FChatDicebot/BotCommands/ChateauWash.cs) and `ChateauDetox`: a `ChatBotCommand` plus a pure `DrinkCommand.Execute(...)` helper so effect logic is unit-testable without a database.
+**Channel self-command** (`RequireChannel = true`), **no consent flow** (you own the bottle). Structured like [`ChateauWash`](../../FChatDicebot/BotCommands/ChateauWash.cs) and `ChateauDetox`: a `ChatBotCommand` (`ChateauDrink`) with a pure static `Execute` so effect logic is unit-testable without a database.
 
 ```
 !drink                                — your newest full bottle
@@ -167,9 +167,9 @@ The effects below produce **public** output: craving satisfaction and corruption
 ### Consumption mechanics
 
 1. Select **one full bottle**: by serial if given, otherwise newest-first among full bottles honoring the substance filter. Empties are never selected implicitly. This is the same selection `ChateauSell` performs; factor it into a shared helper with a full/empty predicate rather than copying it, so `!sell`, `!drink`, and transfer can never drift.
-2. Set `emptiedAt = UtcNow`. The entry stays in `milkInventory`.
+2. Set `emptiedAt = UtcNow`. The entry stays in the collection.
 3. **No `bottle` currency is credited** — you keep the physical empty instead. (See §1.)
-4. Persist via the targeted `SetMilkInventory` write, not a whole-profile `SetProfile`, matching how `!sell` avoids clobbering concurrent currency writes.
+4. Persist via the targeted `SetCollectibles` write, not a whole-profile `SetProfile`, matching how `!sell` avoids clobbering concurrent currency writes.
 
 ### Effects
 
@@ -417,7 +417,7 @@ Replaces the current false pointer:
 
 **`Bottleinventorytests.cs`** *(new)* — the shared selection contract: newest-first ordering, empties excluded from `SelectFull`, substance and donor filters, serial lookup finding full and empty alike, serial 0 never matching, grouping collapsing same-`(substance, source, tag)` bottles while separating on tag, the display cap's `and N more` tail, and unnumbered bottles rendering as `#?` rather than a misleading `#0`.
 
-**`Chateaubottlestests.cs`** *(new)* — the view: count, serials and per-bottle price; donor names rendered as `displayName`; total value counting full bottles only; the empties line present when there are empties and omitted when there aren't; corrupt/pure labelling; filter-miss distinguished from an empty collection; separate milkings collapsing to one line; and the `!bank` collection line counting full and empty separately and vanishing at zero.
+**`Chateaucollectiontests.cs`** *(shipped as `Chateaubottlestests.cs`)* — the view: count, serials and per-bottle price; donor names rendered as `displayName`; total value counting full bottles only; the empties line present when there are empties and omitted when there aren't; corrupt/pure labelling; filter-miss distinguished from an empty collection; separate milkings collapsing to one line; and the `!bank` collection line counting full and empty separately and vanishing at zero.
 
 **`Chateaudrinktests.cs`** *(new)*
 - Empties the bottle but keeps it and its serial in the collection.
@@ -431,7 +431,7 @@ Replaces the current false pointer:
 
 **`Bottleserialtests.cs`** *(new)* — the counter starts at 1 on a fresh database, returns the first number of a claimed block, never repeats across 50 mixed-size claims, no-ops on a non-positive count; a sold serial leaves the collection while a drunk one stays; serials survive transfer unchanged.
 
-**`Bottlepaymenttests.cs`** *(new)*
+**`Collectiblepaymenttests.cs`** *(shipped as `Bottlepaymenttests.cs`)*
 - The `bottles` keyword is recognised case-insensitively; serial parsing keeps order and drops duplicates.
 - Amount forms take newest-first full bottles only; a short collection fails; a substance filter narrows them.
 - A named serial can move an empty; a serial the payer doesn't hold fails by name.
@@ -467,13 +467,13 @@ Full suite: 1766 passing.
 
 **New:**
 - `FChatDicebot/BottleInventory.cs` — shared selection, grouping and serial formatting.
-- `FChatDicebot/BottlePayment.cs` — transfer parsing, selection, the promise encoding, and transfer wording.
+- `FChatDicebot/BottlePayment.cs` (now `CollectiblePayment.cs`) — transfer parsing, selection, the promise encoding, and transfer wording.
 - `FChatDicebot/BotCommands/ChateauBottles.cs` (now `ChateauCollection.cs`)
 - `FChatDicebot/BotCommands/ChateauDrink.cs` (thin command over a pure `Execute`)
 - `FChatDicebot/InteractionProcessors/SelfCommandStatusEffects.cs` — the public hook a consentless command uses to run the contributors.
 - `scripts/backfill-bottle-serials.js` (mongosh migration)
 - `FChatDicebot.Tests/Unit/Bottleinventorytests.cs`
-- `FChatDicebot.Tests/Unit/Bottlepaymenttests.cs`
+- `FChatDicebot.Tests/Unit/Bottlepaymenttests.cs` (now `Collectiblepaymenttests.cs`)
 - `FChatDicebot.Tests/Unit/Bottleserialtests.cs`
 - `FChatDicebot.Tests/Unit/Chateaubottlestests.cs` (now `Chateaucollectiontests.cs`)
 - `FChatDicebot.Tests/Unit/Chateaudrinktests.cs`
@@ -487,7 +487,7 @@ Full suite: 1766 passing.
 - `FChatDicebot/InteractionProcessors/Involved/PaymentGiveProcessor.cs` / `PaymentReceiveProcessor.cs` — bottle branch in `BuildConsentWarning` / `GetCompletionMessage`.
 - `FChatDicebot/InteractionProcessors/StatusEffectContributors/DoseStatusContributor.cs` — `"drink"` satisfaction case and the `DrinkType` key.
 - `FChatDicebot/ChateauCurrency.cs` — drink constants and the display cap.
-- `FChatDicebot/Database/Ichateaudatabase.cs` / `Chateaudatabase.cs` — `ClaimBottleSerials`.
+- `FChatDicebot/Database/Ichateaudatabase.cs` / `Chateaudatabase.cs` — `ClaimBottleSerials` (now `ClaimCollectibleSerials`).
 - `FChatDicebot/BotCommands/ChateauBank.cs` — collection line in both branches.
 - `FChatDicebot/BotCommands/ChateauDossier.cs` — At-a-Glance bottled cell.
 - `FChatDicebot/BotCommands/ChateauMilk.cs` — `RelatedCommands`.

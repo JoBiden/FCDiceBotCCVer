@@ -14,11 +14,6 @@ Specs are removed from this folder once they ship — the as-implemented docs li
 
 Nothing in this folder is a planned *interaction* any more — the last one shipped. What's left is infrastructure.
 
-### Planned infrastructure
-
-| Spec | Adds |
-|------|------|
-
 ### Shelved
 
 The only shelved design doc is infrastructure that no active feature depends on:
@@ -33,7 +28,7 @@ The shipped Tier 0 infra ([Status-Effect-Hook](../Infrastructure/Status-Effect-H
 
 - The processor pattern documented in [Development-Guide.md](../../Development-Guide.md): one `IInteractionProcessor` subclass per interaction, registered in `InteractionProcessorRegistry`, paired with a `ChatBotCommand` in `BotCommands/`.
 - State on the recipient `Profile`: simple values in `characteristics["key"]`, lists in `lists["key"]`, cooldowns in `timers["key"]` (a `CoolDown` with `timerEnd`).
-- Identifier-typed lookups via `MonDB.getIdentifier(string)`; categories already populated in MongoDB include monsters, scents, vices/substances, training types.
+- Identifier lookups go through the category-scoped `GetIdentifier(name, category)`, because names are unique only within a category; categories already populated in MongoDB include monsters, scents, vices/substances, training types.
 - Investment-level cooldowns: Casual 30 min, Involved 30 min, Commitment 24 hours, Consequence 7 days (unless a spec says otherwise).
 - Reversal commands always carry **either a negative consequence or a time gate** — never free.
 - Status effects affect interactions you !consent to. System commands like !work do not invoke the status-effect hook.

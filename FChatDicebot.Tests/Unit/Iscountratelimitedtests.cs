@@ -8,7 +8,7 @@ using Xunit;
 namespace FChatDicebot.Tests.Unit
 {
     /// <summary>
-    /// Tests for IsCountRateLimited (FIX_SPEC.md Phase 3 / H5). The comparison used to be
+    /// Tests for IsCountRateLimited. The comparison used to be
     /// inverted (DateTime.UtcNow &gt; timerEnd), meaning it reported "rate limited" only
     /// AFTER the cooldown had already expired — the opposite of every caller's intent.
     /// </summary>

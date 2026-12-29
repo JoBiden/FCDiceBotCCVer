@@ -104,7 +104,7 @@ Implementation: timers live in the profile's `timers` dictionary as `CoolDown { 
 
 ## Processor Architecture
 
-One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`).
+One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`; source drink: `!drinkfrom`/`!forcedrink`; panties: `!panties`/`!givepanties`).
 
 Read the interfaces rather than trusting any summary here — both files are heavily commented:
 
@@ -154,9 +154,9 @@ Processors that need an identifier or precondition override `ValidateInteraction
 
 Interactions can grant titles (achievements).
 
-- **System titles** are granted automatically (`ChateauSystemTitles.CheckAndGrantTitles(userName)`; group interactions use the processor's `GrantGroupTitles`). Format: `·Title Name·` (with dots).
+- **System titles** are granted automatically (`ChateauSystemTitles.CheckAndGrantTitles(userName)`; group interactions use the processor's `GrantGroupTitles`). They display as `·Title Name·`; the dots are added by `GetFormattedTitle()`, not stored.
 - **Player-granted titles** come from `!entitle` (no dots).
-- Titles are stored on the profile as `Title { titleText, givenBy, grantedTime }`; `givenBy` is `"system"` for system titles.
+- Titles are stored on the profile as `Title { titleText, givenBy, grantedTime }`; `givenBy` is `"Chateau"` for system titles.
 - Each profile has **9 display slots** (`displayedTitleSlots`): `!settitle {slot} {title}` to display (or clear), `!titles` to list everything earned.
 
 ## Job System
@@ -211,6 +211,16 @@ Reversals go through the themed recovery commands listed above — there is no g
 - `!dossier [user]Name[/user]` (aliases `!profile`, `!bio`) — the public-facing summary document: record, holdings, titles, lasting effects.
 - `!statistics` (alias `!stats`) — Chateau-wide statistics, with drill-downs: `!populations`, `!flora`, `!birthrates`, `!parasites`, `!payroll`, `!economics`, `!statues`.
 - `!bondtree` / `!familytree` — bond-graph maps N degrees out from a resident.
+
+## Intended Behavior That Looks Like a Bug
+
+Owner decisions from the July 2026 audit. Leave these as they are:
+
+- **Some balances may go negative.** `CurrencyRules.AllowsNegative` lists the exempt currencies: an IOU balance represents debt. Every other currency stops at zero.
+- **The dossier's "Last seen" skips casual interactions**, so a passing kiss doesn't bury something meaningful.
+- **Unregistered characters can only use `!joinchateau`.** The gate is in `BotCommandController` and covers the dicebot commands too.
+- **`!consent` also accepts a game wager aimed at you**, and `!no` declines one.
+- **`!rename` strikes through the F-List login name.** That name is already public.
 
 ## See Also
 

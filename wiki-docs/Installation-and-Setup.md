@@ -52,7 +52,8 @@ The bot expects data files in a specific location:
 C:\BotData\
 └── DiceBot\
     ├── account_settings.txt (required)
-    ├── channel_settings.txt (optional)
+    ├── channel_settings.txt (created automatically)
+    ├── logs\
     ├── ImmediateBackup\ (created automatically)
     └── [other data files created automatically]
 ```
@@ -95,7 +96,7 @@ Optional fields cover the other integrations: `DiscordBotToken`, `VcAccountName`
    ```
 3. Verify MongoDB is running:
    ```cmd
-   mongo --eval "db.version()"
+   mongosh --eval "db.version()"
    ```
 
 The bot will automatically create the `ChateauDb` database and collections on first run.
@@ -104,38 +105,16 @@ The bot will automatically create the `ChateauDb` database and collections on fi
 
 If using a remote MongoDB instance, update the connection string passed to `MonDB.Initialize(...)` in `BotMain.Run()` (`FChatDicebot/BotMain.cs`) — it defaults to `mongodb://localhost:27017` with database `ChateauDb`.
 
-### 6. Configure Channel Settings (Optional)
+### 6. Channel Settings
 
-Create `C:\BotData\DiceBot\channel_settings.txt` to configure per-channel settings:
+Nothing to create by hand. The bot writes `C:\BotData\DiceBot\channel_settings.txt` itself, adding default settings for each channel as it meets it. Change them from chat, as a channel op:
 
-```json
-{
-  "adh-channelid": {
-    "commandChar": "!",
-    "enableChips": true,
-    "enableGames": true,
-    "enableTables": true,
-    "enableSlots": true,
-    "startingChips": 1000,
-    "chipsClearanceLevel": 0,
-    "greetNewUsers": false,
-    "slotsMaxMultiplier": 100
-  }
-}
+```
+!viewsettings
+!updatesetting
 ```
 
-**Fields:**
-- `commandChar` - Prefix for commands (default: `!`)
-- `enableChips` - Allow chip economy
-- `enableGames` - Allow game sessions
-- `enableTables` - Allow custom roll tables
-- `enableSlots` - Allow slot machines
-- `startingChips` - Chips given on registration
-- `chipsClearanceLevel` - Admin level required to clear chips
-- `greetNewUsers` - Auto-greet users joining channel
-- `slotsMaxMultiplier` - Maximum slot payout multiplier
-
-**Note:** Channel IDs are in the format `adh-channelcode` where `channelcode` is from the F-List channel URL.
+The file is a JSON list of `SavedData/ChannelSettings.cs`, which is the full field list. The ones you are most likely to want are the command prefix, the toggles for chips, games, tables and slots, starting chips, new-user greetings, and `AllowRandomEvents`.
 
 ## Running the Bot
 
@@ -169,7 +148,7 @@ Run the executable:
 FChatDicebot.exe
 ```
 
-Run modes: `-flist` (default), `-discord`, `-both`, `-none` (starts without connecting to any chat server — useful for debugging startup).
+Run modes: `-flist` (default) and `-none` (starts without connecting to any chat server — useful for debugging startup). `-discord` and `-both` are still parsed, but the Discord loop is switched off in `BotMain.Run`, so they add nothing. Debug builds ignore the arguments.
 
 ## Initial Configuration
 
@@ -210,34 +189,29 @@ Join the bot to channels with the admin command `!joinchannel adh-channelid` (or
 
 ### Bot Won't Connect to F-List
 
-**Error:** "Unable to get API ticket"
+**Signing in fails** (the log says "Timeout on acquiring new API ticket")
 - **Solution:** Check account credentials in `account_settings.txt`
 - **Solution:** Ensure character exists and is owned by the account
 - **Solution:** Check internet connection
 
-**Error:** WebSocket connection failed
+**The WebSocket connection fails or drops** (the bot retries by itself every 2 minutes)
 - **Solution:** Check F-List server status
-- **Solution:** Try SSL fallback (automatic)
 - **Solution:** Check firewall settings
 
 ### Database Connection Issues
 
-**Error:** "MongoDB connection failed"
+**The bot stops at startup or commands fail with a database error**
 - **Solution:** Ensure MongoDB service is running
 - **Solution:** Check connection string
 - **Solution:** Verify MongoDB port (default: 27017)
 
-**Error:** "Unable to access ChateauDb"
-- **Solution:** Check MongoDB user permissions
-- **Solution:** Ensure database can be created
-
 ### File Access Issues
 
-**Error:** "Could not find account_settings.txt"
+**Account settings not found** (the console says "LoadAccountSettings file does not exist.")
 - **Solution:** Create the file at `C:\BotData\DiceBot\account_settings.txt`
 - **Solution:** Check file path matches expected location
 
-**Error:** "Access denied to BotData directory"
+**No permission to write to the data folder**
 - **Solution:** Run as administrator (for initial setup)
 - **Solution:** Grant write permissions to the directory
 
@@ -307,7 +281,7 @@ mongodump --db ChateauDb --out C:\Backups\MongoDB\
 
 Check logs for errors:
 - Console output (if running in terminal)
-- Log files (if implemented)
+- Log files in `C:\BotData\DiceBot\logs`
 - MongoDB connection status
 - F-List connection status
 
@@ -320,8 +294,7 @@ Check logs for errors:
 (Requires bot admin; see also `!removepile`, `!removeallchipsoveramount`)
 
 **Clear pending interactions:**
-- Automatically expire after 10 minutes
-- Or restart the bot
+- They expire after 10 minutes. They are stored in MongoDB, so restarting the bot doesn't clear them.
 
 **Reset channel deck:**
 ```
@@ -330,11 +303,10 @@ Check logs for errors:
 
 ## Security Considerations
 
-1. **Protect account_settings.txt** - Contains F-List password
+1. **Protect account_settings.txt and the logs folder** - The first holds the F-List password, and the logs include sign-in tickets
 2. **Secure MongoDB** - Use authentication in production
 3. **Admin access** - Only trusted characters in AdminCharacters list
-4. **Input validation** - Bot sanitizes user input, but review custom commands
-5. **Rate limiting** - Prevents spam, protects against abuse
+4. **Rate limiting** - Prevents spam, protects against abuse
 
 ## Next Steps
 

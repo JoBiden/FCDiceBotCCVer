@@ -1,13 +1,13 @@
 # `!breed` + `!birth`
 
-Breed the recipient with new monster life, then have them birth at a time of their choosing. Multiple concurrent pregnancies are supported and indexed.
+Breed the recipient with new monster life, then have them give birth at a time of their choosing. A resident can carry any number of pregnancies at once.
 
 **Status:** Implemented.
-**Investment level:** Commitment (for `!breed`); `!birth` is a self-action with a time gate, not a consent interaction.
-**Reversal:** `!birth` releases an individual pregnancy — but "reversal" in the cost-bearing sense doesn't apply; abortion / cancellation is **not** in scope. (Add a separate `!miscarry` spec later if requested.)
-**Depends on:** [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) (degrades gracefully without it — see Assumptions)
+**Investment level:** Commitment for `!breed`; `!birth` is a self-action with a time gate, not a consent interaction.
+**Reversal:** `!birth`. There is no cancellation command.
+**Depends on:** nothing. The shelved [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) was meant to turn offspring into named characters; births are recorded without it.
 
-## `!breed` command syntax
+## `!breed`
 
 ```
 !breed [user]Bob[/user] {monster}
@@ -15,148 +15,55 @@ Breed the recipient with new monster life, then have them birth at a time of the
 !breed [user]Bob[/user] mixed
 ```
 
+- `monster` must be an identifier in the `monster` category, or one of the two mystery keywords below (valid while at least one monster is registered to roll from).
+- The number of pregnancies is uncapped, and repeats of one species are fine. The consent prompt tells the recipient how many they are already carrying.
+- **Lock:** one `!breed` per direction per 24 hours, stored on the breeder only as `breed_give_<recipient>`. Being bred by Alice doesn't stop you breeding Alice back. It is checked by the command, by `ValidateInteraction`, and again when consent lands.
+- Broken parts never block `!breed`; they only add flavor. See [Break-and-Rest](Break-and-Rest.md).
+
+### Gestation and brood size
+
+`BreedProcessor.ResolveGestationAndBroodRange` is authoritative. A monster identifier's own `gestationDays`, `broodSizeMin` and `broodSizeMax` win; otherwise the first matching category in `BreedProcessor.CategoryDefaults` applies; otherwise one day and one child. Gestation is capped at 7 days. A species that always has one child has a 1% chance of twins.
+
+`!identifier` / `!whatis` shows the gestation and brood range for any monster, using the same resolver without rolling anything.
+
 ### Mystery keywords (added 2026-07, feedback 6a51d2fa)
 
-`random` and `mixed` are reserved keywords, not catalog monsters:
+- **`random`** — one species is rolled for the whole brood, uniformly over the `monster` category. Gestation and brood size follow that species. `Pregnancy.MonsterType` holds the real species and `MysteryKind` is `"random"`.
+- **`mixed`** — a host species is rolled for gestation and brood size only, then each child rolls its own species. `MonsterType` and `MysteryKind` are both `"mixed"`, and `Pregnancy.Children` holds a species and category snapshot per child.
 
-- **`random`** — one species is rolled (uniform over every catalog Identifier with category `"monster"`) for the whole brood. Gestation and brood size resolve from the rolled species exactly as a normal `!breed` of it would. `Pregnancy.MonsterType` holds the real species, `Pregnancy.MysteryKind = "random"`.
-- **`mixed`** — a **host** species is rolled for the womb math (gestation + brood size), then **each child** rolls its own species. `Pregnancy.MonsterType = "mixed"`, `MysteryKind = "mixed"`, and `Pregnancy.Children` holds one `{Species, Categories}` snapshot per child; the host contributes nothing beyond the numbers.
+The roll happens at breed time, but everything shown before the birth masks it (`???`), so the birth announcement is the reveal. In the global `MonsterStats`, `random` counts under the rolled species as usual, while `mixed` counts one pregnancy per distinct species or category in the litter and one offspring per child at birth. Neither keyword gets a counter of its own.
 
-The roll happens at breed time, but every pre-birth surface (gestation status DM, the `!birth` ready list) masks the species as `???` / `??? (mixed brood)` — the birth announcement is the reveal. A `random` birth uses the normal announcement for the rolled species followed by "Who would have guessed?"; mixed broods enumerate the litter, e.g. "2 slimes, a wasp, and an imp". Global `MonsterStats`: `random` counts pregnancy/offspring under the rolled species as usual; `mixed` counts +1 pregnancy per **distinct** species/category in the litter at breed time and +1 offspring per child at birth. Neither keyword ever gets a `monster:` counter of its own.
-
-## `!breed` validation
-
-- Recipient must be registered.
-- `monster` must resolve via the existing monster catalog (`MonDB.getIdentifier(monster)` with category `"monster"`), **or** be one of the mystery keywords above (valid only while at least one monster is registered to roll from).
-- The recipient's pregnancy slot count is **uncapped** (insect broods, etc.). Multiple pregnancies of the same monster type are allowed.
-- Initiator-side broken-state check (`break:dick` or `break:ball`) blocks `!breed`. The block is on the initiator, not the recipient — see [Break-and-Rest](Break-and-Rest.md) and `IStatusEffectContributor` validation surface.
-- Recipient-side `break:pussy` or `break:ass` may block depending on monster's gestation route — but for v1, treat `break:body` as the only recipient-side blocker. **Override** if a per-monster route map is desired.
-
-## `!breed` processor logic (`BreedProcessor`)
-
-1. Determine gestation duration for the monster type. The duration is read from a new field on the existing monster `Identifier`:
-   ```csharp
-   public int gestationDays = 1; // default 1, max 7, configurable in catalog per monster
-   ```
-2. Determine brood size: another field on the monster `Identifier`:
-   ```csharp
-   public int broodSizeMin = 1;
-   public int broodSizeMax = 1;
-   ```
-   Roll uniform `[broodSizeMin, broodSizeMax]`.
-3. Append a `Pregnancy` to recipient's `pregnancies` list (see Persistence).
-4. Save the interaction record.
-5. Delete pending command.
-
-Crucially: **no NPC is created at !breed time.** NPCs come into existence at `!birth`.
-
-## `!birth` command syntax
+## `!birth`
 
 ```
-!birth                          → birth the oldest ready pregnancy
-!birth {index}                  → birth pregnancy #{index} (1-based, only ready ones counted)
-!birth {index} name="Name"      → birth + name the headliner NPC
-!birth {index} name="Name" description="..."
+!birth            → in a channel: give birth to your ready pregnancy
+!birth {index}    → give birth to one of several ready pregnancies
+!birth all        → give birth to everything that is ready
+!birth            → in a private message: list your pregnancies and how long each has left
 ```
 
-If no NPC system is installed (graceful degradation), `name=` and `description=` are silently ignored.
+Only the carrier can give birth, and only once `ReadyAt` has passed. With exactly one ready pregnancy, bare `!birth` uses it. With several, the numbered list is sent privately and the channel is told to pick. Numbers count only the ready ones, ordered by `ConceivedAt`.
 
-## `!birth` validation
+Each birth:
 
-- The caller is the *recipient* of the original `!breed` (their own pregnancies).
-- The pregnancy must be **ready**: `DateTime.UtcNow >= readyAt`. Otherwise: "That pregnancy isn't ready yet — {time remaining} to go."
-- The pregnancy index must exist in the caller's `pregnancies` list.
-
-## `!birth` processor logic
-
-1. Pop the chosen pregnancy from `recipient.pregnancies`.
-2. If [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) is installed:
-   - Create a single named `NPC` record. Name = explicit `name=` or generator fallback (per-species pool, then `"{Species} Spawn #{shortId}"`).
-   - If brood size > 1, set `Attributes["brood_size"] = broodSize.ToString()` on the NPC.
-   - `ParentNames = [initiator, recipient]` from the pregnancy.
-3. If no NPC system: store an aggregate offspring record on the recipient profile in `lists["offspring"]` with one line per birth (`"{date}: {monster} brood of {n} (parent: {initiator})"`). Migrate later when NPC system arrives.
-4. Increment `birthgive` (none — solo) and `birth` counts.
-5. Output completion message.
-
-`!birth` is **not** a consent-flow interaction — it's a self-action. No `PendingCommand` involved.
-
-### DM status readout
-
-`!birth` no longer hard-requires a channel. Messaged privately, it doesn't birth anything — it lists every one of the caller's pregnancies with a status line ("Ready now!" or "ready in {time remaining}"), then reminds them that actually giving birth requires running `!birth` in a channel (the completion message is posted publicly). See `ChateauBirth.BuildGestationStatusMessage`.
-
-## `!whatis` gestation display
-
-`!identifier` / `!whatis` appends a `Gestation: {N} days. Brood size: {min}-{max}.` line for any identifier in the `monster` category, resolved via `BreedProcessor.ResolveGestationAndBroodRange` (the same category-default-then-override precedence as the real roll, minus the brood-size RNG — pure and side-effect-free so looking it up doesn't consume anything).
+- removes the pregnancy and adds a line to the carrier's `lists["offspring"]`;
+- raises the carrier's `birth` count by one per pregnancy, and the global `MonsterStats` offspring counters;
+- posts the announcement in the channel, with the carrier's own `!seteicon birth` icon if set.
 
 ## Persistence
 
-On `Profile`:
+`Profile.pregnancies` is a list of `Pregnancy`. That class, `BroodChild`, and the identifier overrides are all in `Model/ChateauDB.cs`, which is the schema documentation. `Pregnancy.Categories` is a snapshot of the species' categories at breed time, so later catalog edits don't change an existing pregnancy's statistics.
 
-```csharp
-public List<Pregnancy> pregnancies;
+## Differences from the original spec
 
-public class Pregnancy
-{
-    public string Id;            // GUID, also the index reference
-    public string Initiator;     // userName who bred them
-    public string MonsterType;
-    public DateTime ConceivedAt;
-    public DateTime ReadyAt;     // ConceivedAt + gestationDays
-    public int BroodSize;
-}
-```
+- No NPC is created, and there is no `name=` or `description=` syntax.
+- No status-effect contributor: a pregnancy isn't mentioned in other interactions. Private `!birth` is the status readout, in place of the proposed `!pregnancies` command.
+- The lock is per direction and sits on the breeder only. The original was a mirrored pair lock.
+- Broken parts add flavor and never block.
 
-When listing pregnancies (e.g. `!pregnancies` informational command — recommended sub-spec), display 1-based indices ordered by `ConceivedAt`.
+## Files
 
-## Status-effect contributions
-
-`!breed` itself contributes nothing passive. The active pregnancies on the recipient should surface via a `PregnancyStatusContributor`:
-
-- During the gestation window, the recipient's profile in completion messages of *other* interactions includes flavor like "—their pregnancy showing visibly" (varying by `(now - conceivedAt) / (readyAt - conceivedAt)` ratio).
-- Multiple pregnancies stack: "carrying three different monstrous broods at once".
-
-## Status-effect consumption
-
-`!breed` consent warning includes the recipient's existing pregnancies count (informational), and the recipient's corruption flavor.
-
-## Cooldown
-
-24 hours from initiator → recipient pair (standard commitment cooldown). Set `initiator.timers["breed_pair_" + recipient]` and the symmetric mirror.
-
-## Tests
-
-- `BreedProcessorTests.cs`:
-  - Pregnancy added with correct fields, brood size in range.
-  - 24-hour pair cooldown enforced.
-  - Initiator broken-state blockers trigger.
-  - Pregnancy persists across loads.
-- `BirthCommandTests.cs`:
-  - Birth before ready: rejection with time remaining.
-  - Birth oldest by default.
-  - Birth by index: out-of-range error message.
-  - With NPC system: NPC created, parented correctly, name applied.
-  - Without NPC system: offspring list entry added.
-  - Multiple concurrent pregnancies: birthing one leaves others intact, indices renumber correctly.
-
-## Assumptions
-
-- Gestation duration is monster-catalog-driven, capped at 7 days. **Override:** if a global cap of 7 is too narrow for some monsters, raise the cap and document the new max.
-- Brood size is monster-catalog-driven. The catalog needs new fields `gestationDays`, `broodSizeMin`, `broodSizeMax`. **Confirm before adding to monster identifiers** — these may need a migration script.
-- One named NPC per breeding regardless of brood size (per user direction). **Override** with a multi-name syntax if disputes happen.
-- `!birth` is self-only (only the recipient/carrier can birth). **Override** with initiator-can-induce if needed (would require consent flow).
-- No miscarriage / abortion command in v1.
-
-## Files to create/modify
-
-- `FChatDicebot/InteractionProcessors/Commitment/BreedProcessor.cs` *(new)*
-- `FChatDicebot/BotCommands/Breed.cs` *(new)*
-- `FChatDicebot/BotCommands/Birth.cs` *(new — system command, not interaction)*
-- `FChatDicebot/Model/Pregnancy.cs` *(new)*
-- `FChatDicebot/Model/Profile.cs` *(modify — add `pregnancies`)*
-- `FChatDicebot/Model/Identifier.cs` *(modify — add `gestationDays`, `broodSizeMin/Max`)*
-- `FChatDicebot/InteractionProcessors/InteractionProcessorRegistry.cs` *(modify — register)*
-- `FChatDicebot/InteractionProcessors/StatusEffectContributors/PregnancyStatusContributor.cs` *(new)*
-- `FChatDicebot/InteractionProcessors/StatusEffectRegistry.cs` *(modify — register)*
-- `FChatDicebot.Tests/Unit/BreedProcessorTests.cs` *(new)*
-- `FChatDicebot.Tests/Unit/BirthCommandTests.cs` *(new)*
-- Recommended: `FChatDicebot/BotCommands/Pregnancies.cs` *(new — informational list)*
+- `FChatDicebot/InteractionProcessors/Commitment/BreedProcessor.cs`
+- `FChatDicebot/BotCommands/ChateauBreed.cs`, `ChateauBirth.cs`
+- `FChatDicebot/Model/ChateauDB.cs`
+- `FChatDicebot.Tests/Unit/Breedprocessortests.cs`, `Chateaubirthtests.cs`

@@ -11,7 +11,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 
 | Spec | Adds | Used by |
 |------|------|---------|
-| [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md) | `IStatusEffectContributor` + registry + base-class helpers | Corrupt/Purify, Odorize/Wash, future status interactions |
+| [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md) | `IStatusEffectContributor` + registry + base-class helpers | Odorize, Corrupt, Break, Dose, Infest, Curse |
 | [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions.md) | `RoleSpec` + `InteractionProcessorBase.Roles` / `ResolveTypedVerb`; one processor, two verbs that swap who the interaction is about | Climax/Climaxfor, Drink-From-Source, future verb pairs |
 | [Collectibles](Infrastructure/Collectibles.md) | `Collectible` base + `Profile.collectibles` polymorphic storage, shared serial space, `CollectionInventory`, the migration + startup guard; `Panties` as the first non-bottle type; the cross-type `!collection` listing and `CollectiblePayment` transfer, both driven by per-type `CollectionSection`s | Milk, Bottle-Consumption-And-Transfer, Panties, future item types |
 | [Currency-and-Milk-Inventory](Infrastructure/Currency-and-Milk-Inventory.md) | `MilkBottle` model, the per-resident bottle store (now `Profile.collectibles` — see Collectibles), `ChateauCurrency` constants, `!sell` command, bottle side-currency | Milk, Bottle-Consumption-And-Transfer |
@@ -35,7 +35,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 
 | Spec | Reversal | Depends on |
 |------|----------|------------|
-| [Breed-and-Birth](Breed-and-Birth.md) | `!birth` (paired, time-gated) | NPC-System (optional, currently unshipped) |
+| [Breed-and-Birth](Breed-and-Birth.md) | `!birth` (paired, time-gated) | — |
 | [Corrupt-and-Purify](Corrupt-and-Purify.md) | `!purify` (single shared processor) | Status-Effect-Hook |
 | [Train](Train.md) | none | — |
 
@@ -71,6 +71,12 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 |------|------|
 | [Group-Interactions-And-Pending-Lifecycle](Group-Interactions-And-Pending-Lifecycle.md) | Multi-person casual interactions (hybrid group model, `GroupInteractionResolver` + per-processor `GroupSpec`), the `!no` / `!oops` pending-lifecycle verbs and `!consent {name}`, the three casuals that first used them (lapsit lap-stack, boobhat, lick), and the group-achievement title ladders. |
 
+### Resident-facing text
+
+| Spec | Adds |
+|------|------|
+| [Consent-Warning-And-Welcome-Text](Consent-Warning-And-Welcome-Text.md) | `CooldownSpec` + `ConsentWarningText`, so consent prompts and `!help` state each interaction's real cooldown from one source, plus the corruption visibility notice. |
+
 ### Customization
 
 | Spec | Adds |
@@ -92,6 +98,6 @@ See [`Future-Interactions/README.md`](Future-Interactions/README.md) and [`Futur
 
 - One `IInteractionProcessor` subclass per interaction, registered in `InteractionProcessorRegistry`, paired with a `ChatBotCommand` in `BotCommands/`.
 - Profile state: simple values in `characteristics["key"]`, lists in `lists["key"]`, cooldowns in `timers["key"]` (a `CoolDown` with `timerEnd`).
-- Identifier-typed lookups via `MonDB.getIdentifier(string)`; categories already populated in MongoDB include monsters, scents, vices/substances, training types.
+- Identifier lookups go through the category-scoped `GetIdentifier(name, category)`, because names are unique only within a category; categories already populated in MongoDB include monsters, scents, vices/substances, training types.
 - Investment-level cooldowns (defaults): Casual 30 min, Involved 30 min, Commitment 24 hours, Consequence 7 days.
 - User-facing wording avoids "UTC day" — say "Chateau day" or just "day".
