@@ -81,7 +81,7 @@ function summarize(doc) {
 }
 
 /**
- * Feedback entries with no triage row yet — the daily assessment work list,
+ * Feedback entries with no triage row yet — the assessment work list,
  * oldest first so a backlog is worked in submission order.
  */
 function modeNew() {

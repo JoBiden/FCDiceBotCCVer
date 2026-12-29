@@ -141,5 +141,24 @@ namespace FChatDicebot.InteractionProcessors
             return "You've already milked " + sourceDisplayOrName
                 + " today. You can milk them again in " + untilReset + ".";
         }
+
+        /// <summary>
+        /// The same refusal worded for the source, for <c>!forcedrink</c>: there the person who
+        /// typed the command (and receives the refusal) is the one being drunk from, while the
+        /// lock belongs to the drinker they offered to.
+        /// </summary>
+        public static string LockMessageForSource(DrawVerb heldBy, string drinkerDisplayOrName)
+        {
+            DateTime now = DateTime.UtcNow;
+            string untilReset = Utils.GetTimeSpanPrint(now.Date.AddDays(1) - now);
+
+            if (heldBy == DrawVerb.DrinkFrom)
+            {
+                return drinkerDisplayOrName + " has already drunk from you today. They can drink from you again in "
+                    + untilReset + ".";
+            }
+            return drinkerDisplayOrName + " has already milked you today. They can bottle from you again in "
+                + untilReset + ".";
+        }
     }
 }

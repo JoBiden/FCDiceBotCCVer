@@ -202,7 +202,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             string drinker = ResolveDrinker(typeKey, initiator, recipient);
             string source = ResolveSource(typeKey, initiator, recipient);
 
-            var lockFailure = CheckDrawLock(drinker, source);
+            var lockFailure = CheckDrawLock(drinker, source, typeKey);
             if (lockFailure != null) return ValidationResult.Failure(lockFailure);
 
             string breakBlock = SubstanceBodyparts.CheckBreakBlock(
@@ -214,13 +214,20 @@ namespace FChatDicebot.InteractionProcessors.Involved
 
         /// <summary>
         /// The once-per-day draw lock, refused in the flavor of whichever verb spent it — an
-        /// earlier <c>!milk</c> against the same source blocks this and says so.
+        /// earlier <c>!milk</c> against the same source blocks this and says so. Always read by
+        /// the initiator, who is the drinker on <c>!drinkfrom</c> and the source on
+        /// <c>!forcedrink</c>, so the wording follows the typed verb.
         /// </summary>
-        private string CheckDrawLock(string drinker, string source)
+        private string CheckDrawLock(string drinker, string source, string typeKey)
         {
             Profile drinkerProfile = Database.GetProfile(drinker);
             DrawVerb? heldBy = SourceDrawLock.ActiveLock(drinkerProfile, source);
             if (heldBy == null) return null;
+
+            if (IsForceDrink(typeKey))
+            {
+                return SourceDrawLock.LockMessageForSource(heldBy.Value, DisplayOf(drinkerProfile, drinker));
+            }
 
             Profile sourceProfile = Database.GetProfile(source);
             string sourceDisplay = sourceProfile?.displayName ?? source;
@@ -248,7 +255,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             // have landed between the command and the consent and would not be caught there.
             // On either, do nothing at all and suppress the channel message, telling the
             // initiator privately why their interaction evaporated.
-            string blocked = CheckDrawLock(drinker, source)
+            string blocked = CheckDrawLock(drinker, source, typeKey)
                 ?? SubstanceBodyparts.CheckBreakBlock(Database, source, substance, DrinkBreakBlockTail);
             if (blocked != null)
             {

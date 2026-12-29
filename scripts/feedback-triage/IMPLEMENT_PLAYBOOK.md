@@ -80,7 +80,7 @@ unattended.
      -Event pr -Detail "<pr title>"
    ```
 
-   The next daily pass notices the merge, sets `shipped`, and moves the dossier to `done\`.
+   The next triage pass notices the merge, sets `shipped`, and moves the dossier to `done\`.
 
 ## Features
 

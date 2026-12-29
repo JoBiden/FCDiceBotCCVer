@@ -1,6 +1,6 @@
-# Daily triage pass — playbook
+# Monthly triage pass — playbook
 
-You are running the unattended daily feedback pass. Nobody is watching: finish the whole
+You are running the unattended monthly feedback pass. Nobody is watching: finish the whole
 pass, leave the repo in a clean state, and put anything that needs a human into the queue
 rather than guessing.
 
@@ -61,10 +61,10 @@ powershell -ExecutionPolicy Bypass -File scripts\feedback-triage\ft.ps1 new
 ```
 
 Oldest first. If the list is empty and step 2 changed nothing, write the log line (step 7) and
-finish **without notifying** — a quiet day should stay quiet.
+finish **without notifying** — a quiet month should stay quiet.
 
 Assess at most **6** new entries in one pass. Anything beyond that stays untriaged for
-tomorrow (it has no ledger row, so it comes back automatically) and gets counted in the
+the next pass (it has no ledger row, so it comes back automatically) and gets counted in the
 notification.
 
 ## 4. Assess each entry
@@ -136,7 +136,7 @@ dossier needed for those beyond a two-line stub.
 Append one line per run to `scripts\feedback-triage\triage-log.md` (create it if missing):
 
 ```
-- 2026-07-30 — 2 assessed (6a69a8a2 bug/fix, 6a59933a wording/fix), 0 shipped, 0 stalled, 0 deferred to tomorrow.
+- 2026-07-30 — 2 assessed (6a69a8a2 bug/fix, 6a59933a wording/fix), 0 shipped, 0 stalled, 0 left over.
 ```
 
 Then, **only if the owner has something to act on** (a new `assessed`/`needs_info` row, a
@@ -148,4 +148,4 @@ stalled item, a merged PR to celebrate, or entries left over past the cap), send
 ```
 
 Finally, print a short summary of the pass: what you assessed, each verdict, each dossier
-path, anything you could not determine, and anything left for tomorrow.
+path, anything you could not determine, and anything left for the next pass.
