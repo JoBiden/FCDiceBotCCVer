@@ -38,7 +38,7 @@ The full set, as of mid-2026 (grep `GetCollection<` in `Chateaudatabase.cs` for 
 
 | Collection | Purpose |
 |------------|---------|
-| `RegisteredProfiles` | One document per resident: counts, characteristics, lists, timers, currencies, titles, pregnancies, milk inventory, trainings, job experience, employee earnings |
+| `RegisteredProfiles` | One document per resident: counts, characteristics, lists, timers, currencies, titles, pregnancies, collectibles, trainings, job experience, employee earnings |
 | `Interactions` | Historical record of every completed interaction |
 | `PendingCommands` | Consent workflow — interactions awaiting consent (including group seats) |
 | `Duties` | Authored `!work` / `!volunteer` scenarios |
@@ -68,7 +68,7 @@ The `Profile` class is large and grows with features — read `Model/ChateauDB.c
   "currencies": { "copper": 500 },
   "escrow": { },
   "jobExperience": { "maid": 150 },
-  "titles": [ { "titleText": "·First Kiss·", "givenBy": "system", "grantedTime": "..." } ],
+  "titles": [ { "titleText": "First Kiss", "givenBy": "Chateau", "grantedTime": "..." } ],
   "displayedTitleSlots": [0, 1, -1, -1, -1, -1, -1, -1, -1],
   "pregnancies": [ ],
   "dailyMagnitudes": { },
@@ -267,7 +267,7 @@ Identifiers are curated directly in Mongo — `SetIdentifierEicon` is the one in
 
 #### Other collections
 
-`Pledges` (`Pledge`), `Feedback` (`FeedbackEntry`), `RandomEvents` (`RandomEvent`), `ModMessages`, `MonsterStats`, and `SlotsJackpots` are small and single-purpose; their model classes in `Model/ChateauDB.cs` are the schema documentation. `Counters` holds atomic counters claimed with `FindOneAndUpdate` + `$inc` (currently just bottle serials).
+`Pledges` (`Pledge`), `Feedback` (`FeedbackEntry`), `RandomEvents` (`RandomEvent`), `ModMessages`, `MonsterStats`, and `SlotsJackpots` are small and single-purpose; their model classes in `Model/ChateauDB.cs` are the schema documentation. `Counters` holds atomic counters claimed with `FindOneAndUpdate` + `$inc` (currently just collectible serials).
 
 ## File-Based Storage
 
@@ -299,7 +299,7 @@ New code — processors especially — should take an `IChateauDatabase` (constr
 
 **Location:** `FChatDicebot/Database/Ichateaudatabase.cs`
 
-The full interface: profile CRUD, counts/currencies with rate-limited variants, interactions, pending commands (including group queries), duties, identifiers, pledges, feedback, random events, mod messages, monster stats, bottle serials. Read the interface for the current surface — it grows with every feature and any list here would rot.
+The full interface: profile CRUD, counts/currencies with rate-limited variants, interactions, pending commands (including group queries), duties, identifiers, pledges, feedback, random events, mod messages, monster stats, collectible serials. Read the interface for the current surface — it grows with every feature and any list here would rot.
 
 ## Practical Notes
 

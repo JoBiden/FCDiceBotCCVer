@@ -20,8 +20,8 @@ Exact command syntax is available in-app via `!dicehelp`, `!gamehelp {game}`, an
 !roll 4d6*2        → Roll 4d6 and multiply by 2
 !roll 2d8/2        → Roll 2d8 and divide by 2
 !roll 1d20+1d6+5   → Multiple dice groups in one expression
-!roll 2d20>15      → Count successes (rolls >= 15)
-!roll 3d6<4        → Count failures (rolls < 4)
+!roll 5d10co7      → Count the rolls over 7 (cu counts rolls under)
+!roll 2d20>15      → Is the total over 15? Answers true or false
 ```
 
 ### Limits
@@ -40,7 +40,7 @@ Safety limits are constants on `DiceFunctions/DiceBot.cs`:
 | `!coinflip` | Heads or tails |
 | `!tipdie {from}>{to}` | Adjust one die from the last roll |
 | `!showlastroll` | Redisplay the last roll (`!showlastroll sort` to sort) |
-| `!unlockdice` / `!unlockdiceall` | Unlock cosmetic dice |
+| `!unlockdice` / `!unlockdiceall` | Unlock cosmetic dice (admin) |
 | `!luckforecast` | Novelty luck reading (costs chips) |
 
 ## Roll Tables
@@ -74,7 +74,7 @@ Chips are per-channel play money (channels can toggle them; see channel settings
 - `!showchips` — view balances; `!givechips [user]Name[/user] {amount}` — transfer
 - `!bet {amount}` — add chips to the pot; `!claimpot` — claim it
 - **VelvetCuff integration:** `!buychips` (max `MaximumChipBuySize` 50,000 per order), `!cancelbuychips`, `!cashout` (min/max enforced; max `MaximumChipCashoutSize` 100,000), `!itembuy`. Orders are polled against the VelvetCuff API until paid or expired.
-- **Chip codes:** `!generatechipscode` (admin) creates a redeemable code; `!redeemchips` / `!addchipscode` redeem it
+- **Chip codes:** `!generatechipscode` (admin) creates a random redeemable code; `!addchipscode` (admin) adds one with a name and amount you choose; `!redeemchips` redeems either, in channels whose `ChipsClearance` allows it
 - **Slots:** `!slots`, `!slotsinfo` — symbols, weights, multipliers, cooldown, and max multiplier are per-channel settings; jackpot state persists in Mongo (`SlotsJackpots`)
 - **Admin pile management:** `!addchips`, `!removechips`, `!takechips`, `!forcegivechips`, `!removepile`, `!removeallpiles`, `!removeallchipsoveramount`, `!restrictchips`
 

@@ -93,9 +93,7 @@ Stored JSON-encoded inside `Profile.lists["vices"]` (mirrors the [`ScentLayer`](
 
 ### Symmetric cravings (infra change)
 
-The Dose status hook fires for **both** the initiator and the recipient of the parent interaction. Today's `InteractionProcessorBase` default only calls `GetActiveStatusEffects(recipientProfile, …)` at the recipient — initiator-side calls are opt-in per-processor.
-
-This spec promotes that to a base-class default at the completion call site: `GetCompletionMessage`-using overrides should consume both `effects.CompletionAppendix` lists. Concretely, a `GetActiveStatusEffectsBothSides(initiator, recipient, parentType, parentIdentifier)` helper on `InteractionProcessorBase` aggregates two passes (one with `isInitiator: true`, one with `isInitiator: false`) and returns a merged `StatusEffectFragments`. Existing overrides that already call the recipient-only variant keep working; the new helper is what processors switch to.
+`DoseStatusContributor` reads **both** the initiator and the recipient at completion time. It asks for that by returning true from `SymmetricInvocation`, which this feature added to `IStatusEffectContributor`; `GetCompletionMessageWithStatusEffects` does the two passes. Contributors that return false are read once, on the interaction's subject. See [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md).
 
 ### Contributor interface change
 
@@ -135,7 +133,7 @@ Implementation lives in `ClimaxforProcessor.ProcessInteraction` (and the self-ta
    - Returns the list of vices that actually intensified.
 3. If anything intensified, append one summary fragment to the completion message (first draft):
    > `"{target}'s addictions to {vice-list} sharpen."`
-   ("vice-list" formatted via existing `Utils.OxfordCommaJoin` or similar.)
+   ("vice-list" joined as a serial-comma list.)
 4. Persist the target profile if any intensification happened.
 
 `DoseStatusContributor`'s cravings still fire on the climaxer and the partner per the symmetric-cravings rule — but the climax interaction itself never matches the satisfaction conditions, so any cravings present will roll.
@@ -147,7 +145,7 @@ Implementation lives in `ClimaxforProcessor.ProcessInteraction` (and the self-ta
 !detox                    → detox the highest-`AddictionLevel` vice (ties broken by lowest `FirstDosedAt`)
 ```
 
-`!detox` is a self-command — no consent flow, no `PendingCommand`. Goes through `ChateauDetox : ChatBotCommand` and a pure `DetoxCommand.Execute(...)` helper for testing, mirroring how [`ChateauWash`](../../FChatDicebot/BotCommands/ChateauWash.cs) is structured.
+`!detox` is a self-command — no consent flow, no `PendingCommand`. Goes through `ChateauDetox : ChatBotCommand` and a pure static execute method on the same class for testing, mirroring how [`ChateauWash`](../../FChatDicebot/BotCommands/ChateauWash.cs) is structured.
 
 ## `!detox` validation
 
@@ -220,7 +218,7 @@ The `RandomCurse` branch logs a "couldn't apply RandomCurse — Curse-and-Cleans
   - Climaxfor / climax interactions never trigger satisfaction (they dose instead).
   - Contributor is called once per side; `isInitiator` is honored.
   - Throws-safe: a malformed `ViceInstance` blob doesn't break the contributor.
-- `DetoxCommandTests.cs`:
+- `Chateaudetoxtests.cs`:
   - Named vice: vice removed, cost applied, channel message describes the cost.
   - Default-target picks highest `AddictionLevel`; ties broken by lowest `FirstDosedAt`.
   - Empty-state message when caller has no vices.

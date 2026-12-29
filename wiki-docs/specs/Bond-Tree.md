@@ -1,7 +1,6 @@
 # Bond Tree — `!bondtree` / `!familytree`
 
 **Status:** Implemented. Shipped 2026-06-22; the readout was reformatted through `ReadoutText` in the BBCode sweep that followed. The design below is as-shipped except where [Differences from the original spec](#differences-from-the-original-spec) says otherwise.
-**Status (original):** Proposed (design-complete, owner-reviewed 2026-06-21).
 **Feature-Requests source:** "!bondtree and/or !familytree which would map out all users connected to someone by N degrees of separation via bonds" (B10).
 
 ---

@@ -104,7 +104,7 @@ Implementation: timers live in the profile's `timers` dictionary as `CoolDown { 
 
 ## Processor Architecture
 
-One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`).
+One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`; source drink: `!drinkfrom`/`!forcedrink`; panties: `!panties`/`!givepanties`).
 
 Read the interfaces rather than trusting any summary here — both files are heavily commented:
 
@@ -154,9 +154,9 @@ Processors that need an identifier or precondition override `ValidateInteraction
 
 Interactions can grant titles (achievements).
 
-- **System titles** are granted automatically (`ChateauSystemTitles.CheckAndGrantTitles(userName)`; group interactions use the processor's `GrantGroupTitles`). Format: `·Title Name·` (with dots).
+- **System titles** are granted automatically (`ChateauSystemTitles.CheckAndGrantTitles(userName)`; group interactions use the processor's `GrantGroupTitles`). They display as `·Title Name·`; the dots are added by `GetFormattedTitle()`, not stored.
 - **Player-granted titles** come from `!entitle` (no dots).
-- Titles are stored on the profile as `Title { titleText, givenBy, grantedTime }`; `givenBy` is `"system"` for system titles.
+- Titles are stored on the profile as `Title { titleText, givenBy, grantedTime }`; `givenBy` is `"Chateau"` for system titles.
 - Each profile has **9 display slots** (`displayedTitleSlots`): `!settitle {slot} {title}` to display (or clear), `!titles` to list everything earned.
 
 ## Job System

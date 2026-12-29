@@ -2,7 +2,7 @@
 
 Shared mechanism that lets passive status effects (odorize, dose, break, infest, corrupt, curse) surface text and validation gates in *other* interactions' consent and completion phases.
 
-**Status:** Implemented. Registry currently seeded with `OdorizeStatusContributor` (Tier 3) and `CorruptionStatusContributor` (Tier 2 corrupt/purify); the remaining consequence interactions (dose / break / infest / curse) will add their own contributors as they land.
+**Status:** Implemented. `StatusEffectRegistry.Initialize()` holds the list of contributors (odorize, corruption, break, dose, parasite flavor, curse), and `PostInteractionEffectRegistry` holds the parasite-spread effect.
 
 ## Goal
 
@@ -10,54 +10,13 @@ When user A initiates `!kiss` with user B, and B is `!odorize`d with "musk" and 
 
 ## API
 
-On `InteractionProcessorBase`:
+Three pieces, all under `FChatDicebot/InteractionProcessors/`:
 
-```csharp
-// Aggregator. Walks StatusEffectRegistry, calls each contributor, merges results.
-// isInitiator defaults to false (recipient) — the most common call shape.
-protected StatusEffectFragments GetActiveStatusEffects(
-    Profile profile,
-    StatusEffectCallSite callSite,
-    bool isInitiator = false);
+- **`IStatusEffectContributor`** — implemented by each lingering effect. `Contribute(...)` is given the profile being read, the call site (`Consent` or `Completion`), the parent interaction's type and identifier, and whether that profile is the initiator. `SymmetricInvocation` says whether completion messages read both parties or only the interaction's subject.
+- **`StatusEffectFragments`** — what a contributor returns: lines for the consent prompt, lines for the completion message, and `ValidationBlock`s. A block carries a player-facing `Reason`, a diagnostic `Source`, and which side it stops.
+- **`GetActiveStatusEffects`** on `InteractionProcessorBase` — walks the registry for one profile and merges the results.
 
-// Spacing helper. Use in overridden GetConsentWarning / GetCompletionMessage to
-// concatenate fragments onto a base message with one space separator per non-empty
-// fragment. Contributors should NOT include their own leading whitespace.
-protected static string AppendStatusFragments(string baseMessage, IEnumerable<string> fragments);
-
-public enum StatusEffectCallSite { Consent, Completion }
-
-public class StatusEffectFragments
-{
-    public List<string> ConsentWarnings = new List<string>();    // surfaced in GetConsentWarning
-    public List<string> CompletionAppendix = new List<string>(); // surfaced in GetCompletionMessage
-    public List<ValidationBlock> Blockers = new List<ValidationBlock>();
-    public void MergeWith(StatusEffectFragments other);          // append-merge in place
-}
-
-public class ValidationBlock
-{
-    public string Reason;          // "Bob's mouth is broken and cannot be kissed."
-    public string Source;          // "break:mouth" — diagnostic tag, not shown to users
-    public bool BlocksInitiator;   // true if the initiator would be the blocked party
-    public bool BlocksRecipient;
-}
-```
-
-Helper consumes the same registry pattern as processors — each status-effect contributor implements:
-
-```csharp
-public interface IStatusEffectContributor
-{
-    StatusEffectFragments Contribute(
-        Profile profile,
-        StatusEffectCallSite callSite,
-        string interactionType,        // "kiss", "milk", etc. — for interaction-specific behaviour
-        bool isInitiator);             // is this profile the initiator of the parent interaction?
-}
-```
-
-Contributors register in `StatusEffectRegistry.Initialize()` (parallel to `InteractionProcessorRegistry`). Tests can use `StatusEffectRegistry.Clear()` + `RegisterContributor(...)` for isolation.
+Contributors register in `StatusEffectRegistry.Initialize()`. Tests can use `StatusEffectRegistry.Clear()` + `RegisterContributor(...)` for isolation.
 
 **Which `interactionType` a contributor sees.** By default it is the processor's registered `InteractionType`. A processor registered under *two* type keys can override `InteractionProcessorBase.ContributorInteractionType` to report the verb actually typed instead, for contributors whose rule turns on the direction rather than the act. `SourceDrinkProcessor` is the case that introduced it: `DoseStatusContributor` decides whose craving a drink quiets, and the drinker is the initiator on `!drinkfrom` but the recipient on `!forcedrink` — with only `isInitiator` to go on, one shared type cannot tell them apart. The default keeps every single-verb processor's behavior unchanged; `ClimaxforProcessor` deliberately does **not** override it, so contributors still see `climaxfor` for both climax verbs.
 
@@ -67,42 +26,14 @@ Contributors register in `StatusEffectRegistry.Initialize()` (parallel to `Inter
 
 ## How processors consume it
 
-In `GetConsentWarning`:
-
-```csharp
-var effects = GetActiveStatusEffects(recipientProfile, StatusEffectCallSite.Consent);
-string baseWarning = $"...";
-return AppendStatusFragments(baseWarning, effects.ConsentWarnings);
-```
-
-In `GetCompletionMessage`:
-
-```csharp
-var effects = GetActiveStatusEffects(recipientProfile, StatusEffectCallSite.Completion);
-string baseMessage = $"...";
-return AppendStatusFragments(baseMessage, effects.CompletionAppendix);
-```
-
-For an initiator-side check (e.g. a broken `dick` blocking the initiator of `!breed`), call the helper a second time with `isInitiator: true` against `initiatorProfile`.
-
-Validation blockers are checked in `ValidateInteraction`:
-
-```csharp
-var effects = GetActiveStatusEffects(recipientProfile, StatusEffectCallSite.Consent);
-var relevantBlocker = effects.Blockers.FirstOrDefault(b => b.BlocksRecipient);
-if (relevantBlocker != null)
-    return ValidationResult.Failure(relevantBlocker.Reason);
-```
-
-## Which interactions opt in
-
-- **Default consent + validation are ON.** The base class's default `GetConsentWarning` calls the helper and appends fragments via `AppendStatusFragments`; the default `ValidateInteraction` checks recipient blockers. Processors that don't override either get this for free.
-- **`GetCompletionMessage` is abstract.** Every existing processor overrides it, so there is no usable base default. Overrides that want completion-time status text must call the helper + `AppendStatusFragments` themselves (see snippet above).
-- **System commands skip the helper entirely.** Commands like `!work`, `!volunteer`, `!pay`, `!sell`, `!stats`, `!dossier`, `!showtitles` are not `InteractionProcessorBase` subclasses and never call into the registry.
+- **Completion: automatic.** `ChateauConsent` calls `GetCompletionMessageWithStatusEffects`, which takes the processor's plain `GetCompletionMessage`, adds the status lines, and then runs the post-interaction effects. Processors return only their own sentence. Symmetric contributors (dose, parasite flavor) read both parties; the rest read the subject, which is the recipient unless the processor's `RoleSpec` or a `GetStatusEffectSubject` override says otherwise.
+- **Validation: on by default, both sides.** The base `ValidateInteraction` checks blockers on the recipient, then on the initiator. Overrides should start from `base.ValidateInteraction(...)`. It runs again when the target consents, so an effect picked up while a request was waiting still counts.
+- **Consent prompt: opt-in.** Only the base `BuildConsentWarning` adds status lines by itself. An override that wants them calls `GetActiveStatusEffects` at the `Consent` call site and finishes with `ComposeConsentWarning`, which keeps the "(or !no)" reminder next to the question. Override `BuildConsentWarning`, never `GetConsentWarning`.
+- **System commands skip the hook.** `!work`, `!sell`, `!dossier`, `!titles` and the like are not processors. A consentless command that needs the lines (`!drink`) uses `SelfCommandStatusEffects`.
 
 ## Persistence
 
-No new collections. Status-effect state lives on the `Profile` of whichever interaction set it (e.g. `profile.characteristics["odorize_musk_uses"] = "3"` for odorize, `profile.characteristics["corruption"] = "-50"` for corrupt/purify). Each contributor reads from there.
+No new collections. Status-effect state lives on the `Profile` of whichever interaction set it (e.g. `lists["scents"]` for odorize, `characteristics["corruption"]` for corrupt/purify). Each contributor reads from there.
 
 ## Out-of-band private notifications to the initiator
 
@@ -131,17 +62,17 @@ The original spec also listed "system command path returns empty" as a test — 
 
 ## Assumptions
 
-- **Helper signature carries `isInitiator`.** The original spec showed `(Profile, callSite)`; an `isInitiator` parameter (default `false`) was added so the same helper can be called twice — once for the recipient, once for the initiator — which the spec's own `IStatusEffectContributor` already required.
 - **Spacing convention: contributors emit fragments without leading whitespace.** The base class's `AppendStatusFragments` inserts exactly one space between the host message and each fragment, and between consecutive fragments. **Override:** if a contributor needs a different separator (e.g. newline), it has to build the full text in the host message before calling, since `AppendStatusFragments` is space-only.
-- **Contributors own their own state mutations.** Fade-by-mention decrement (odorize's use counter) lives inside the contributor, not the helper. The helper is purely an aggregator. **Override:** if you want explicit, per-call consumption, factor it into a separate `ConsumeOdorizeMention(profile, scent)` call invoked by the consumer instead of the contributor.
+- **Contributors own their own state mutations.** Fade-by-mention decrement (odorize's use counter) lives inside the contributor, not the helper. The helper is purely an aggregator.
 - **Order of fragments is registration order.** Not configurable per spec. **Override:** if specific stacking order matters, add a `Priority` int on `IStatusEffectContributor` and sort in `GetAllContributors`.
-- **ValidationBlock surface is recipient-only at the default call sites.** The default `ValidateInteraction` checks recipient blockers; initiator-blocking effects (e.g. broken `dick` blocking the *initiator* of `!breed`) require a second `GetActiveStatusEffects(initiatorProfile, ..., isInitiator: true)` call in the processor's overridden `ValidateInteraction`. Specs that need this list it explicitly.
 - **Contributor exceptions are swallowed.** A `Contribute()` that throws is skipped and the remaining contributors still run. **Override:** if a contributor's failure should be visible (e.g. for debugging), wire logging into `GetActiveStatusEffects`.
 
-## Files to create/modify
+## Files
 
-- `FChatDicebot/InteractionProcessors/StatusEffectFragments.cs` *(new)*
-- `FChatDicebot/InteractionProcessors/IStatusEffectContributor.cs` *(new)*
-- `FChatDicebot/InteractionProcessors/StatusEffectRegistry.cs` *(new)*
-- `FChatDicebot/InteractionProcessors/InteractionProcessorBase.cs` *(modify — add helper, fold default into base messages)*
-- `FChatDicebot.Tests/Unit/StatusEffectHookTests.cs` *(new)*
+- `FChatDicebot/InteractionProcessors/StatusEffectFragments.cs`
+- `FChatDicebot/InteractionProcessors/IStatusEffectContributor.cs`
+- `FChatDicebot/InteractionProcessors/StatusEffectRegistry.cs`
+- `FChatDicebot/InteractionProcessors/PostInteractionEffectRegistry.cs`
+- `FChatDicebot/InteractionProcessors/SelfCommandStatusEffects.cs`
+- `FChatDicebot/InteractionProcessors/InteractionProcessorBase.cs`
+- `FChatDicebot.Tests/Unit/StatusEffectHookTests.cs`

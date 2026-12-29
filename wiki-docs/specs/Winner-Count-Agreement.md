@@ -1,10 +1,9 @@
 # Winner-count agreement in random event text
 
-**Status:** Implemented. The engine, the builder and the tests shipped 2026-08-02 (`70ca046`) exactly as designed below — `ResolveCountAgreement` is a straight read of the [Implementation](#implementation) section. **One step is still outstanding and no PR can close it:** the four live `resultText` strings are authored data in the `RandomEvents` Mongo collection, not in this repo, and are the owner's to rewrite in the new syntax. Until that happens the engine understands `{is|are}` but no live event uses it, so the reported bug is still visible in play. See [The four live strings](#the-four-live-strings).
-**Status (original):** Design. Not implemented. Awaiting owner sign-off.
+**Status:** Implemented. The engine, the builder and the tests shipped 2026-08-02 (`70ca046`) exactly as designed below — `ResolveCountAgreement` is a straight read of the [Implementation](#implementation) section. The live event texts that prompted it have since been rewritten in the `{singular|plural}` syntax.
 
 Origin: resident feedback `6a6fb15d` (2026-08-02), approved for spec on 2026-08-02. Dossier:
-`scripts/feedback-triage/queue/2026-08-02-6a6fb15d-random-event-text-assumes-plural-winners.md`.
+`scripts/feedback-triage/done/2026-08-02-6a6fb15d-random-event-text-assumes-plural-winners.md`.
 
 > event text still outputs 'each' with single participants, "[user]Fia Violafalki[/user] each
 > happen to receive a taste of corruption"
@@ -130,25 +129,14 @@ winner; a preview showing both makes getting it backwards impossible to miss whi
 
 ## The four live strings
 
-These are authored data in the `RandomEvents` Mongo collection, **not in this repo**, and the owner
-is writing the replacements. The drafts below are the dossier's minimal count-neutral versions,
-kept here only as a starting point.
+These are authored data in the `RandomEvents` collection, not in this repo. They are the strings
+as they read when the bug was reported; the owner has since rewritten all of them in the new syntax.
 
-| Event | Current |
+| Event | Before |
 |---|---|
 | `6a53696f` "Just A Taste" ×2 | `{winners} each happen to receive a taste of [b][color=…]…[/color][/b].` |
 | `6a45bfc3` "Cutie says" | `{winners} are all officially cuties, as recognized by the walls of the Chateau itself!` |
 | `6a53651d` "Everybody dance now" | `Everyone follows her lead, as {winners} bust it down on the dance floor.` |
-
-### Sequencing — decided
-
-The new syntax cannot be written into these strings until the engine understands it; doing it early
-renders `{is|are}` literally in the channel, which is worse than the current bug. Offered a
-count-neutral stopgap in the data now versus waiting, **the owner chose to wait for the engine**.
-
-So: no Mongo edit happens before the deploy, the wrong grammar stays live until then, and the four
-strings are written once, in the new syntax, by the owner. **That data edit is the last step of
-this item and no PR closes it** — the strings live in Mongo, not in this repo.
 
 ---
 

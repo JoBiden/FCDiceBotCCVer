@@ -105,7 +105,6 @@ Stored in a new **`Feedback`** Mongo collection. Unlike B6, this **does** touch 
 - `Ichateaudatabase.cs`: `void AddFeedback(FeedbackEntry entry);` and `List<FeedbackEntry> GetRecentFeedback(int count);`
 - `Chateaudatabase.cs`: implement both against `Database.GetCollection<BsonDocument>("Feedback")` — `AddFeedback` = `InsertOne(entry.ToBsonDocument())` (Pledges pattern); `GetRecentFeedback` = `Find(empty).SortByDescending(submittedAt).Limit(count)` deserialized to `FeedbackEntry`.
 - `MonDB.cs`: thin static pass-throughs (`addFeedback` / `getRecentFeedback`) matching the existing `MonDB` wrapper style.
-- Test double [Testdatabasefixture.cs](../../FChatDicebot.Tests/Fixtures/Testdatabasefixture.cs) gains an in-memory `Feedback` list + the two methods.
 
 ---
 
@@ -120,9 +119,7 @@ Stored in a new **`Feedback`** Mongo collection. Unlike B6, this **does** touch 
 - `FChatDicebot/Model/ChateauDB.cs` — add `FeedbackEntry`.
 - `FChatDicebot/Database/Ichateaudatabase.cs` + `Chateaudatabase.cs` — `AddFeedback` / `GetRecentFeedback`.
 - `FChatDicebot/MonDB.cs` — static wrappers.
-- `FChatDicebot.Tests/Fixtures/Testdatabasefixture.cs` — in-memory Feedback support.
-- `FChatDicebot/BotCommands/ChateauHelp.cs` — register `!feedback`, `!suggestion`, `!feedbacklist` in their categories.
-- `wiki-docs/Feature-Requests.md` — B9 bullet retires on ship.
+- `FChatDicebot.Tests/Fixtures/Testdatabasefixture.cs` — `Reset()` clears `Feedback`.
 
 ---
 
@@ -143,7 +140,6 @@ Stored in a new **`Feedback`** Mongo collection. Unlike B6, this **does** touch 
 
 ## Open items
 
-- `!feedbacklist` / empty-state / reject-empty strings are first drafts pending owner wording approval (house rule). The success acknowledgement (B9.4) is final.
 - Category set (`bug`/`idea`/`other`) is a starting list — add/rename freely.
 - Possible later: `!feedbacklist [category]` filter; marking entries handled/resolved; notifying the submitter of resolution (would need a TOS-safe pull channel, e.g. surfacing status the next time *they* run a command).
 

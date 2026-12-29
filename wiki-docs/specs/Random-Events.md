@@ -1,11 +1,9 @@
 # Random Events — ambient channel events + `!random`
 
-**Status:** ✅ SHIPPED 2026-06-29, wording pass + design tweak 2026-07-01 (owner review), **winner conditions + `invert` reward 2026-08-30** (see *Winner conditions* below). Per-event `announceText` / `resultText` and reward magnitudes are authored data in the seeded `RandomEvents` collection; a single starter event ("Cutie says {word}") has been authored — see *Seed data* below.
+**Status:** Implemented. Shipped 2026-06-29, with a wording pass and one design tweak 2026-07-01, and [winner conditions + the `invert` reward](#winner-conditions-and-the-invert-reward-shipped-2026-08-30) 2026-08-30. The events themselves are authored data in the `RandomEvents` collection, not code.
 **Feature-Requests source:** "Random events, to encourage spontaneous chat activity. Responding to a random event would always start !random but might also require an additional argument, to slow down campers/snipers" (B12).
 
-> **Note on paths:** this spec was written before the latest Dice Bot integration flattened `FChatDicebot/FChatDicebot/…` to `FChatDicebot/…`. The links below predate that move; the as-built files are: model in [Model/ChateauDB.cs](../../FChatDicebot/Model/ChateauDB.cs), engine in [BotCommands/Support/RandomEventEngine.cs](../../FChatDicebot/BotCommands/Support/RandomEventEngine.cs), command in [BotCommands/ChateauRandom.cs](../../FChatDicebot/BotCommands/ChateauRandom.cs), scheduler in [BotMain.cs](../../FChatDicebot/BotMain.cs) (`HandleRandomEventsTick`), DB in [Database/Chateaudatabase.cs](../../FChatDicebot/Database/Chateaudatabase.cs), tests in `FChatDicebot.Tests/Unit/Randomeventenginetests.cs`. Discord is intentionally excluded — the tick is wired into `RunLoopFList` only (the deployment is F-Chat / Chateau-only).
-
-> This is the largest of the Social/events specs. It has three buildable chunks that can land incrementally: **(1)** the event data model + seeded collection, **(2)** the `!random` participation command + active-event lifecycle, **(3)** the tick-driven scheduler. The bulk of the work is wiring the **six reward types** to existing grant mechanisms (below).
+> Discord is intentionally excluded: the scheduler is wired into `RunLoopFList` only.
 
 ---
 
@@ -16,7 +14,7 @@ Once every several hours, the bot fires a **random event** into an opted-in chan
 Key properties:
 - Events are **data, not code** — authored in a seeded `RandomEvents` Mongo collection (the [Duties](../../FChatDicebot/Database/Chateaudatabase.cs)/`ModMessages` pattern: read-only in-bot, authored externally), so new events ship without a deploy.
 - Firing is **channel broadcast** (TOS-safe — the bot already posts freely to channels it's in; the TOS constraint is only about PMing users who didn't invoke). `!random` is user-invoked, so all replies to participants are TOS-safe.
-- Existing infrastructure does most of the heavy lifting: the bot already has a heartbeat (`RunLoop` ticking every `TickTimeMiliseconds`) and a delayed-message mechanism (`SendFutureMessage` / [`HandleFutureMessagesTick`](../../FChatDicebot/BotMain.cs)). The scheduler is a sibling tick handler.
+- Existing infrastructure does most of the heavy lifting: the bot already has a heartbeat (`RunLoopFList` ticking every `TickTimeMiliseconds`) and a delayed-message mechanism (`SendFutureMessage` / [`HandleFutureMessagesTick`](../../FChatDicebot/BotMain.cs)). The scheduler is a sibling tick handler.
 
 ---
 
@@ -123,7 +121,7 @@ Per-channel opt-in + a tick handler parallel to `HandleFutureMessagesTick`:
 
 - **Opt-in:** new `ChannelSettings.AllowRandomEvents` flag (default `false`), matching the existing per-channel toggles (`AllowWork`, `AllowGames`, …) in [ChannelSettings.cs](../../FChatDicebot/SavedData/ChannelSettings.cs). Only opted-in joined channels are eligible.
 - **Cadence:** about **one event per 6–8 hours per channel**, with jitter. Track a per-channel `nextFireUtc`; when reached, attempt a fire, then schedule the next at `now + random(6h, 8h)`.
-- **Activity gate (arm-and-wait):** to "encourage spontaneous chat activity" rather than spam dead rooms, only fire into a channel that saw a human message within the last ~15 minutes. Record a per-channel `lastActivityUtc` in `HandleMessage` (where channel messages are already processed). If a fire comes due while the channel is quiet, **arm the channel and hold the due slot** — do *not* discard it. The event fires a small random delay (0–`WakeDelayMaxMinutes`, kept below the 15-minute activity window) after the next human message, so it lands in a freshly-awake room without landing on the exact first message. Only once a fire actually lands does the 6–8h cadence restart. *(The original design discarded the slot and rescheduled +6–8h; that starved low-traffic channels — a room silent for many hours at a time could go a very long time without ever firing, because each ~thrice-daily attempt had to coincide with live chatter to the minute.)*
+- **Activity gate (arm-and-wait):** to "encourage spontaneous chat activity" rather than spam dead rooms, only fire into a channel that saw a human message within the last ~15 minutes. A per-channel `lastActivityUtc` is recorded in `BotMain.InterpretChatCommand`, where channel messages are already processed. If a fire comes due while the channel is quiet, **arm the channel and hold the due slot** — do *not* discard it. The event fires a small random delay (0–`WakeDelayMaxMinutes`, kept below the 15-minute activity window) after the next human message, so it lands in a freshly-awake room without landing on the exact first message. Only once a fire actually lands does the 6–8h cadence restart. *(The original design discarded the slot and rescheduled +6–8h; that starved low-traffic channels — a room silent for many hours at a time could go a very long time without ever firing, because each ~thrice-daily attempt had to coincide with live chatter to the minute.)*
 - **Fire:** pick a `RandomEvent` by `weight` (optionally filtered by category), materialize per-fire state (token/challenge), post `announceText` to the channel, and open the active event with `windowEnd = now + responseWindowSeconds`.
 - **Resolve:** each tick, close any active events whose window has elapsed (for non-`firstValid` rules) and emit the outcome.
 - **One at a time (B12.6):** at most one active event per channel; if one is active, a due fire is skipped (events are far enough apart that this is rare anyway).
@@ -150,11 +148,9 @@ Per-channel opt-in + a tick handler parallel to `HandleFutureMessagesTick`:
 
 **Modified:**
 - `FChatDicebot/SavedData/ChannelSettings.cs` — `AllowRandomEvents` (+ the settings update/display command that lists channel flags).
-- `FChatDicebot/BotMain.cs` — record `lastActivityUtc` in `HandleMessage`; add a `HandleRandomEventsTick(tickMs)` call beside `HandleFutureMessagesTick` in `RunLoop`.
+- `FChatDicebot/BotMain.cs` — records channel activity in `InterpretChatCommand`; `HandleRandomEventsTick` runs beside `HandleFutureMessagesTick` in `RunLoopFList`.
 - `FChatDicebot/Database/Ichateaudatabase.cs` + `Chateaudatabase.cs` + `MonDB.cs` — `GetRandomEvents`.
 - `FChatDicebot.Tests/Fixtures/Testdatabasefixture.cs` — in-memory RandomEvents.
-- `FChatDicebot/BotCommands/ChateauHelp.cs` — added `!random` to the listing. *No longer a step: the listing is derived from each command's `Category`, so `!random` would list itself today. See [Development-Guide](../Development-Guide.md#adding-a-new-command).*
-- `wiki-docs/Feature-Requests.md` — B12 bullet retires on ship.
 
 ---
 
@@ -199,9 +195,9 @@ All framework strings live as `const`s on `RandomEventEngine` (search `// Framew
 - **Category-based selection: NOT wired into the scheduler** — it weights across *all* events. `GetRandomEventsByCategory` exists (mirrors `GetDutiesByCategory`) for future seasonal/themed pools.
 - **`nextFireUtc` stays in-memory** — resets on restart; each eligible channel re-seeds its first fire at `now + random(6–8h)` on the first tick, so events don't all fire at once after a restart.
 
-## Seed data
+## Authoring events
 
-One starter event, **"Cutie says {word}"**, has been authored (owner inserted the document directly into the `RandomEvents` collection; it isn't tracked in this repo since events are pure Mongo data, not code). It's a `keyword`/`allInWindow` event: every resident who repeats Cutie's randomly-chosen word back within the window is granted the `Cutie` title, using the `{winners}` placeholder to greet everyone who caught it in one line. Authoring more events is tracked as a to-do (see `wiki-docs/Feature-Requests.md`) — write additional `RandomEvent` documents in the same shape; the scheduler picks among all of them by `weight` automatically, no code change needed.
+Events live only in the `RandomEvents` collection, so the database is the place to see the current pool. The first one, "Cutie says {word}", is a `keyword` / `allInWindow` event that grants the `Cutie` title to everyone who repeats the word in time. Add more with `scripts/random-event-builder`. The scheduler picks among all of them by `weight`, with no code change or deploy. More variety is always welcome; see [Feature-Requests](../Feature-Requests.md).
 
 ## Winner conditions and the `invert` reward (shipped 2026-08-30)
 
@@ -281,5 +277,5 @@ No migration: `conditions` is `[BsonIgnoreIfNull]`, the builder omits it entirel
 
 - Channel broadcasts are TOS-safe (already how the bot posts); only PMs to non-invoking users are restricted, and events don't do that.
 - Reuse of `currencies` / `titles` / `trainings` / corruption / curse mechanisms matches their current public entry points; system-granted corruption/curse intentionally bypass the consent flow (player opted in by responding).
-- The heartbeat (`RunLoop` + tick handlers) and `ChannelsJoined` / `ChannelSettings` are the right hooks for scheduling.
+- The heartbeat (`RunLoopFList` + tick handlers) and `ChannelsJoined` / `ChannelSettings` are the right hooks for scheduling.
 - F-Chat output constraints match existing outputs (4096-char cap, BBCode, `[spoiler]` fallback if long).

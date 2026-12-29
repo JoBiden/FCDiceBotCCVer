@@ -1,212 +1,95 @@
 # `!break` + `!rest`
 
-Break a part of the recipient so it can't be used for several days. `!rest` accelerates healing by skipping a day of work.
+Break a part of the recipient so it can't be used for several days. `!rest` heals a day faster at the cost of a day's work.
 
 **Status:** Implemented.
 **Investment level:** Consequence
-**Reversal:** `!rest` (skipping work to heal); also auto-heals one level per day.
+**Reversal:** `!rest`; breaks also heal by one level per day on their own.
 **Depends on:** [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md)
 
 ## Breakable parts
 
-Break-tagged entries in the `Identifiers` catalog (category `"break"`). The "break" tag denotes "will block something if broken," not just "can be broken" — so the tagged set is curated to the bodyparts that drive actual mechanics.
+A part is breakable when its entry in the `Identifiers` collection carries the category `"break"`. The tag means "will block something if broken", so the tagged set is curated to parts that drive a mechanic. `!category break` lists the live set. Tagging a new part needs no code change unless it should also block something, in which case the tables in `BreakStatusContributor` or `SubstanceBodyparts` grow.
 
-Currently break-tagged (16):
-
-```
-pussy, wing, mouth, hand, foot, breast, ass, arm, leg,
-nose, body, torso, dick, ball, tongue, mind
-```
-
-Validation reads the tag dynamically. Adding a new break-tagged bodypart later does not require code changes to validation; it does require an entry in the status-effect blocking rules below if it should drive a block.
-
-## `!break` command syntax
+## `!break`
 
 ```
 !break [user]Bob[/user] {part} {days?}
 ```
 
-- `days` defaults to **3** if omitted.
-- `days` clamped to **1..30**. Clamp silently; surface in the consent flow that it was clamped.
+`days` defaults to 3 and is clamped to 1..30 (`BreakProcessor.DefaultDays` / `MinDays` / `MaxDays`). When the clamp changes the number, the consent prompt says so in a `[sub]` note.
 
-## `!break` validation
+Rejected when:
 
-- Recipient registered.
-- `part` resolves to a break-tagged `Identifier`.
-- `days` is an integer in [1, 30] after clamping.
-- Recipient does not already have this part broken with more time remaining than the new break would set. (If recipient has `mouth` broken with 5 days left and Alice tries `!break mouth 3`, reject — "Bob's mouth is already broken for 5 more days.")
+- the recipient isn't registered, or `part` isn't a break-tagged identifier;
+- the recipient already has that part broken for as long or longer (`Severity >= requested days`). The initiator is told privately. If a longer break lands while the request is waiting, `ApplyBreak` keeps the longer of the two at consent time;
+- the initiator's cooldown for that part and recipient is still running: 7 days, stored on the initiator as `break_{part}_{recipient}`.
 
-## `!break` processor logic (`BreakProcessor`)
+The requested number of days travels in `Interaction.extraParameters`; `Interaction.identifier` holds the part.
 
-1. Append/replace a `BreakInstance` on `recipient.lists["breaks"]`:
-   ```csharp
-   public class BreakInstance
-   {
-       public string Part;
-       public int Severity;            // = days when broken; decrements 1/day
-       public string BrokenBy;
-       public DateTime BrokenAt;
-       public DateTime LastTickedAt;   // for daily auto-heal
-   }
-   ```
-2. Set 7-day cooldown on (initiator → recipient → part).
-3. Save interaction. Delete pending command.
+On consent, a `BreakInstance` (`Model/BreakInstance.cs`) is written to the recipient's `lists["breaks"]`. `Severity` is the number of days left.
 
-## Daily auto-heal
+## Daily healing
 
-Lazy on-read tick: every read of `lists["breaks"]` first runs the tick:
+Lazy, on read: `BreakInstance.LoadAllWithTick` lowers each `Severity` by the number of day boundaries since `LastTickedAt` and drops anything that reaches 0. There is no scheduled job.
 
-- For each `BreakInstance` on the profile, if `LastTickedAt < UtcNow.Date`, decrement `Severity` by `(UtcNow.Date - LastTickedAt).Days` and set `LastTickedAt = UtcNow.Date`.
-- If `Severity <= 0`, remove the instance.
-
-(Lazy is preferred over a scheduled job. A scheduler is acceptable but not required.)
-
-## `!rest` command syntax
+## `!rest`
 
 ```
-!rest                    → tries to heal all active breaks by 1 additional level today
-!rest {part}             → heals one specific break by 1 extra level
+!rest           → heal every active break by one extra level
+!rest {part}    → heal one named break by one extra level
 ```
 
-## `!rest` validation
+A self-command with no consent flow (`ChateauRest.ExecuteRest`). It needs at least one active break, and is refused if you have already worked or rested today. Using it sets `rest_used` and the ordinary `work` timer until the next day boundary, so the cost is that day's `!work`.
 
-- Self-targeted only.
-- Caller has at least one active `BreakInstance` (or the named one).
-- Caller has not used `!work` today: `caller.timers["work_used_today"]` not set/expired. (The cost is "give up today's work.")
-- Caller has not used `!rest` today.
+## Effect on other interactions
 
-## `!rest` processor logic (`RestCommand`, system command)
+`BreakStatusContributor` covers the fixed tables; `SubstanceBodyparts` and `TrainProcessor.RequiredPartsForTraining` cover the interactions whose required part depends on what was typed. Blocks come from `ValidateInteraction`, which always runs when the target consents: nothing happens, the request is cleared, and the person who consented gets the reason privately, in the shape "{name}'s {parts} is/are too broken for {verb}." In a group, only the blocked seat is dropped. Commands that also validate up front (`!milk`, `!climax`, `!drinkfrom` and a few others) refuse before the prompt is posted and tell the initiator privately.
 
-1. For each break being rested (or the named one): decrement `Severity` by an additional 1 (on top of the daily auto-tick).
-2. Set `caller.timers["rest_used"] = CoolDown { timerEnd = next UTC day midnight }`.
-3. Set `caller.timers["work_blocked"] = CoolDown { timerEnd = next UTC day midnight }` so `!work` is also blocked today (the cost).
-4. Remove any breaks that hit 0.
+**Blocked by a fixed part list**
 
-## Status-effect contributions — blocking matrix
-
-`BreakStatusContributor` fires on every consent-driven interaction, **including casual** (breaks are a real-world impediment, like Curse disablers — they fire regardless of investment level).
-
-**Semantics of "block":** the interaction does **not** proceed, but a public flavor message fires in the channel explaining why. Blocked interactions are not silent rejections — they always surface what was wrong.
-
-### A. Targeted-bodypart interactions
-
-Any interaction whose command takes a bodypart parameter blocks if that targeted part is broken on the recipient.
-
-- `!golden {part}` — block if `{part}` is broken on the recipient.
-- `!mark {part}` *(if/when !mark takes a bodypart parameter — verify during implementation)*
-- Any future interaction that takes a bodypart parameter — same rule, by virtue of the contributor checking the parsed bodypart parameter.
-
-### B. Anatomy-locked interactions
-
-Each interaction declares which parts, broken on which role, block it.
-
-| Interaction | Role | Blocks if broken |
+| Interaction | Whose break | Parts |
 |---|---|---|
-| `!milk` (substance = `milk`) | recipient | breast |
-| `!milk` (substance = `saliva`) | recipient | mouth, tongue |
-| `!milk` (substance = `golden` / `pre` / `cum`) | recipient | dick, ball, pussy |
-| `!kiss` | recipient | mouth, tongue |
-| `!feed` | recipient | mouth, tongue |
-| `!climax` | initiator (the climaxing party) | dick, ball, pussy, ass |
-| `!climaxfor` | recipient (the climaxing party) | dick, ball, pussy, ass |
+| `!kiss`, `!feed` | recipient | mouth, tongue |
 | `!cuddle` | recipient | body, torso, arm |
 | `!handhold` | recipient | hand |
 | `!spank` | recipient | ass, body, torso |
 | `!bully` | initiator | body, torso |
-| `!breed` | — | **never blocks; flavor only** (see Section D) |
+| `!climax` | initiator | dick, ball, pussy, ass |
+| `!climaxfor` | recipient | dick, ball, pussy, ass |
 
-Notes on substance mapping for `!milk`: substances in the catalog map to bodyparts as above. `golden`/`pre`/`cum` collapse to a single recipient-side blocker check across dick/ball/pussy (any broken member of that set blocks).
+**Blocked by what was typed**
 
-### C. !train {type} blocking map
+- `!golden {part}` — the named part, on the recipient.
+- `!milk`, `!drinkfrom`, `!forcedrink` — the source's part that produces the substance: milk needs breast; saliva needs mouth and tongue; golden, pre and cum need dick, ball and pussy. Any broken member blocks. Other substances aren't gated.
+- `!train {training}` — the parts that training uses, on **either** party. Obedience has none.
 
-| Training | Blocks if broken |
-|---|---|
-| corset | breast, torso |
-| heel | foot |
-| anal | ass |
-| deepthroat | mouth, tongue |
-| ponygirl | body, foot, leg, ass |
-| obedience | *(none — willpower-based)* |
-| mathematics | mind |
-| magic | mind |
-| flight | wing |
-| instrument | hand |
-| dance | foot, leg |
+`!mark` takes a bodypart but is not gated.
 
-### D. Special cases
+**Flavor only**
 
-- **`nose` broken** → suppresses `OdorizeStatusContributor` fragments referring to that profile. Implementation: `OdorizeStatusContributor` checks for `nose` in the relevant profile's breaks; if present, returns no fragments for that profile.
-- **`!breed` flavor** → never blocks. When either party has any of `pussy, ass, dick, ball` broken, append flavor listing those parts (across both parties together):
-  > "...who knows how, with their {parts} in the state {it's/they're} in."
+- `!breed` is never blocked. If the recipient has a broken pussy, ass, dick or ball, the completion message adds "...who knows how, with {name}'s {parts} in the state it's/they're in."
+- Anything else that goes ahead adds "...{name}'s {parts} is/are still sore from earlier.", listing every active break on the recipient whether or not it is relevant. It appears on completion only.
+- A broken nose silences scents: `OdorizeStatusContributor` contributes nothing for that resident, and their scent layers don't tick down.
 
-  Singular/plural agreement: "it's" when one part, "they're" when two or more.
+**No effect at all** — `BreakStatusContributor.UntouchedInteractions` is the list: break itself, and the transformations and paperwork where a sore part has no bearing (consume, petrify, plant, corrupt, purify, bond, objectify, entitle, employ, monsterize, rename, dressup).
 
-### E. Untouched by breaks
+## Known gaps
 
-These interactions never block on breaks and emit no break-related fragments:
-`!consume, !petrify, !plant, !corrupt, !bond, !objectify, !entitle, !employ, !monsterize, !rename, !dressup`.
+- **The climax rows look reversed.** `!climax` makes the *recipient* climax and `!climaxfor` the *initiator* (`ClimaxforProcessor.ClimaxRoles`), so with another resident the table above stops the helper instead of the resident whose part is broken. The `chastity` curse has it the right way round. `Breakstatuscontributortests` pins the current behavior, so a fix changes both.
 
-### F. Pass-through flavor (interaction not blocked)
+## Differences from the original spec
 
-For every consent-driven interaction in scope (i.e., not in section E and not blocked), if the recipient has **any** active breaks, append:
+- Block reasons are private. The original design posted them in the channel.
+- `!rest` reuses the ordinary `work` timer in place of separate `work_used_today` / `work_blocked` keys.
+- `!breed` flavor and the "still sore" line cover the recipient only, not both parties.
+- `!mark` was left ungated, and `!drinkfrom` / `!forcedrink` joined the substance rule when they shipped.
 
-> "...their {parts} are still sore from earlier."
+## Files
 
-Listing comma-separated, in canonical order (the order they appear in the bodypart catalog), with "and" before the last when there are 2+ parts. Singular/plural verb agreement: "is" for one, "are" for two or more.
-
-This is intentionally **wide** — every active break on the recipient is listed regardless of whether the interaction has any anatomical connection. (Bodyparts not on the break-tagged list can't be broken in the first place, so the list is naturally bounded.)
-
-### Block-replacement flavor wording
-
-When an interaction is blocked under sections A/B/C, the contributor emits a single public message instead of completing the interaction. Template:
-
-> "{recipient/initiator}'s {parts} {is/are} too broken for {interaction-verb}."
-
-Examples:
-- "Bob's mouth is too broken for kissing."
-- "Bob's body and torso are too broken for cuddling."
-- "Alice's dick is too broken to climax."
-
-Per-interaction verb mapping is hardcoded in the contributor (`!kiss` → "kissing", `!feed` → "feeding", `!climax` → "to climax", etc.). All final wording is subject to a style-guide review pass before merge — see [Style-Guide.md](../Style-Guide.md).
-
-## Persistence
-
-- Profile: `lists["breaks"]`.
-- Profile timers: `rest_used`, `work_blocked`.
-
-## Tests
-
-- `BreakProcessorTests.cs`: persists break with correct fields; default 3 days; clamp at 30; 7-day cooldown set; rejects "more time remaining than new break" case.
-- `BreakAutoHealTests.cs`: lazy tick decrements severity once per UTC day; multi-day gap collapses correctly; Severity 0 removes entry.
-- `BreakStatusContributorTests.cs`:
-  - Section A: `!golden eye` doesn't block; `!golden mouth` with mouth broken blocks.
-  - Section B: each row of the table — verify the blocker fires for listed parts and not for unlisted parts.
-  - Section C: each training, broken-part combo blocks correctly.
-  - Section D: nose suppresses Odorize fragments; !breed never blocks but emits "who knows how..." flavor when relevant parts are broken on either party.
-  - Section E: each interaction in E proceeds without any break-related fragment even when breaks are active.
-  - Section F: pass-through flavor lists all active breaks, comma-separated with "and", correct singular/plural.
-  - Casual interactions (`!cuddle`, `!handhold`, `!spank`, `!kiss`, `!bully`) fire blockers normally (no casual exemption).
-- `RestCommandTests.cs`: heals 1 extra level; blocks work for the day; once-per-day enforced.
-
-## Assumptions
-
-- Lazy tick on read; scheduled daily job acceptable but not required.
-- Block-replacement flavor wording is a draft — final strings go through style-guide review.
-- The break tag set is read live from the `Identifiers` catalog. Adding a new break-tagged part later is data-only unless it needs blocking rules, in which case sections A/B/C grow.
-- Pass-through flavor lists every active break; no relevance filter and no cap.
-- `!breed` is the only interaction with a special non-block flavor template; everything else uses the generic pass-through flavor.
-
-## Files to create/modify
-
-- `FChatDicebot/Model/BreakInstance.cs` *(new)*
-- `FChatDicebot/InteractionProcessors/Consequence/BreakProcessor.cs` *(new)*
-- `FChatDicebot/BotCommands/Break.cs` *(new)*
-- `FChatDicebot/BotCommands/Rest.cs` *(new)*
-- `FChatDicebot/InteractionProcessors/StatusEffectContributors/BreakStatusContributor.cs` *(new)*
-- `FChatDicebot/InteractionProcessors/InteractionProcessorRegistry.cs` *(modify — register)*
-- `FChatDicebot/InteractionProcessors/StatusEffectRegistry.cs` *(modify — register)*
-- `FChatDicebot/InteractionProcessors/Consequence/OdorizeProcessor.cs` or its contributor *(modify — nose suppression hook)*
-- `FChatDicebot.Tests/Unit/BreakProcessorTests.cs` *(new)*
-- `FChatDicebot.Tests/Unit/BreakAutoHealTests.cs` *(new)*
-- `FChatDicebot.Tests/Unit/BreakStatusContributorTests.cs` *(new)*
-- `FChatDicebot.Tests/Unit/RestCommandTests.cs` *(new)*
+- `FChatDicebot/Model/BreakInstance.cs`
+- `FChatDicebot/InteractionProcessors/Consequence/BreakProcessor.cs`
+- `FChatDicebot/InteractionProcessors/StatusEffectContributors/BreakStatusContributor.cs`
+- `FChatDicebot/InteractionProcessors/SubstanceBodyparts.cs`
+- `FChatDicebot/BotCommands/ChateauBreak.cs`, `ChateauRest.cs`
+- `FChatDicebot.Tests/Unit/Breakprocessortests.cs`, `Breakautohealtests.cs`, `Breakstatuscontributortests.cs`, `Chateauresttests.cs`

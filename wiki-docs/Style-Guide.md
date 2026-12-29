@@ -14,7 +14,7 @@ A first-draft style guide for any string a resident will see — consent prompts
 
 - **Always use `displayName`, never `userName`,** in any string a player sees. `userName` is the F-Chat handle and may be wrapped in `[s]old[/s] new` after a rename.
 - **No `[user]` wrap around names in narration** — they're interpolated bare. `[user]…[/user]` only appears in literal usage examples in help text.
-- **Self-target uses "themself" / "themselves"** rather than repeating the display name. (Yes, "themself" reflexive — that's the established form, e.g. `GoldenProcessor.cs`, `CorruptionProcessor.cs`.) Self-paths often deserve unique wording — see `MilkProcessor.PairLockMessage` ("You've already milked yourself today" vs "You've already milked X today").
+- **Self-target uses "themself" / "themselves"** rather than repeating the display name. (Yes, "themself" reflexive — that's the established form, e.g. `GoldenProcessor.cs`, `CorruptionProcessor.cs`.) Self-paths often deserve unique wording — see `SourceDrawLock.LockMessage` ("You've already milked yourself today" vs "You've already milked X today").
 
 ## 3. The consent-prompt template
 
@@ -141,7 +141,7 @@ Every informative readout (`!dossier`, `!bank`, `!statistics`, `!collection`, `!
 - **Always include a remedy.** Tell the user the next step — the command to run, the !consent flow, when they can retry, where to look. See `ChateauInteractionHandler.notFoundText` (suggests Tab autocomplete) and `markNotSetText` (points at `!setmark` and suggests `[eicon]blank[/eicon]`).
 - **The Chateau speaks as "we" / "our".** "Our policy is to assume…", "We have a firm policy of consent…", "according to our records".
 - **"Mind your spelling!" / "Make sure you spelled it correctly!"** is a recurring sign-off for "not found" errors. Keep it light.
-- **Centralize wording when the same error can fire from two paths.** `MilkProcessor.PairLockMessage`, `CorruptionProcessor.QuotaExhaustedPrivateMessage`, `ChateauInteractionHandler.typeNotFoundText` are the precedent: pre-check at the command layer and TOCTOU recheck at the processor draw from one helper.
+- **Centralize wording when the same error can fire from two paths.** `SourceDrawLock.LockMessage`, `CorruptionProcessor.QuotaExhaustedPrivateMessage`, `ChateauInteractionHandler.typeNotFoundText` are the precedent: pre-check at the command layer and TOCTOU recheck at the processor draw from one helper.
 
 ## 11. Tier-flavor cheat sheet
 

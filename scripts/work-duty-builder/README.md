@@ -82,9 +82,7 @@ with zero choices and lose the work day.
 
 Note: before 2026-07-12 the bot matched `job`/`cur` conditionals against the full
 prefixed string (so they never unlocked) and treated the kind prefix
-case-sensitively (so `None` hid the choice entirely). Both are fixed on the branch
-that added this tool; job/cur gates only start working once that bot build is
-deployed.
+case-sensitively (so `None` hid the choice entirely). Both are fixed.
 
 ## Safety notes
 

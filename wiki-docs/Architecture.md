@@ -9,7 +9,7 @@ For rules on keeping this page (and the rest of the wiki) accurate, see [README]
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                        Program.cs                            │
-│      (Entry point; run modes -flist/-discord/-both/-none)    │
+│             (Entry point; run modes -flist/-none)            │
 └────────────────────────┬────────────────────────────────────┘
                          │
                          ▼
@@ -52,7 +52,7 @@ The heart of the bot, responsible for:
 - **WebSocket Connection Management**
   - Connects to `wss://chat.f-list.net/chat2`
   - Handles authentication via F-List API tickets
-  - Reconnects after `ReconnectTimeMs` (2 minutes) with SSL fallback
+  - Reconnects after `ReconnectTimeMs` (2 minutes); retries with explicit TLS when the socket closes on a TLS failure
 
 - **Message Queue System**
   - Rate-limited outgoing messages (`MinimumTimeBetweenMessages` = 1.5s, per F-List bot rules)
@@ -64,7 +64,7 @@ The heart of the bot, responsible for:
   - Polls VelvetCuff transactions
   - Periodic sweeps: group-interaction consent timeouts, ambient random events (`RandomEventEngine`)
 
-- **Startup order:** `Run()` calls `MonDB.Initialize("mongodb://localhost:27017", "ChateauDb")` **before** constructing `BotCommandController` — processors bind to whatever database is set when they are first constructed, and `MonDB.GetDatabase()` throws if `Initialize` hasn't run.
+- **Startup order:** `Run()` calls `MonDB.Initialize("mongodb://localhost:27017", "ChateauDb")` **before** constructing `BotCommandController` — processors bind to whatever database is set when they are first constructed, and `MonDB.GetDatabase()` throws if `Initialize` hasn't run. `CollectiblesMigrationCheck.AssertMigrated` runs between the two and stops startup if any profile still has the pre-collectibles bottle field.
 
 - **File I/O Operations**
   - Loads and saves the legacy JSON data files under `C:\BotData\DiceBot\`
@@ -95,7 +95,7 @@ Command discovery, dispatch, and execution:
 
 **Location:** `FChatDicebot/ChateauInteractionHandler.cs`
 
-Routes consented interactions to their processors and centralizes common error messages (user not found, not registered, invalid input).
+Holds the error messages shared across interactions (user not found, not registered, invalid input) and `TryMarkPledgeFulfilled`. It does not route anything: `ChateauConsent` looks up the processor in `InteractionProcessorRegistry` itself.
 
 ### 4. InteractionProcessorRegistry
 
@@ -106,13 +106,15 @@ Static registry of all interaction processors, keyed by interaction type. Every 
 - `LapsitProcessor` — `!sit` and `!lap`
 - `CorruptionProcessor` — `!corrupt` and `!purify`
 - `ClimaxforProcessor` — `!climaxfor` and `!climax`
+- `SourceDrinkProcessor` — `!drinkfrom` and `!forcedrink`
+- `PantiesProcessor` — `!panties` and `!givepanties`
 
 **Processor folders** (under `FChatDicebot/InteractionProcessors/`):
 
 | Folder | Processors |
 |--------|------------|
 | `Casual/` | kiss, cuddle, handhold, spank, bully, boobhat, lick, pet, lapsit |
-| `Involved/` | feed, golden, dressup, milk, climaxfor, payment (give/receive) |
+| `Involved/` | feed, golden, dressup, milk, source drink, panties, climaxfor, payment (give/receive) |
 | `Commitment/` | mark, entitle, petrify, plant, objectify, consume, employ, bond, breed, train, corruption |
 | `Consequence/` | monsterize, rename, odorize, break, dose, infest, curse |
 
@@ -121,7 +123,7 @@ Static registry of all interaction processors, keyed by interaction type. Every 
 - **`GroupInteractionResolver` + per-processor `GroupSpec`** — casual interactions can target several residents at once; each target gets their own pending seat, and the group resolves when everyone has consented/declined or the consent window (`PendingMinutesKeep`, 10 minutes) runs out.
 - **`IStatusEffectContributor` + `StatusEffectRegistry`** — lets one interaction's lingering state (scents, corruption, parasites, curses…) contribute lines to other interactions' consent prompts, completions, and readouts.
 - **`IPostInteractionEffect` + `PostInteractionEffectRegistry`** — lets a completed interaction affect other parties (e.g. parasite spread).
-- **`RoleSpec` + per-processor `Roles`** — one processor registered under two verb keys that swap which party the interaction is about (`!climaxfor`/`!climax`, `!drinkfrom`/`!forcedrink`). The base class routes the eicon and status-effect subjects through it; `RoleSpec.Fixed()` — the default — means the initiator, as before.
+- **`RoleSpec` + per-processor `Roles`** — one processor registered under two verb keys that swap which party the interaction is about (`!climaxfor`/`!climax`, `!drinkfrom`/`!forcedrink`, `!panties`/`!givepanties`). The base class routes the eicon and status-effect subjects through it; `RoleSpec.Fixed()` — the default — means the initiator, as before.
 
 ### 6. DiceBot
 

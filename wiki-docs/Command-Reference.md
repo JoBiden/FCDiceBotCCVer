@@ -40,7 +40,7 @@ name-guessing. Type the start of a name and press Tab to have F-Chat complete it
 | `!category` (`!list`, `!identifiers`) | `!category {category}` or `!category` | List all identifiers in a category |
 | `!botinfo` / `!uptime` | | Bot version / time online |
 | `!modmessage` | `!modmessage [category]` | View moderator announcements |
-| `!feedback` (`!suggestion`) | `!feedback <your idea or bug>` | Send the staff an idea or a bug report |
+| `!feedback` (`!suggestion`) | `!feedback <your idea or bug>` / `!feedback [bug\|idea\|other] <text>` | Send the staff an idea or a bug report |
 
 ## Consent Lifecycle
 
@@ -118,8 +118,8 @@ Lasting relationships, transformations, and state. Cooldowns are typically daily
 | `!bond` | `!bond [user]Name[/user] {bondtype}` | Declare your bond with another resident |
 | `!employ` (`!hire`) | `!employ [user]Name[/user] {job}` | Employ someone (or yourself) to do jobs for the Chateau; enables `!work` |
 | `!train` | `!train [user]Name[/user] {training}` | Train with another resident in a skill |
-| `!breed` | `!breed [user]Name[/user] {monster}` (or `random`) | Breed another resident with new monster life |
-| `!birth` | `!birth` or `!birth {index}` | Birth a pregnancy that has finished gestating |
+| `!breed` | `!breed [user]Name[/user] {monster}` (or `random`, or `mixed`) | Breed another resident with new monster life |
+| `!birth` | `!birth` / `!birth {index}` / `!birth all` | Birth a pregnancy that has finished gestating |
 | `!corrupt` | `!corrupt [user]Name[/user] {amount}` | Push another resident toward corruption (daily magnitude quota) |
 | `!purify` | `!purify [user]Name[/user] {amount}` | Push another resident toward purity (same quota) |
 | `!petrify` | `!petrify [user]Name[/user] {location}` | Turn another resident into a statue (browse with `!statues`) |
@@ -172,7 +172,7 @@ Self-targeted reversals, each with its own cost or time gate.
 | `!volunteer` (`!v`) | `!volunteer {job}`, then `!v {choice number}` | Try a job you're not employed in (separate daily timer) |
 | `!bank` (`!balance`, `!money`) | `!bank` or `!bank [user]Name[/user]` | See accumulated currencies, plus a count of each kind of collectible held |
 | `!business` | `!business` | See what your employees have earned you (25% MANOR kickback from their `!work`) |
-| `!sell` | `!sell {amount} {substance}` | Sell full bottles to the Chateau (the bottle number leaves your collection) |
+| `!sell` | `!sell` / `!sell {amount}` / `!sell {amount} {substance}` / `!sell {amount} {substance} [user]Name[/user]` | Sell full bottles to the Chateau (the bottle number leaves your collection) |
 
 ### The Collection
 
@@ -200,7 +200,7 @@ Each kind of item renders itself: the sections are `CollectionSection` subclasse
 | `!settitle` | `!settitle {slot} "{title}"` | Display a title in one of 9 dossier slots (or clear a slot) |
 | `!seteicon` | see below | Pin your own eicon to an interaction or bodypart |
 | `!setmark` | `!setmark [eicon]YourMark[/eicon]` | Legacy alias for `!seteicon mark` |
-| `!random` | `!random <keyword/answer>` | Join the ambient random event happening in this channel |
+| `!random` | `!random` / `!random <keyword/answer>` | Join the ambient random event happening in this channel |
 
 ### !seteicon
 
@@ -261,7 +261,7 @@ The dicebot half predates the Chateau help system; the commands below with usage
 
 | Command | Usage | What it does |
 |---------|-------|--------------|
-| `!roll` | `!roll {dice notation}` | Roll dice using standard notation (`3d6+5`, `2d20>15`, …). Limits: 200 dice, 400 total rolls, 10,000,000 sides |
+| `!roll` | `!roll {dice notation}` | Roll dice using standard notation (`3d6+5`, `5d10co7`, …). Limits: 200 dice, 400 total rolls, 10,000,000 sides |
 | `!fitd` | `!fitd {number of dice}` | Forged in the Dark style dice pool |
 | `!coinflip` | `!coinflip` | Flip a coin |
 | `!tipdie` | `!tipdie {from}>{to}` | Adjust one die from the last roll |
@@ -269,7 +269,7 @@ The dicebot half predates the Chateau help system; the commands below with usage
 | `!rolltable` | `!rolltable {table name}` | Roll on a saved random table |
 | `!fen` | `!fen {FEN string}` | Display a chess board from FEN notation |
 
-Related (no help metadata): `!unlockdice`, `!unlockdiceall`, `!luckforecast`, `!dicehelp`.
+Related (no help metadata): `!luckforecast`, `!dicehelp`, and the admin-only `!unlockdice` / `!unlockdiceall`.
 
 ## Roll Tables
 
@@ -295,7 +295,7 @@ Related: `!addtogame`, `!removefromgame`, `!gamesessions`, `!gamehelp` / `!helpg
 ## Cards & Decks
 
 Draw/play flow: `!drawcard`, `!showhand`, `!playcard`, `!discardcard`, `!hidecard`, `!movecard`, `!revealcard`, `!playfromdiscard`, `!takefromdiscard`, `!takefromplay`, `!discardfromplay`.
-Deck management: `!shuffledeck`, `!shufflediscardintodeck`, `!resetdeck`, `!deckinfo`, `!decklist`, `!deckjson`, `!showdecks`, `!showcardpiles`, `!cardinfo`.
+Deck management: `!shuffledeck`, `!shufflediscardintodeck`, `!resetdeck`, `!deckinfo`, `!decklist` (admin), `!deckjson`, `!showdecks`, `!showcardpiles`, `!cardinfo`.
 Custom decks: `!savecustomdeck`, `!savecustomdecksimple`, `!mydecks`, `!deletecustomdeck`.
 
 Deck types include playing cards, tarot, uno, and saved custom decks.
@@ -304,7 +304,7 @@ Deck types include playing cards, tarot, uno, and saved custom decks.
 
 Balances and transfers: `!register` (per-channel chip pile), `!showchips`, `!givechips`, `!bet`, `!claimpot`.
 VelvetCuff integration: `!buychips`, `!cancelbuychips`, `!cashout` (min/max enforced), `!itembuy`.
-Chip codes (coupons): `!generatechipscode` (admin), `!addchipscode`, `!redeemchips`.
+Chip codes (coupons): `!generatechipscode` (admin), `!addchipscode` (admin), `!redeemchips`.
 Slots: `!slots`, `!slotsinfo` (cooldown and max multiplier are per-channel settings).
 Admin pile management: `!addchips`, `!removechips`, `!takechips`, `!forcegivechips`, `!removepile`, `!removeallpiles`, `!removeallchipsoveramount`, `!restrictchips`.
 
@@ -314,8 +314,8 @@ Admin pile management: `!addchips`, `!removechips`, `!takechips`, `!forcegivechi
 
 ## Bot Administration (legacy)
 
-Channel management: `!joinchannel`, `!leavethischannel`, `!showchannelsjoined`, `!auditchannels`, `!setstartingchannel`, `!viewstartupchannels`, `!setchanneldescription`, `!sendtochannel`, `!sendallchannels`.
-Settings: `!setstatus`, `!updatesetting`, `!updatesettingall`, `!viewsettings`, `!timeout`, `!removeolddata`.
+Channel management: `!joinchannel`, `!leavethischannel`, `!showchannelsjoined`, `!auditchannels`, `!setstartingchannel` (op), `!viewstartupchannels` (admin), `!setchanneldescription`, `!sendtochannel`, `!sendallchannels`.
+Settings: `!setstatus`, `!updatesetting` (op), `!updatesettingall`, `!viewsettings`, `!timeout`, `!removeolddata`.
 Misc/diagnostic: `!showprofile`, `!showmonster`, `!generatemonster`, `!savejobslist`, `!deletejobslist`, `!jobslistjson`, `!directory`, and the `!test*` commands.
 
 ---
@@ -329,6 +329,8 @@ Many commands answer to a second name. Either name does exactly the same thing; 
 | `!bank` | `!balance`, `!money` |
 | `!category` | `!list`, `!identifiers` |
 | `!collection` | `!bottles` |
+| `!climax` | `!cum` |
+| `!climaxfor` | `!cumfor` |
 | `!consent` | `!c`, `!accept` |
 | `!cuddle` | `!hug` |
 | `!dossier` | `!profile`, `!bio` |
