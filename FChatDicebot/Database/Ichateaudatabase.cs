@@ -172,6 +172,19 @@ namespace FChatDicebot.Database
         void UpdatePledge(Pledge pledge);
         void DeletePledge(ObjectId pledgeId);
 
+        // Birth Record Operations (append-only history; see Model.BirthRecord)
+        /// <summary>
+        /// Store one completed birth. Returns the id the record was stored under, so the
+        /// caller can stamp it into the carrier's offspring log line.
+        /// </summary>
+        ObjectId AddBirthRecord(BirthRecord record);
+        /// <summary>
+        /// Every birth ever recorded, newest first. Unpaged on purpose: births are rare
+        /// (a handful across the Chateau's whole history) and every caller wants the set,
+        /// not a window into it.
+        /// </summary>
+        List<BirthRecord> GetAllBirthRecords();
+
         // Feedback Operations
         void AddFeedback(FeedbackEntry entry);
         List<FeedbackEntry> GetRecentFeedback(int count);

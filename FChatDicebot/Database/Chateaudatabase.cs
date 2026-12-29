@@ -1057,6 +1057,25 @@ namespace FChatDicebot.Database
             return documents.Select(doc => BsonSerializer.Deserialize<FeedbackEntry>(doc)).ToList();
         }
 
+        // Birth Record Operations
+        public ObjectId AddBirthRecord(BirthRecord record)
+        {
+            if (record == null) return ObjectId.Empty;
+            var collection = Database.GetCollection<BirthRecord>("BirthRecords");
+            if (record.Id == ObjectId.Empty)
+                record.Id = ObjectId.GenerateNewId();
+            collection.InsertOne(record);
+            return record.Id;
+        }
+
+        public List<BirthRecord> GetAllBirthRecords()
+        {
+            var collection = Database.GetCollection<BirthRecord>("BirthRecords");
+            return collection.Find(Builders<BirthRecord>.Filter.Empty)
+                .Sort(Builders<BirthRecord>.Sort.Descending(r => r.bornAt))
+                .ToList();
+        }
+
         // Database Management
         public void ClearDatabase()
         {

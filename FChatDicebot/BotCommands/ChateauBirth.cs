@@ -6,6 +6,7 @@ using FChatDicebot.Database;
 using FChatDicebot.InteractionProcessors;
 using FChatDicebot.InteractionProcessors.Commitment;
 using FChatDicebot.Model;
+using MongoDB.Bson;
 
 namespace FChatDicebot.BotCommands
 {
@@ -175,6 +176,10 @@ namespace FChatDicebot.BotCommands
             foreach (var pregnancy in toBirth)
             {
                 carrier.pregnancies.Remove(pregnancy);
+                // The structured record is written first so its id can be stamped into the
+                // log line below. Record and line describe the same birth; the record is the
+                // one new readers should use (see Model.BirthRecord).
+                ObjectId recordId = database.AddBirthRecord(BuildBirthRecord(characterName, pregnancy, now));
                 // A mixed brood logs its composition (a "random" pregnancy's MonsterType is
                 // already the real species — the log entry is only written post-reveal).
                 string logType = pregnancy.IsMixedBrood && pregnancy.Children != null && pregnancy.Children.Count > 0
@@ -182,7 +187,8 @@ namespace FChatDicebot.BotCommands
                     : pregnancy.MonsterType;
                 carrier.lists["offspring"].Add(now.ToString("yyyy-MM-dd") + ": " + logType
                     + " brood of " + pregnancy.BroodSize
-                    + " (parent: " + pregnancy.Initiator + ")");
+                    + " (parent: " + pregnancy.Initiator + ")"
+                    + RecordPointer(recordId));
                 channelParts.Add(BuildCompletionMessage(carrier, pregnancy));
             }
 
@@ -200,6 +206,53 @@ namespace FChatDicebot.BotCommands
 
             result.ChannelMessage = string.Join("\n", channelParts);
             return result;
+        }
+
+        /// <summary>
+        /// The trailing <c>" [record: {id}]"</c> stamp that ties an offspring log line back to
+        /// its <see cref="BirthRecord"/>. Appended after the <c>(parent: ...)</c> marker so
+        /// <see cref="Support.ChateauStatisticsSupport.TryParseOffspringEntry"/> and the
+        /// sire-matching in <c>SiredByMonsterType</c> read a stamped line exactly as they read
+        /// an unstamped one — both scan forwards for their own markers and ignore the tail.
+        /// </summary>
+        public static string RecordPointer(ObjectId recordId)
+        {
+            if (recordId == ObjectId.Empty) return string.Empty;
+            return " [record: " + recordId + "]";
+        }
+
+        /// <summary>
+        /// Snapshot a just-birthed pregnancy as a <see cref="BirthRecord"/>. Everything here
+        /// comes off the pregnancy, which already carries the breed-time category snapshot —
+        /// no Identifier is re-fetched, for the same reason the pregnancy snapshotted them in
+        /// the first place (the species may have been edited or removed since breeding).
+        /// </summary>
+        public static BirthRecord BuildBirthRecord(string carrierUserName, Pregnancy pregnancy, DateTime bornAt)
+        {
+            var record = new BirthRecord
+            {
+                carrier = carrierUserName,
+                sire = pregnancy.Initiator,
+                species = pregnancy.MonsterType,
+                broodSize = pregnancy.BroodSize,
+                bornAt = bornAt,
+                categories = pregnancy.Categories,
+                mysteryKind = pregnancy.MysteryKind,
+                isRareTwins = pregnancy.IsRareTwins
+            };
+
+            if (pregnancy.IsMixedBrood && pregnancy.Children != null && pregnancy.Children.Count > 0)
+            {
+                // "mixed" is not a species, so the per-child list carries the real ones. This
+                // mirrors what the log line spells out inline, minus the reparsing.
+                record.species = "mixed";
+                record.childSpecies = pregnancy.Children
+                    .Where(c => c != null && !string.IsNullOrEmpty(c.Species))
+                    .Select(c => c.Species)
+                    .ToList();
+            }
+
+            return record;
         }
 
         private static void IncrementGlobalOffspringCounts(IChateauDatabase database, Pregnancy pregnancy)

@@ -169,6 +169,116 @@ namespace FChatDicebot.Tests.Unit.BotCommands
             Assert.Equal(1, bob.counts["birth"]);
         }
 
+        // --- Structured birth records (backing !discover offspring) ---
+
+        [Fact]
+        public void ExecuteBirth_WritesAStructuredBirthRecord()
+        {
+            CreateCarrierWithPregnancies("Bob",
+                BuildPregnancy("Alice", "slime", conceivedDaysAgo: 2, readyInDays: -1, broodSize: 3));
+
+            ChateauBirth.ExecuteBirth(_database, "Bob", new string[0]);
+
+            var record = Assert.Single(_database.GetAllBirthRecords());
+            Assert.Equal("Bob", record.carrier);
+            Assert.Equal("Alice", record.sire);
+            Assert.Equal("slime", record.species);
+            Assert.Equal(3, record.broodSize);
+            Assert.False(record.backfilled);
+        }
+
+        [Fact]
+        public void ExecuteBirth_StampsTheOffspringLineWithTheRecordId()
+        {
+            CreateCarrierWithPregnancies("Bob",
+                BuildPregnancy("Alice", "slime", conceivedDaysAgo: 2, readyInDays: -1, broodSize: 3));
+
+            ChateauBirth.ExecuteBirth(_database, "Bob", new string[0]);
+
+            var record = _database.GetAllBirthRecords().Single();
+            var entry = _database.GetProfile("Bob").lists["offspring"].Single();
+            Assert.Contains("[record: " + record.Id + "]", entry);
+        }
+
+        [Fact]
+        public void ExecuteBirth_StampedLineStillParsesForTheStatisticsReadouts()
+        {
+            // !birthrates and !dossier reparse this line for the sired/birthed split. The
+            // record pointer is appended after the "(parent: ...)" marker precisely so both
+            // of those keep working; this test is what keeps that true.
+            CreateCarrierWithPregnancies("Bob",
+                BuildPregnancy("Alice", "slime", conceivedDaysAgo: 2, readyInDays: -1, broodSize: 3));
+
+            ChateauBirth.ExecuteBirth(_database, "Bob", new string[0]);
+
+            var bob = _database.GetProfile("Bob");
+            var entry = bob.lists["offspring"].Single();
+
+            string monsterType;
+            int broodSize;
+            Assert.True(FChatDicebot.BotCommands.Support.ChateauStatisticsSupport.TryParseOffspringEntry(entry, out monsterType, out broodSize));
+            Assert.Equal("slime", monsterType);
+            Assert.Equal(3, broodSize);
+
+            var sired = FChatDicebot.BotCommands.Support.ChateauStatisticsSupport.SiredByMonsterType(_database.GetAllProfiles(), "Alice");
+            Assert.Equal(3, sired["slime"]);
+
+            var birthed = FChatDicebot.BotCommands.Support.ChateauStatisticsSupport.BirthedByMonsterType(bob);
+            Assert.Equal(3, birthed["slime"]);
+        }
+
+        [Fact]
+        public void ExecuteBirth_MixedBrood_RecordsEachChildSpecies()
+        {
+            var pregnancy = BuildPregnancy("Alice", "mixed", conceivedDaysAgo: 2, readyInDays: -1, broodSize: 3);
+            pregnancy.MysteryKind = Pregnancy.MysteryMixed;
+            pregnancy.Children = new List<BroodChild>
+            {
+                new BroodChild { Species = "slime" },
+                new BroodChild { Species = "slime" },
+                new BroodChild { Species = "dragon" }
+            };
+            CreateCarrierWithPregnancies("Bob", pregnancy);
+
+            ChateauBirth.ExecuteBirth(_database, "Bob", new string[0]);
+
+            var record = Assert.Single(_database.GetAllBirthRecords());
+            Assert.Equal("mixed", record.species);
+            Assert.True(record.IsMixedBrood);
+            Assert.Equal(new[] { "slime", "slime", "dragon" }, record.childSpecies);
+        }
+
+        [Fact]
+        public void ExecuteBirth_All_WritesOneRecordPerPregnancy()
+        {
+            CreateCarrierWithPregnancies("Bob",
+                BuildPregnancy("Alice", "slime", conceivedDaysAgo: 5, readyInDays: -2, broodSize: 1),
+                BuildPregnancy("Carol", "wasp", conceivedDaysAgo: 4, readyInDays: -1, broodSize: 2));
+
+            ChateauBirth.ExecuteBirth(_database, "Bob", new[] { "all" });
+
+            var records = _database.GetAllBirthRecords();
+            Assert.Equal(2, records.Count);
+            Assert.Contains(records, r => r.species == "slime" && r.sire == "Alice");
+            Assert.Contains(records, r => r.species == "wasp" && r.sire == "Carol");
+        }
+
+        [Fact]
+        public void ExecuteBirth_RecordsFeedTheOffspringDiscovery()
+        {
+            CreateCarrierWithPregnancies("Bob",
+                BuildPregnancy("Alice", "slime", conceivedDaysAgo: 2, readyInDays: -1, broodSize: 3));
+
+            ChateauBirth.ExecuteBirth(_database, "Bob", new string[0]);
+
+            string line = ChateauDiscover.Execute(_database, new[] { "offspring" }, new Random(1));
+
+            Assert.Contains("slime", line);
+            Assert.Contains("one of a brood of 3", line);
+            Assert.Contains("Bob", line);
+            Assert.Contains("Alice", line);
+        }
+
         [Fact]
         public void ExecuteBirth_RareTwins_UsesSpecialPhrasing()
         {

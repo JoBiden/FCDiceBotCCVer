@@ -22,6 +22,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 | Spec | Adds |
 |------|------|
 | [Statistics-and-Dossier](Statistics-and-Dossier.md) | `!statistics` + 6 drill-down commands (`!populations`, `!flora`, `!birthrates`, `!parasites`, `!payroll`, `!economics`), expanded `!dossier` blocks, `JobToPlural` helper, purge-interaction logging |
+| [Discovery](Discovery.md) | `!discover`: composite finds strung together from identifier categories (`npc`, `encounter`, `scene`) plus a generic roll over any category, and `!discover offspring` reading real births. Adds `IDiscovery` + `DiscoveryRegistry` and the `BirthRecords` collection |
 
 ### Involved
 
@@ -35,7 +36,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 
 | Spec | Reversal | Depends on |
 |------|----------|------------|
-| [Breed-and-Birth](Breed-and-Birth.md) | `!birth` (paired, time-gated) | — |
+| [Breed-and-Birth](Breed-and-Birth.md) | `!birth` (paired, time-gated) | — (writes the `BirthRecord` read by [Discovery](Discovery.md)) |
 | [Corrupt-and-Purify](Corrupt-and-Purify.md) | `!purify` (single shared processor) | Status-Effect-Hook |
 | [Train](Train.md) | none | — |
 
