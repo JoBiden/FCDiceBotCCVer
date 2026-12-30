@@ -31,6 +31,9 @@ namespace FChatDicebot.InteractionProcessors
         string GetInteractionVerb(VerbTense tense);
         string GetInteractionVerb(VerbTense tense, bool isPlural);
 
+        /// <summary>How a promise to do this reads after "pledged to", e.g. "feed Bob".</summary>
+        string GetPromisePhrase(string typedVerb, string otherName, bool toPledger);
+
         /// <summary>
         /// Process the interaction after consent has been given.
         /// </summary>

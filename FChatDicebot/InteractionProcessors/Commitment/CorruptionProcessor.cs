@@ -49,6 +49,11 @@ namespace FChatDicebot.InteractionProcessors.Commitment
         public CorruptionProcessor(IChateauDatabase database) : base(database) { }
         public CorruptionProcessor() : base() { }
 
+        public override string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
+        {
+            return (VerbSign(typedVerb) > 0 ? PurifyType : CorruptType) + " " + otherName;
+        }
+
         public override string GetInteractionVerb(VerbTense tense)
         {
             // The base would yield "corruption" by stripping "Processor"; we want "corrupt".
@@ -60,6 +65,8 @@ namespace FChatDicebot.InteractionProcessors.Commitment
                 default: return "corrupt";
             }
         }
+
+        protected override string ConsentVerb(string identifier) => ParseVerbFromIdentifier(identifier);
 
         /// <summary>+1 for <c>purify</c>, -1 for <c>corrupt</c>, 0 otherwise.</summary>
         public static int VerbSign(string verb)

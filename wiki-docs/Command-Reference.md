@@ -159,10 +159,11 @@ Self-targeted reversals, each with its own cost or time gate.
 
 | Command | Usage | What it does |
 |---------|-------|--------------|
-| `!pledge` | `!pledge [user]Name[/user] {interactiontype}` | Promise to perform an interaction in the future |
-| `!fulfill` | `!fulfill [user]Name[/user] {interactiontype}` | Perform a promised interaction |
+| `!pledge` | `!pledge [user]Name[/user] {interactiontype} {specifics, optional}` | Promise to perform an interaction in the future |
+| `!fulfill` | `!fulfill [user]Name[/user] {interactiontype} {specifics, if left open}` | Perform a promised interaction |
 | `!pledges` | `!pledges` or `!pledges [user]Name[/user]` | View active pledges |
 | `!abandonpledge` | `!abandonpledge [user]Name[/user] {interactiontype}` | Abandon an active pledge |
+| `!releasepledge` | `!releasepledge [user]Name[/user] {interactiontype}` | Release someone from a pledge they made to you |
 
 ## Economy & Jobs
 

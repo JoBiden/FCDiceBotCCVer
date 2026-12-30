@@ -431,11 +431,15 @@ namespace FChatDicebot.Model
         public string pledgee { get; set; }
         public string interactionType { get; set; }
         public string identifier { get; set; }
+        // Payments only: how much was promised, and how much of it has been handed over so far.
+        // Null when the amount was left open.
+        public int? amount { get; set; }
+        public int amountPaid { get; set; } = 0;
         public string investmentLevel { get; set; }
         public DateTime pledgeTime { get; set; } = DateTime.UtcNow;
-        public string status { get; set; } = "active"; // active, fulfilled, abandoned
+        public string status { get; set; } = "active"; // active, fulfilled, released, abandoned
         public DateTime? fulfilledTime { get; set; }
-        public bool pledgeHonored { get; set; } = false; // true if fulfilled 1+ days after creation
+        public bool pledgeHonored { get; set; } = false; // true if fulfilled on a later Chateau day than it was made
         // Set by the first !abandonpledge, which only warns. The pledge stays active while
         // this is set — the warning is a confirmation step, not a lifecycle state, so a
         // pledger who reconsiders can still list and fulfill it.
@@ -443,6 +447,9 @@ namespace FChatDicebot.Model
 
         // Helper to check if this pledge is active
         public bool IsActive => status == "active";
+
+        // What a payment pledge still owes. Zero when no amount was promised.
+        public int AmountOwed => Math.Max(0, (amount ?? 0) - amountPaid);
     }
 
     /// <summary>

@@ -110,6 +110,13 @@ namespace FChatDicebot.InteractionProcessors.Involved
         public SourceDrinkProcessor(IChateauDatabase database) : base(database) { }
         public SourceDrinkProcessor() : base() { }
 
+        public override string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
+        {
+            return DrinkRoles.IsInverted(typedVerb)
+                ? "let " + otherName + " drink from " + (toPledger ? "you" : "them")
+                : "drink from " + otherName;
+        }
+
         public override string GetInteractionVerb(VerbTense tense)
         {
             switch (tense)
@@ -458,7 +465,8 @@ namespace FChatDicebot.InteractionProcessors.Involved
             Profile initiatorProfile, Profile recipientProfile, string identifier, string typeKey)
         {
             return ConsentWarningText.WithDeclineHint(
-                BuildConsentWarning(initiatorProfile, recipientProfile, identifier, typeKey));
+                BuildConsentWarning(initiatorProfile, recipientProfile, identifier, typeKey))
+                + PledgeConsentNote(initiatorProfile, recipientProfile, typeKey, identifier);
         }
 
         private string BuildConsentWarning(

@@ -17,7 +17,7 @@ namespace FChatDicebot.BotCommands
             ShortDescription = "View active pledges";
             LongDescription = "View all your currently active pledges, or the active pledges of a specified user, including who the interaction was pledged to and what interaction type was promised. You can later !fulfill a pledged interaction.";
             Usage = "!pledges\nor\n!pledges [noparse][user]NameInUserTag[/user][/noparse]";
-            RelatedCommands = new string[] { "pledge", "fulfill", "abandonpledge" };
+            RelatedCommands = new string[] { "pledge", "fulfill", "releasepledge", "abandonpledge" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = null;
@@ -35,9 +35,11 @@ namespace FChatDicebot.BotCommands
             string targetUser = characterName;
             bool viewingSelf = true;
 
-            if (rawTerms.Length > 1)
+            // Any tag at all, not a term count: a one-word name is a single term.
+            string named = commandController.GetUserNameFromCommandTerms(rawTerms);
+            if (!string.IsNullOrEmpty(named))
             {
-                targetUser = commandController.GetUserNameFromCommandTerms(rawTerms);
+                targetUser = named;
                 if (!string.Equals(targetUser, characterName, StringComparison.OrdinalIgnoreCase))
                 {
                     viewingSelf = false;
@@ -48,7 +50,9 @@ namespace FChatDicebot.BotCommands
 
             if (userProfile == null)
             {
-                bot.SendPrivateMessage(ChateauInteractionHandler.notRegisteredText(), targetUser);
+                bot.SendPrivateMessage(
+                    viewingSelf ? ChateauInteractionHandler.notRegisteredText() : ChateauInteractionHandler.notFoundText(targetUser),
+                    characterName);
                 return;
             }
 
@@ -75,7 +79,7 @@ namespace FChatDicebot.BotCommands
                     string pledgeeName = MonDB.getDisplayName(pledge.pledgee);
                     string timeAgo = Utils.TimeDifferenceText(pledge.pledgeTime, DateTime.UtcNow);
                     message.Append(ReadoutText.RowIndent)
-                        .Append($"Pledged to {Utils.interactionToVerb(pledge.interactionType, false)} {pledgeeName} ")
+                        .Append("Pledged to " + PledgeText.PromiseWithDetail(pledge, pledgeeName) + " ")
                         .AppendLine(ReadoutText.Small($"({timeAgo} ago)"));
                 }
             }
@@ -97,7 +101,7 @@ namespace FChatDicebot.BotCommands
                     string timeAgo = Utils.TimeDifferenceText(pledge.pledgeTime, DateTime.UtcNow);
                     string who = viewingSelf ? "you" : userProfile.displayName;
                     message.Append(ReadoutText.RowIndent)
-                        .Append($"{pledgerName} pledged to {Utils.interactionToVerb(pledge.interactionType, false)} {who} ")
+                        .Append(pledgerName + " pledged to " + PledgeText.PromiseWithDetail(pledge, who) + " ")
                         .AppendLine(ReadoutText.Small($"({timeAgo} ago)"));
                 }
             }
@@ -107,7 +111,7 @@ namespace FChatDicebot.BotCommands
                     + (viewingSelf ? "" : " " + ReadoutText.Small("(Maybe you could be the first?)")));
             }
 
-            message.Append(ReadoutText.Footer("Use !fulfill to make good on a pledge, or !abandonpledge to let one go."));
+            message.Append(ReadoutText.Footer("Use !fulfill to make good on a pledge, !abandonpledge to back out of one, or !releasepledge to let someone off the hook."));
             bot.SendPrivateMessage(message.ToString(), characterName);
         }
     }

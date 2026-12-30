@@ -660,7 +660,7 @@ namespace FChatDicebot
 
                 RecipientResolution resolution = RecipientResolver.Resolve(
                     command.rawTerms,
-                    GetNonNameArgumentTerms(c),
+                    GetNonNameArgumentTerms(c, command.rawTerms),
                     knownNames);
 
                 if (resolution.IsAmbiguous)
@@ -710,7 +710,7 @@ namespace FChatDicebot
         /// identifiers of its declared category, plus interaction types where it takes one.
         /// What's left over after these is a name attempt.
         /// </summary>
-        private IEnumerable<string> GetNonNameArgumentTerms(ChatBotCommand c)
+        private IEnumerable<string> GetNonNameArgumentTerms(ChatBotCommand c, string[] rawTerms)
         {
             var argumentTerms = new List<string>();
 
@@ -730,6 +730,16 @@ namespace FChatDicebot
                 List<string> interactionTypes = InteractionProcessors.InteractionProcessorRegistry.GetAllInteractionTypes();
                 if (interactionTypes != null)
                     argumentTerms.AddRange(interactionTypes.Where(a => !string.IsNullOrEmpty(a)));
+
+                // "!pledge bob feed cake": the specifics belong to the interaction being named,
+                // so account for whatever that interaction's own command would.
+                argumentTerms.Add(PledgeSupport.PayType);
+                foreach (string type in rawTerms.Where(a => PledgeSupport.GetProcessor(a) != null).ToList())
+                {
+                    ChatBotCommand named = FindCommandByName(PledgeSupport.CanonicalType(type));
+                    if (named != null && !named.TakesInteractionType)
+                        argumentTerms.AddRange(GetNonNameArgumentTerms(named, rawTerms));
+                }
             }
 
             if (c.ArgumentKeywords != null)
