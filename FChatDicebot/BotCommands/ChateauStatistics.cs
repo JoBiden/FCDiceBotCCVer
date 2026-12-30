@@ -56,7 +56,8 @@ namespace FChatDicebot.BotCommands
                 plantInteractions, petrifyInteractions,
                 infestInteractions, purgeInteractions,
                 climaxforInteractions, climaxInteractions,
-                corruptInteractions, purifyInteractions);
+                corruptInteractions, purifyInteractions,
+                MonDB.GetDatabase().GetAllPledges());
 
             bot.SendPrivateMessage(message, characterName);
         }
@@ -70,7 +71,8 @@ namespace FChatDicebot.BotCommands
             List<Interaction> plantInteractions, List<Interaction> petrifyInteractions,
             List<Interaction> infestInteractions, List<Interaction> purgeInteractions,
             List<Interaction> climaxforInteractions, List<Interaction> climaxInteractions,
-            List<Interaction> corruptInteractions, List<Interaction> purifyInteractions)
+            List<Interaction> corruptInteractions, List<Interaction> purifyInteractions,
+            List<Pledge> pledges = null)
         {
             if (profiles == null) profiles = new List<Profile>();
 
@@ -172,6 +174,17 @@ namespace FChatDicebot.BotCommands
                 workforce.Add(ReadoutText.Row("Most Earned", topCurrencies));
             }
             AppendBlock(sb, "Workforce", ReadoutDomain.Economy, workforce);
+
+            if (pledges != null && pledges.Count > 0)
+            {
+                sb.Append(ReadoutText.InlineSection("Pledges", ReadoutDomain.Relationship, new List<string>
+                {
+                    ReadoutText.Row("Made", ReadoutText.Num(FormatNumber(pledges.Count))),
+                    ReadoutText.Row("Kept", ReadoutText.Num(FormatNumber(pledges.Count(p => p.pledgeHonored)))),
+                    ReadoutText.Row("Abandoned", ReadoutText.Num(FormatNumber(pledges.Count(p => p.status == PledgeSupport.Abandoned)))),
+                    ReadoutText.Row("Outstanding", ReadoutText.Num(FormatNumber(pledges.Count(p => p.IsActive)))),
+                }));
+            }
 
             sb.Append(ReadoutText.Footer("Further information can be found through !statues, !populations,"
                 + " !flora, !birthrates, !parasites, !payroll, !economics."));

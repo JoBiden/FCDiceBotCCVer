@@ -93,6 +93,13 @@ namespace FChatDicebot.InteractionProcessors.Involved
         public PantiesProcessor(IChateauDatabase database) : base(database) { }
         public PantiesProcessor() : base() { }
 
+        public override string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
+        {
+            return PantiesRoles.IsInverted(typedVerb)
+                ? "give " + otherName + " a pair of panties"
+                : "collect panties from " + otherName;
+        }
+
         public override string GetInteractionVerb(VerbTense tense)
         {
             switch (tense)
@@ -315,7 +322,8 @@ namespace FChatDicebot.InteractionProcessors.Involved
         public string GetConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier, string typedVerb)
         {
             return ConsentWarningText.WithDeclineHint(
-                BuildConsentWarning(initiatorProfile, recipientProfile, identifier, typedVerb));
+                BuildConsentWarning(initiatorProfile, recipientProfile, identifier, typedVerb))
+                + PledgeConsentNote(initiatorProfile, recipientProfile, typedVerb, identifier);
         }
 
         private string BuildConsentWarning(

@@ -13,6 +13,11 @@ namespace FChatDicebot.InteractionProcessors.Consequence
         public override string InteractionType => "bond";
         public override string InvestmentLevel => "commitment";
 
+        public override string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
+        {
+            return "bond with " + otherName;
+        }
+
         // Mutual interaction: both partners' custom !seteicon eicons show on the completion.
         public override bool EiconAppliesToBothParties => true;
 

@@ -1,5 +1,4 @@
 using FChatDicebot.Model;
-using MongoDB.Bson;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,56 +7,6 @@ namespace FChatDicebot
 {
     public class ChateauInteractionHandler
     {
-
-
-
-        /// <summary>
-        /// If <paramref name="toPlay"/> is tagged as a pledge fulfillment (ChateauFulfill
-        /// stamps a <c>{ "pledgeId": ... }</c> BsonDocument as the first extraParameter),
-        /// mark that pledge fulfilled — and honored, incrementing the pledger's
-        /// <c>pledgesfulfilled</c> count, when it landed a day or more after the pledge was
-        /// made. Called from the real success path in ChateauConsent.ProcessOneToOneSeat
-        /// (H3) as well as this class's own processor branch above.
-        /// </summary>
-        public static void TryMarkPledgeFulfilled(PendingCommand toPlay)
-        {
-            if (toPlay.pendingInteraction.extraParameters == null || toPlay.pendingInteraction.extraParameters.Count == 0)
-            {
-                return;
-            }
-
-            try
-            {
-                var firstParam = toPlay.pendingInteraction.extraParameters[0].AsBsonDocument;
-                if (!firstParam.Contains("pledgeId")) return;
-
-                string pledgeIdStr = firstParam["pledgeId"].AsString;
-                ObjectId pledgeId = ObjectId.Parse(pledgeIdStr);
-
-                var pledge = MonDB.getPledge(pledgeId);
-                if (pledge == null || !pledge.IsActive) return;
-
-                // Mark pledge as fulfilled
-                pledge.status = "fulfilled";
-                pledge.fulfilledTime = DateTime.UtcNow;
-
-                // Check if pledge was honored (fulfilled 1+ days after creation)
-                TimeSpan timeSincePledge = pledge.fulfilledTime.Value - pledge.pledgeTime;
-                if (timeSincePledge.TotalDays >= 1)
-                {
-                    pledge.pledgeHonored = true;
-                    MonDB.incrementCount(pledge.pledger, "pledgesfulfilled");
-                }
-
-                MonDB.updatePledge(pledge);
-            }
-            catch
-            {
-                // extraParameters[0] wasn't a pledge-shaped BsonDocument (e.g. it's a plain
-                // int payload like payment's amount) — not a pledge fulfillment, ignore.
-            }
-        }
-
         public static string noJobText()
         {
             return "It doesn't look like you have a job to work yet! Feel free to ask around and see who is hiring, or self employ by using !employ and targeting yourself.";
@@ -135,8 +84,8 @@ namespace FChatDicebot
         }
 
         /// <summary>
-        /// Fired when a resident named an interaction nobody implements. Both halves of the
-        /// pledge flow (!pledge and !fulfill) can hit this, so the wording lives here rather
+        /// Fired when a resident named an interaction nobody implements. Every pledge
+        /// command can hit this, so the wording lives here rather
         /// than in either command.
         /// </summary>
         internal static string interactionTypeNotFoundText(string interactionType)
@@ -158,8 +107,7 @@ namespace FChatDicebot
                 return interactionTypeNotFoundText(interactionType);
             }
 
-            string verb = processor.GetInteractionVerb(InteractionProcessors.InteractionProcessorBase.VerbTense.Infinitive);
-            return "You don't have an active pledge to " + verb + " " + pledgeeDisplayName + ". Use !pledges to see your active pledges.";
+            return "You don't have an active pledge to " + processor.GetPromisePhrase(interactionType, pledgeeDisplayName, true) + ". Use !pledges to see your active pledges.";
         }
     }
 }

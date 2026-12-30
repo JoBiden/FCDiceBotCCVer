@@ -74,6 +74,13 @@ namespace FChatDicebot.InteractionProcessors.Involved
         public ClimaxforProcessor(IChateauDatabase database) : base(database) { }
         public ClimaxforProcessor() : base() { }
 
+        public override string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
+        {
+            return ClimaxRoles.IsInverted(typedVerb)
+                ? "make " + otherName + " climax"
+                : "climax for " + otherName;
+        }
+
         public override string GetInteractionVerb(VerbTense tense)
         {
             switch (tense)
@@ -449,7 +456,8 @@ namespace FChatDicebot.InteractionProcessors.Involved
         public string GetConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier, string typeKey)
         {
             return ConsentWarningText.WithDeclineHint(
-                BuildConsentWarning(initiatorProfile, recipientProfile, identifier, typeKey));
+                BuildConsentWarning(initiatorProfile, recipientProfile, identifier, typeKey))
+                + PledgeConsentNote(initiatorProfile, recipientProfile, typeKey, identifier);
         }
 
         private string BuildConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier, string typeKey)

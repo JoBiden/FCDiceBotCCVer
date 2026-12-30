@@ -42,6 +42,8 @@ A record of life within the Chateau, in broad strokes~
 !flora, !birthrates, !parasites, !payroll, !economics.[/sub]
 ```
 
+A pledge line (made, kept, abandoned, outstanding) follows the workforce block once anyone has pledged, and `!dossier` has a matching one-liner. See [Pledges](Pledges.md#readouts).
+
 ### Rendering rules
 
 | Line | Source | Notes |

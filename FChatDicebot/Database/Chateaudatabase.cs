@@ -1011,6 +1011,12 @@ namespace FChatDicebot.Database
             return documents.Select(doc => BsonSerializer.Deserialize<Pledge>(doc)).ToList();
         }
 
+        public List<Pledge> GetAllPledges()
+        {
+            var documents = Database.GetCollection<BsonDocument>("Pledges").Find(new BsonDocument()).ToList();
+            return documents.Select(doc => BsonSerializer.Deserialize<Pledge>(doc)).ToList();
+        }
+
         public List<Pledge> GetActivePledges(string pledger, string pledgee, string interactionType)
         {
             var collection = Database.GetCollection<BsonDocument>("Pledges");

@@ -31,6 +31,11 @@ namespace FChatDicebot.InteractionProcessors.Involved
         {
         }
 
+        public override string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
+        {
+            return "relieve " + (toPledger ? "yourself" : "themselves") + " on " + otherName;
+        }
+
         public override string GetInteractionVerb(VerbTense tense)
         {
             switch (tense)

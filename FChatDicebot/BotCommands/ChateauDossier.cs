@@ -90,7 +90,6 @@ namespace FChatDicebot.BotCommands
             { "feedtake", "Eating" },
             { "goldengive", "Golden Flow" },
             { "goldentake", "Golden Receptacle" },
-            { "pledge", "Pledging" },
             { "dressupgive", "Beautifying" },
             { "dressuptake", "Dressup" },
             // climaxgive/climaxtake are shared between !climax and !climaxfor — both route
@@ -264,7 +263,8 @@ namespace FChatDicebot.BotCommands
             string relationships =
                 BuildBondsSection(profile) +
                 BuildMarksSection(profile) +
-                BuildCurrentlyEmploysSection(targetUser);
+                BuildCurrentlyEmploysSection(targetUser) +
+                BuildPledgesSection(targetUser);
 
             // What they've done. Kept apart from the holdings cluster below so the blue
             // record sections and the brown economy sections don't butt up against each other
@@ -913,6 +913,23 @@ namespace FChatDicebot.BotCommands
                 .Select(jobExp => ReadoutText.Row(Utils.JobToText(jobExp.Key), ReadoutText.Num(jobExp.Value)))
                 .ToList();
             return ReadoutText.InlineSection("Days of experience", ReadoutDomain.Economy, cells);
+        }
+
+        /// <summary>
+        /// How many pledges the resident has outstanding, kept and abandoned, counted from the
+        /// pledges on record. Who they were made to stays in <c>!pledges</c>.
+        /// </summary>
+        private string BuildPledgesSection(string targetUser)
+        {
+            List<Pledge> pledges = _database.GetPledgesByPledger(targetUser);
+            if (pledges == null || pledges.Count == 0) return string.Empty;
+
+            return ReadoutText.InlineSection("Pledges", ReadoutDomain.Relationship, new List<string>
+            {
+                ReadoutText.Num(pledges.Count(p => p.IsActive)) + " outstanding",
+                ReadoutText.Num(pledges.Count(p => p.pledgeHonored)) + " kept",
+                ReadoutText.Num(pledges.Count(p => p.status == PledgeSupport.Abandoned)) + " abandoned",
+            });
         }
 
         /// <summary>

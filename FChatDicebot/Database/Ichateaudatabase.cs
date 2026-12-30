@@ -168,6 +168,7 @@ namespace FChatDicebot.Database
         Pledge GetPledge(ObjectId pledgeId);
         List<Pledge> GetPledgesByPledger(string pledger);
         List<Pledge> GetPledgesByPledgee(string pledgee);
+        List<Pledge> GetAllPledges();
         List<Pledge> GetActivePledges(string pledger, string pledgee, string interactionType);
         void UpdatePledge(Pledge pledge);
         void DeletePledge(ObjectId pledgeId);

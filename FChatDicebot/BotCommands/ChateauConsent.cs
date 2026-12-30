@@ -182,30 +182,51 @@ namespace FChatDicebot.BotCommands
             return channelMessage + "\n\n" + result;
         }
 
-        /// <summary>
-        /// Process one ordinary (non-group) 1:1 seat exactly as legacy !consent did: run the
-        /// processor, build the completion + rate-limit text, route any initiator-private note,
-        /// and append title notifications for both parties. Returns the channel fragment.
-        /// </summary>
-        private string ProcessOneToOneSeat(BotMain bot, PendingCommand toConsent)
+        /// <summary>What consenting to a 1:1 request produced: channel text plus any private notes.</summary>
+        internal class SeatOutcome
         {
-            string channelMessage = string.Empty;
-            var processor = InteractionProcessors.InteractionProcessorRegistry.GetProcessor(toConsent.pendingInteraction.type);
+            public string ChannelMessage = string.Empty;
+            public string InitiatorNote;
+            public string ConsenterNote;
+        }
+
+        /// <summary>Resolve one 1:1 seat, deliver its private notes, and return the channel fragment.</summary>
+        private static string ProcessOneToOneSeat(BotMain bot, PendingCommand toConsent)
+        {
+            SeatOutcome outcome = ResolveOneToOneSeat(toConsent);
+            if (!string.IsNullOrEmpty(outcome.ConsenterNote))
+            {
+                bot.SendPrivateMessage(outcome.ConsenterNote, toConsent.awaitingConsentFrom);
+            }
+            if (!string.IsNullOrEmpty(outcome.InitiatorNote))
+            {
+                bot.SendPrivateMessage(outcome.InitiatorNote, toConsent.pendingInteraction.initiator);
+            }
+            return outcome.ChannelMessage;
+        }
+
+        /// <summary>
+        /// Run one consented 1:1 interaction and compose everything the channel sees, in order:
+        /// the interaction with its status effects, reminders and eicons, the rate-limit note,
+        /// any pledge it kept, then titles. Needs no bot, so tests can check the whole message.
+        /// </summary>
+        internal static SeatOutcome ResolveOneToOneSeat(PendingCommand toConsent)
+        {
+            var outcome = new SeatOutcome();
+            Interaction interaction = toConsent.pendingInteraction;
+            var processor = InteractionProcessors.InteractionProcessorRegistry.GetProcessor(interaction.type);
             if (processor != null)
             {
                 // Enforcement spine: re-validate at consent time, not just at request time.
                 // ValidateInteraction is side-effect free and already runs the status-effect
                 // blocker pipeline (break/curse) plus any processor-specific self-gating
-                // (train/golden), none of which was ever being checked here before.
-                var validation = processor.ValidateInteraction(
-                    toConsent.pendingInteraction.initiator,
-                    toConsent.pendingInteraction.recipient,
-                    toConsent.pendingInteraction.identifier);
+                // (train/golden).
+                var validation = processor.ValidateInteraction(interaction.initiator, interaction.recipient, interaction.identifier);
                 if (!validation.IsValid)
                 {
                     MonDB.removePendingInteraction(toConsent.Id);
-                    bot.SendPrivateMessage(validation.ErrorMessage, toConsent.awaitingConsentFrom);
-                    return channelMessage;
+                    outcome.ConsenterNote = validation.ErrorMessage;
+                    return outcome;
                 }
 
                 // Process the interaction (saves to DB, updates profiles)
@@ -214,43 +235,41 @@ namespace FChatDicebot.BotCommands
                 // Drain any out-of-band private note the processor wants sent to the
                 // initiator (e.g. corrupt/purify's TOCTOU exhaustion notice, or payment's
                 // insufficient-funds-at-consent-time notice).
-                string initiatorPrivate = processor.GetAndClearInitiatorPrivateMessage();
-                if (!string.IsNullOrEmpty(initiatorPrivate))
-                {
-                    bot.SendPrivateMessage(initiatorPrivate, toConsent.pendingInteraction.initiator);
-                }
+                outcome.InitiatorNote = processor.GetAndClearInitiatorPrivateMessage();
 
                 if (result == "NoInteraction")
                 {
                     // The processor aborted (e.g. a queued payment whose payer can no longer
                     // afford it). Nothing happened, so there's nothing to announce in-channel.
-                    return channelMessage;
+                    return outcome;
                 }
 
-                // If this pending was a !fulfill of a pledge, mark it fulfilled now that it
-                // actually landed on the real consent path (H3 — this was previously only
-                // reachable via ChateauInteractionHandler.addInteraction's processor==null
-                // fallback, which every registered interaction type bypasses).
-                ChateauInteractionHandler.TryMarkPledgeFulfilled(toConsent);
+                Profile initProfile = MonDB.getProfile(interaction.initiator);
+                Profile recipProfile = MonDB.getProfile(interaction.recipient);
+                string completion = processor.GetCompletionMessageWithStatusEffects(initProfile, recipProfile, interaction.identifier, interaction.type);
+                outcome.ChannelMessage += completion;
+                outcome.ChannelMessage += processor.GetAndClearRateLimitMessage();
 
-                Profile initProfile = MonDB.getProfile(toConsent.pendingInteraction.initiator);
-                Profile recipProfile = MonDB.getProfile(toConsent.pendingInteraction.recipient);
-                channelMessage += processor.GetCompletionMessageWithStatusEffects(initProfile, recipProfile, toConsent.pendingInteraction.identifier, toConsent.pendingInteraction.type);
-                channelMessage += processor.GetAndClearRateLimitMessage();
+                // Settled after the completion text, so reminders can tell which pledge this kept.
+                // An empty completion means a lost race: nothing happened, so nothing was kept.
+                if (!string.IsNullOrEmpty(completion))
+                {
+                    outcome.ChannelMessage += PledgeSupport.SettleFor(MonDB.GetDatabase(), interaction, DateTime.UtcNow);
+                }
             }
             else
             {
                 // Every registered interaction type has a processor; reaching here means the
                 // pending's type string doesn't match anything in InteractionProcessorRegistry
                 // (e.g. a corrupted/stale document). Drop it rather than silently doing nothing.
-                Console.WriteLine("ProcessOneToOneSeat: no processor registered for interaction type '"
-                    + toConsent.pendingInteraction.type + "' — dropping pending " + toConsent.Id);
+                Console.WriteLine("ResolveOneToOneSeat: no processor registered for interaction type '"
+                    + interaction.type + "' — dropping pending " + toConsent.Id);
                 MonDB.removePendingInteraction(toConsent.Id);
             }
 
-            channelMessage = CheckAchievementsAndAppendToMessage(channelMessage, toConsent.pendingInteraction.initiator);
-            channelMessage = CheckAchievementsAndAppendToMessage(channelMessage, toConsent.pendingInteraction.recipient);
-            return channelMessage;
+            outcome.ChannelMessage = CheckAchievementsAndAppendToMessage(outcome.ChannelMessage, interaction.initiator);
+            outcome.ChannelMessage = CheckAchievementsAndAppendToMessage(outcome.ChannelMessage, interaction.recipient);
+            return outcome;
         }
 
         /// <summary>
@@ -272,7 +291,7 @@ namespace FChatDicebot.BotCommands
                 string.Equals(MonDB.getDisplayName(p.pendingInteraction.initiator) ?? string.Empty, candidate, StringComparison.OrdinalIgnoreCase));
         }
 
-        private string CheckAchievementsAndAppendToMessage(string message, string profile)
+        private static string CheckAchievementsAndAppendToMessage(string message, string profile)
         {
             // Check for system title achievements
             string titlesText = ChateauSystemTitles.CheckAndGrantTitles(profile);

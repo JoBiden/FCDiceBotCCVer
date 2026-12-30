@@ -95,7 +95,7 @@ Command discovery, dispatch, and execution:
 
 **Location:** `FChatDicebot/ChateauInteractionHandler.cs`
 
-Holds the error messages shared across interactions (user not found, not registered, invalid input) and `TryMarkPledgeFulfilled`. It does not route anything: `ChateauConsent` looks up the processor in `InteractionProcessorRegistry` itself.
+Holds the error messages shared across interactions (user not found, not registered, invalid input). It does not route anything: `ChateauConsent` looks up the processor in `InteractionProcessorRegistry` itself.
 
 ### 4. InteractionProcessorRegistry
 

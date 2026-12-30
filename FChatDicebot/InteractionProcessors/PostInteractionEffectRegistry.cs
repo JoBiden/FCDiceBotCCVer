@@ -25,6 +25,7 @@ namespace FChatDicebot.InteractionProcessors
             if (_initialized) return;
 
             RegisterEffect(new ParasiteSpreadEffect());
+            RegisterEffect(new PledgeReminderEffect());
 
             _initialized = true;
         }

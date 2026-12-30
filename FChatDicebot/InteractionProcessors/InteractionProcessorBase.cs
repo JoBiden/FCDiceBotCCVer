@@ -78,6 +78,17 @@ namespace FChatDicebot.InteractionProcessors
         }
 
         /// <summary>
+        /// How a promise to do this reads after "pledged to": the infinitive plus the other
+        /// party's name. <paramref name="typedVerb"/> separates the verbs of a shared processor.
+        /// <paramref name="toPledger"/> is true when the sentence addresses the person who made
+        /// the promise, for phrases that refer back to them.
+        /// </summary>
+        public virtual string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
+        {
+            return GetInteractionVerb(VerbTense.Infinitive) + " " + otherName;
+        }
+
+        /// <summary>
         /// Constructor for dependency injection.
         /// </summary>
         protected InteractionProcessorBase(IChateauDatabase database)
@@ -191,7 +202,7 @@ namespace FChatDicebot.InteractionProcessors
             var effects = AggregateCompletionStatusEffects(
                 initiatorProfile, recipientProfile, subject, identifier);
             var postEffectFragments = RunPostInteractionEffects(
-                initiatorProfile, recipientProfile, identifier);
+                initiatorProfile, recipientProfile, interactionVerb ?? InteractionType, identifier);
 
             string withStatusFragments = AppendStatusFragments(baseMessage, effects.CompletionAppendix);
             string withPostEffects = AppendStatusFragments(withStatusFragments, postEffectFragments);
@@ -379,7 +390,7 @@ namespace FChatDicebot.InteractionProcessors
         /// <see cref="GetActiveStatusEffects"/>.
         /// </summary>
         private List<string> RunPostInteractionEffects(
-            Profile initiatorProfile, Profile recipientProfile, string parentIdentifier)
+            Profile initiatorProfile, Profile recipientProfile, string typedVerb, string parentIdentifier)
         {
             var fragments = new List<string>();
             string safeIdentifier = parentIdentifier ?? string.Empty;
@@ -390,7 +401,7 @@ namespace FChatDicebot.InteractionProcessors
                 {
                     produced = effect.OnInteractionCompleted(
                         initiatorProfile, recipientProfile,
-                        InteractionType, InvestmentLevel, safeIdentifier, Database);
+                        typedVerb, InvestmentLevel, safeIdentifier, Database);
                 }
                 catch (Exception)
                 {
@@ -557,7 +568,22 @@ namespace FChatDicebot.InteractionProcessors
         public string GetConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier)
         {
             return ConsentWarningText.WithDeclineHint(
-                BuildConsentWarning(initiatorProfile, recipientProfile, identifier));
+                BuildConsentWarning(initiatorProfile, recipientProfile, identifier))
+                + PledgeConsentNote(initiatorProfile, recipientProfile, ConsentVerb(identifier), identifier);
+        }
+
+        /// <summary>The type key a consent prompt is for, when a shared processor can tell.</summary>
+        protected virtual string ConsentVerb(string identifier) => InteractionType;
+
+        /// <summary>
+        /// Small print for a prompt whose interaction was pledged earlier. Added here, after
+        /// everything else, so it appears whether the resident typed <c>!fulfill</c> or the
+        /// interaction's own command. Casual interactions can't be pledged and skip the lookup.
+        /// </summary>
+        public string PledgeConsentNote(Profile initiatorProfile, Profile recipientProfile, string typedVerb, string identifier)
+        {
+            if (InvestmentLevel == "casual") return string.Empty;
+            return PledgeSupport.ConsentNote(Database, initiatorProfile, recipientProfile, typedVerb, identifier);
         }
 
         /// <summary>

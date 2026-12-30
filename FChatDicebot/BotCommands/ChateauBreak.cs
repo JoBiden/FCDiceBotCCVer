@@ -134,7 +134,8 @@ namespace FChatDicebot.BotCommands
             // extraParameters, so we call the static helper directly). That bypasses
             // GetConsentWarning; ComposeConsentText applies the decline reminder itself.
             string warning = BreakProcessor.ComposeConsentText(
-                initiatorProfile.displayName, recipientProfile.displayName, part, requestedDays, clampDir);
+                initiatorProfile.displayName, recipientProfile.displayName, part, requestedDays, clampDir)
+                + ((BreakProcessor)InteractionProcessorRegistry.GetProcessor("break")).PledgeConsentNote(initiatorProfile, recipientProfile, "break", part);
             bot.SendMessageInChannel(warning, channel);
         }
     }

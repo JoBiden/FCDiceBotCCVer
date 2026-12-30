@@ -1,8 +1,5 @@
-﻿using System;
-using System.Linq;
-using FChatDicebot.BotCommands.Base;
+﻿using FChatDicebot.BotCommands.Base;
 using FChatDicebot.Model;
-using FChatDicebot.InteractionProcessors;
 
 namespace FChatDicebot.BotCommands
 {
@@ -14,9 +11,9 @@ namespace FChatDicebot.BotCommands
             Aliases = new string[] { };
             Category = "Interaction";
             ShortDescription = "Perform a promised interaction";
-            LongDescription = "Initiate the interaction that was promised days, weeks, years prior. This will also be automatically detected if a performed interaction was one that was pledged.";
-            Usage = "!fulfill [noparse][user]NameInUserTag[/user][/noparse] {interactiontype}";
-            RelatedCommands = new string[] { "pledge", "pledges", "abandonpledge" };
+            LongDescription = "Initiate an interaction you pledged on an earlier day. If your pledge left the specifics open, add them at the end. Performing the pledged interaction with its own command will fulfill the pledge too. Fulfilling a pledge on the same Chateau day you made it clears it, but will not attest to your honor.";
+            Usage = "!fulfill [noparse][user]NameInUserTag[/user][/noparse] {interactiontype} {specifics, if left open}";
+            RelatedCommands = new string[] { "pledge", "pledges", "releasepledge", "abandonpledge" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = null; //replace with 'interaction' once we figure out how to easily list them
@@ -31,120 +28,36 @@ namespace FChatDicebot.BotCommands
 
         public override void Run(BotMain bot, BotCommandController commandController, string[] rawTerms, string[] terms, MessageAddress address, UserGeneratedCommand command)
         {
-            string characterName = address.character;
-            string channel = address.channel;
-            // Get the pledgee (recipient) from command terms
-            string pledgee = commandController.GetUserNameFromCommandTerms(rawTerms);
-
-            // Get the interaction type from command terms
-            string interactionType = commandController.GetInteractionTypeFromCommandTerms(rawTerms);
-
-            Profile pledgerProfile = MonDB.getProfile(characterName);
-            Profile pledgeeProfile = MonDB.getProfile(pledgee);
-
-            bool valid = true;
-            string errorMessage = "";
-
-            // Validate profiles exist
-            if (pledgerProfile == null)
+            FulfillPlan plan = PledgeActions.PlanFulfillment(MonDB.GetDatabase(), commandController, address.character, rawTerms);
+            if (plan.Error != null)
             {
-                bot.SendPrivateMessage(ChateauInteractionHandler.notRegisteredText(), characterName);
+                bot.SendPrivateMessage(plan.Error, address.character);
                 return;
             }
 
-            if (pledgeeProfile == null)
+            ChatBotCommand interactionCommand = commandController.FindCommandByName(plan.CommandName);
+            if (interactionCommand == null)
             {
-                bot.SendPrivateMessage(ChateauInteractionHandler.notFoundText(pledgee), characterName);
-                valid = false;
+                // A pledge on record for an interaction with no command: not a resident's typo
+                // (their typo can't match a stored pledge), so this one is a bug report.
+                bot.SendPrivateMessage($"The interaction type '{plan.CommandName}' no longer exists. This shouldn't happen! Tell [user]Queen Contract[/user] immediately! Tell her to look at the processors!", address.character);
+                return;
             }
 
-            // Validate interaction type was provided
-            if (string.IsNullOrEmpty(interactionType))
+            // Same preparation RunChatBotCommand gives a command it dispatches itself.
+            string[] lowered = Utils.FixComparators(Utils.TrimStringsAndRemoveEmpty(Utils.LowercaseStrings(plan.RawTerms)));
+            var handoff = new UserGeneratedCommand
             {
-                errorMessage = "Please specify which pledged interaction you want to fulfill. Usage: !fulfill [noparse][user]NameInUserTag[/user][/noparse] interactiontype";
-                valid = false;
-            }
-
-            Pledge pledgeToFulfill = null;
-            IInteractionProcessor processor = null;
-
-            if (valid)
-            {
-                // Resolved up front because the no-match error below wants to name the verb.
-                // A misspelled type has no processor to ask, and this used to be looked up
-                // and dereferenced in one breath right there.
-                processor = InteractionProcessorRegistry.GetProcessor(interactionType);
-            }
-
-            // Find the matching active pledge
-            if (valid)
-            {
-                var matchingPledges = MonDB.getActivePledges(characterName, pledgee, interactionType);
-
-                if (matchingPledges.Count == 0)
-                {
-                    errorMessage = ChateauInteractionHandler.noMatchingPledgeText(processor, interactionType, pledgeeProfile.displayName);
-                    valid = false;
-                }
-                else
-                {
-                    // If multiple pledges exist (shouldn't normally happen), use the oldest one
-                    pledgeToFulfill = matchingPledges.OrderBy(p => p.pledgeTime).First();
-                }
-            }
-
-            // A pledge on record whose interaction type has no processor: not a resident's
-            // typo (their typo can't match a stored pledge), so this one is a bug report.
-            if (valid && processor == null)
-            {
-                errorMessage = $"The interaction type '{interactionType}' no longer exists. This shouldn't happen! Tell [user]Queen Contract[/user] immediately! Tell her to look at the processors!";
-                valid = false;
-            }
-
-            if (valid && pledgeToFulfill != null)
-            {
-                // Create the interaction
-                Interaction interaction = new Interaction
-                {
-                    initiator = characterName,
-                    recipient = pledgee,
-                    type = interactionType,
-                    identifier = pledgeToFulfill.identifier,
-                    investmentLevel = pledgeToFulfill.investmentLevel,
-                    interactionTime = DateTime.UtcNow
-                };
-
-                // Create pending command (requires consent)
-                PendingCommand pendingCommand = new PendingCommand
-                {
-                    pendingInteraction = interaction,
-                    awaitingConsentFrom = pledgee
-                };
-
-                // Store pledge ID in extra parameters so we can mark it fulfilled after consent
-                pendingCommand.pendingInteraction.extraParameters = new MongoDB.Bson.BsonArray
-                {
-                    new MongoDB.Bson.BsonDocument
-                    {
-                        { "pledgeId", pledgeToFulfill.Id.ToString() }
-                    }
-                };
-
-                MonDB.addPendingCommand(pendingCommand);
-
-                // Get consent warning from processor
-                string consentWarning = processor.GetConsentWarning(pledgerProfile, pledgeeProfile, pledgeToFulfill.identifier);
-
-                // Add note that this is fulfilling a pledge
-                string timeAgo = Utils.TimeDifferenceText(pledgeToFulfill.pledgeTime, DateTime.UtcNow);
-                string pledgeNote = $"\n\n[sub]This is fulfilling a pledge made {timeAgo} ago.[/sub]";
-
-                bot.SendMessageInChannel(consentWarning + pledgeNote, channel);
-            }
-            else if (!valid)
-            {
-                bot.SendPrivateMessage(errorMessage, characterName);
-            }
+                characterName = command.characterName,
+                channel = command.channel,
+                guild = command.guild,
+                commandName = plan.CommandName,
+                channelOpRequested = command.channelOpRequested,
+                rawTerms = plan.RawTerms,
+                terms = lowered,
+                ops = command.ops
+            };
+            interactionCommand.Run(bot, commandController, plan.RawTerms, lowered, address, handoff);
         }
     }
 }

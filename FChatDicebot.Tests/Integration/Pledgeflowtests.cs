@@ -66,7 +66,7 @@ namespace FChatDicebot.Tests.Integration
         #region Pledge Fulfillment Flow
 
         [Fact]
-        public void PledgeFulfillment_WithPledgeId_MarksPledgeAsFulfilled()
+        public void PledgeFulfillment_MatchingInteraction_MarksPledgeAsFulfilled()
         {
             // Arrange - Create a pledge
             var pledge = new Pledge
@@ -92,7 +92,7 @@ namespace FChatDicebot.Tests.Integration
                 .WithDisplayName("Bob")
                 .BuildAndSave(_database);
 
-            // Create a pending interaction with pledge ID in extraParameters
+            // Create the matching pending interaction
             var interaction = new Interaction
             {
                 initiator = "Alice",
@@ -100,14 +100,7 @@ namespace FChatDicebot.Tests.Integration
                 type = "feed",
                 identifier = "food",
                 investmentLevel = "involved",
-                interactionTime = DateTime.UtcNow,
-                extraParameters = new BsonArray
-                {
-                    new BsonDocument
-                    {
-                        { "pledgeId", pledge.Id.ToString() }
-                    }
-                }
+                interactionTime = DateTime.UtcNow
             };
 
             var pendingCommand = new PendingCommand
@@ -119,12 +112,9 @@ namespace FChatDicebot.Tests.Integration
 
             _database.AddPendingCommand(pendingCommand);
 
-            // Act - drive the real consent-path sequence: ProcessInteraction, then the
-            // shared pledge-fulfillment helper ChateauConsent.ProcessOneToOneSeat calls on
-            // its success path (H3 — this used to be hand-reimplemented in this test file,
-            // which is exactly why the dead-code bug went unnoticed).
+            // Act - the same sequence consent runs: process, then settle.
             string result = _feedProcessor.ProcessInteraction(pendingCommand);
-            ChateauInteractionHandler.TryMarkPledgeFulfilled(pendingCommand);
+            PledgeSupport.SettleFor(_database, pendingCommand.pendingInteraction, DateTime.UtcNow);
 
             // Assert
             var updatedPledge = _database.GetPledge(pledge.Id);
@@ -144,7 +134,7 @@ namespace FChatDicebot.Tests.Integration
                 interactionType = "feed",
                 identifier = "food",
                 investmentLevel = "involved",
-                pledgeTime = DateTime.UtcNow.AddHours(-2), // 2 hours ago
+                pledgeTime = DateTime.UtcNow, // today
                 status = "active"
             };
             _database.AddPledge(pledge);
@@ -163,7 +153,7 @@ namespace FChatDicebot.Tests.Integration
                 .WithDisplayName("Bob")
                 .BuildAndSave(_database);
 
-            // Create a pending interaction with pledge ID
+            // Create the matching pending interaction
             var interaction = new Interaction
             {
                 initiator = "Alice",
@@ -171,14 +161,7 @@ namespace FChatDicebot.Tests.Integration
                 type = "feed",
                 identifier = "food",
                 investmentLevel = "involved",
-                interactionTime = DateTime.UtcNow,
-                extraParameters = new BsonArray
-                {
-                    new BsonDocument
-                    {
-                        { "pledgeId", pledge.Id.ToString() }
-                    }
-                }
+                interactionTime = DateTime.UtcNow
             };
 
             var pendingCommand = new PendingCommand
@@ -192,7 +175,7 @@ namespace FChatDicebot.Tests.Integration
 
             // Act
             _feedProcessor.ProcessInteraction(pendingCommand);
-            ChateauInteractionHandler.TryMarkPledgeFulfilled(pendingCommand);
+            PledgeSupport.SettleFor(_database, pendingCommand.pendingInteraction, DateTime.UtcNow);
 
             // Assert
             var updatedPledge = _database.GetPledge(pledge.Id);
@@ -235,11 +218,7 @@ namespace FChatDicebot.Tests.Integration
                 type = "feed",
                 identifier = "food",
                 investmentLevel = "involved",
-                interactionTime = DateTime.UtcNow,
-                extraParameters = new BsonArray
-                {
-                    new BsonDocument { { "pledgeId", pledge.Id.ToString() } }
-                }
+                interactionTime = DateTime.UtcNow
             };
 
             var pendingCommand = new PendingCommand
@@ -253,7 +232,7 @@ namespace FChatDicebot.Tests.Integration
 
             // Act
             _feedProcessor.ProcessInteraction(pendingCommand);
-            ChateauInteractionHandler.TryMarkPledgeFulfilled(pendingCommand);
+            PledgeSupport.SettleFor(_database, pendingCommand.pendingInteraction, DateTime.UtcNow);
 
             // Assert
             var updatedPledge = _database.GetPledgesByPledger("Alice").FirstOrDefault();
@@ -493,120 +472,18 @@ namespace FChatDicebot.Tests.Integration
                     type = "feed",
                     identifier = "food",
                     investmentLevel = "involved",
-                    interactionTime = DateTime.UtcNow,
-                    extraParameters = new BsonArray
-                    {
-                        new BsonDocument { { "pledgeId", pledge.Id.ToString() } }
-                    }
+                    interactionTime = DateTime.UtcNow
                 },
                 awaitingConsentFrom = "Bob"
             };
             _database.AddPendingCommand(pendingCommand);
 
             _feedProcessor.ProcessInteraction(pendingCommand);
-            ChateauInteractionHandler.TryMarkPledgeFulfilled(pendingCommand);
+            PledgeSupport.SettleFor(_database, pendingCommand.pendingInteraction, DateTime.UtcNow);
 
             var updated = _database.GetPledge(pledge.Id);
             Assert.Equal("fulfilled", updated.status);
             Assert.True(updated.pledgeHonored);
-        }
-
-        #endregion
-
-        #region Error Handling
-
-        [Fact]
-        public void PledgeFulfillment_InvalidPledgeId_DoesNotCrash()
-        {
-            // Arrange - Create interaction with invalid pledge ID
-            new ProfileBuilder()
-                .WithUserName("Alice")
-                .WithDisplayName("Alice")
-                .BuildAndSave(_database);
-
-            new ProfileBuilder()
-                .WithUserName("Bob")
-                .WithDisplayName("Bob")
-                .BuildAndSave(_database);
-
-            var interaction = new Interaction
-            {
-                initiator = "Alice",
-                recipient = "Bob",
-                type = "feed",
-                identifier = "food",
-                investmentLevel = "involved",
-                interactionTime = DateTime.UtcNow,
-                extraParameters = new BsonArray
-                {
-                    new BsonDocument { { "pledgeId", "invalid-id" } }
-                }
-            };
-
-            var pendingCommand = new PendingCommand
-            {
-                Id = ObjectId.GenerateNewId(),
-                pendingInteraction = interaction,
-                awaitingConsentFrom = "Bob"
-            };
-
-            _database.AddPendingCommand(pendingCommand);
-
-            // Act & Assert - Should not throw. TryMarkPledgeFulfilled catches internally
-            // (an "invalid-id" string fails ObjectId.Parse), so no wrapping try/catch needed.
-            var exception = Record.Exception(() =>
-            {
-                _feedProcessor.ProcessInteraction(pendingCommand);
-                ChateauInteractionHandler.TryMarkPledgeFulfilled(pendingCommand);
-            });
-            Assert.Null(exception);
-        }
-
-        [Fact]
-        public void PledgeFulfillment_NonExistentPledgeId_DoesNotCrash()
-        {
-            // Arrange
-            new ProfileBuilder()
-                .WithUserName("Alice")
-                .WithDisplayName("Alice")
-                .BuildAndSave(_database);
-
-            new ProfileBuilder()
-                .WithUserName("Bob")
-                .WithDisplayName("Bob")
-                .BuildAndSave(_database);
-
-            var fakeId = ObjectId.GenerateNewId();
-            var interaction = new Interaction
-            {
-                initiator = "Alice",
-                recipient = "Bob",
-                type = "feed",
-                identifier = "food",
-                investmentLevel = "involved",
-                interactionTime = DateTime.UtcNow,
-                extraParameters = new BsonArray
-                {
-                    new BsonDocument { { "pledgeId", fakeId.ToString() } }
-                }
-            };
-
-            var pendingCommand = new PendingCommand
-            {
-                Id = ObjectId.GenerateNewId(),
-                pendingInteraction = interaction,
-                awaitingConsentFrom = "Bob"
-            };
-
-            _database.AddPendingCommand(pendingCommand);
-
-            // Act & Assert - Should not throw
-            var exception = Record.Exception(() =>
-            {
-                _feedProcessor.ProcessInteraction(pendingCommand);
-                ChateauInteractionHandler.TryMarkPledgeFulfilled(pendingCommand);
-            });
-            Assert.Null(exception);
         }
 
         #endregion
