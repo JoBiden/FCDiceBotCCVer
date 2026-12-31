@@ -174,7 +174,10 @@ used as a fallback. Model classes: `Duty`, `DutyResult`, `Reward`, `Conditional`
 `dutyResults` is a keyed subdocument (`Dictionary<string, DutyResult>` in code); its
 field order is the order choices are numbered in (`!w 1`, `!w 2`, ...). On completion
 ONE reward is rolled from `rewardList`, weighted by `weight`, for an amount between
-`min` and `max` inclusive; an empty `rewardList` is pure flavor.
+`min` and `max` inclusive; an empty `rewardList` is pure flavor. A reward can name a
+`collectible` instead of a `currency` (a `ChateauCollectible` key): one item, left out of
+the roll for a resident who already holds that kind, so such a choice also needs a
+currency. `BotCommands/Support/DutyRewardSupport.cs` does the roll.
 
 **Conditionals:** `conditional.type` is a three-letter kind prefix plus a lookup key,
 parsed by `BotCommands/Support/DutyConditionalSupport.cs`:

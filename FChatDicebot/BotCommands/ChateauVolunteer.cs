@@ -65,44 +65,9 @@ namespace FChatDicebot.BotCommands
                         DutyResult chosenResult = dutyInProgress.dutyResults[dutyChoice];
                         message += chosenResult.resultText + "\n\n";
 
-                        //pick a random currency reward based on weights
-                        int totalWeight = 0;
-                        foreach (KeyValuePair<string, Reward> rewardEntry in chosenResult.rewardList)
-                        {
-                            totalWeight += rewardEntry.Value.weight;
-                        }
-                        int randomWeightPick = random.Next(0, totalWeight);
-                        // Poverty curse: the rolled reward is shown for transparency, but no
-                        // currency is actually credited. Timer/job experience still apply
-                        // (the day's effort is still spent). See CurseProcessor.CatalogMap.
-                        bool hasPovertyCurse = CurseInstance.LoadAll(userProfile)
-                            .Any(c => string.Equals(c.Curse, "poverty", StringComparison.OrdinalIgnoreCase));
-                        foreach (KeyValuePair<string, Reward> rewardEntry in chosenResult.rewardList)
-                        {
-                            randomWeightPick -= rewardEntry.Value.weight;
-                            if (randomWeightPick <= 0)
-                            {
-                                //grant this reward
-                                int rewardAmount = random.Next(rewardEntry.Value.min, rewardEntry.Value.max + 1); //+1 because upper bound is exclusive
-                                if (hasPovertyCurse)
-                                {
-                                    message += "You would have received [b]" + rewardAmount + " " + rewardEntry.Value.currency + "[/b], but your poverty curse makes it vanish in a poof of smoke before you can claim it.\n";
-                                }
-                                else
-                                {
-                                    message += "You received [b]" + rewardAmount + " " + rewardEntry.Value.currency + "[/b]!\n";
-                                    if (userProfile.currencies.ContainsKey(rewardEntry.Value.currency))
-                                    {
-                                        userProfile.currencies[rewardEntry.Value.currency] += rewardAmount;
-                                    }
-                                    else
-                                    {
-                                        userProfile.currencies.Add(rewardEntry.Value.currency, rewardAmount);
-                                    }
-                                }
-                                break;
-                            }
-                        }
+                        DutyRewardSupport.Payout payout = DutyRewardSupport.Grant(
+                            userProfile, chosenResult, random, () => MonDB.GetDatabase().ClaimCollectibleSerials(1));
+                        message += payout.Message;
 
                         CoolDown volunteerTimer = new CoolDown();
                         volunteerTimer.timerEnd = DateTime.UtcNow.Date.AddDays(1);

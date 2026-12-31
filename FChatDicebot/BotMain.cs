@@ -205,7 +205,8 @@ namespace FChatDicebot
             DiceBot = new DiceFunctions.DiceBot(this);
             RandomEventEngine = new BotCommands.Support.RandomEventEngine(MonDB.getProfile, MonDB.setProfile, MonDB.changeCurrency,
                 category => MonDB.getIdentifiers(category).Select(i => i.type),
-                log: msg => { Console.WriteLine(msg); Utils.AddToLog(msg, null); });
+                log: msg => { Console.WriteLine(msg); Utils.AddToLog(msg, null); },
+                claimCollectibleSerial: () => MonDB.GetDatabase().ClaimCollectibleSerials(1));
             VelvetcuffConnection = new FChatDicebot.VelvetcuffConnection(WebRequests, AccountSettings);
 
             if(RunMode == RunMode.FListOnly || RunMode == RunMode.FlistPlusDiscord)

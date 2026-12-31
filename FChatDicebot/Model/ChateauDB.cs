@@ -330,7 +330,11 @@ namespace FChatDicebot.Model
 
     public class Reward
     {
+        // One of these two. A collectible (a ChateauCollectible key) is always a single item, so
+        // min and max don't apply, and it is left out of the roll for a resident who holds one.
         public string currency { get; set; }
+        [BsonIgnoreIfNull]
+        public string collectible { get; set; }
 
         public int weight { get; set; }
         public int min { get; set; }
@@ -415,8 +419,8 @@ namespace FChatDicebot.Model
 
     public class EventReward
     {
-        public string type { get; set; } // "currency" | "title" | "training" | "corruption" | "purity" | "invert" | "curse" | "none"
-        public string key { get; set; }  // currency name / title text / training skill / curse id (unused for corruption/purity/invert/none)
+        public string type { get; set; } // "currency" | "title" | "training" | "corruption" | "purity" | "invert" | "curse" | "collectible" | "none"
+        public string key { get; set; }  // currency name / title text / training skill / curse id / ChateauCollectible key (unused for corruption/purity/invert/none)
         public int min { get; set; }     // magnitude/amount low  (currency, training, corruption, purity)
         public int max { get; set; }     // magnitude/amount high
     }

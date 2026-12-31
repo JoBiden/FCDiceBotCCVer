@@ -181,7 +181,8 @@ Bot (PM): Gleaming! ...
 2. If a pending duty is waiting, the number is the player's choice: post its
    `resultText`, roll ONE reward from the choice's weighted `rewardList`,
    grant +1 job experience, set the daily work timer, delete the pending duty
-   (a 25% MANOR kickback may go to the employer - see Employer earnings)
+   (a 25% MANOR kickback may go to the employer - see Employer earnings). A
+   reward can also be a collectible, for a resident who holds none of that kind
 3. Otherwise pick a random duty for the player's job (falling back to the
    `default` job's duties), filter its choices by their conditionals (job
    experience / training / currency / species - see

@@ -28,6 +28,9 @@ class WorkDutyBuilderServer
     // species identifier carries the category.
     static readonly string[] ConditionalKinds = new string[] { "none", "job", "trn", "cur", "mon" };
 
+    // Mirrors ChateauCollectible.All - the collectibles a duty can pay out.
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat" };
+
     static IMongoDatabase _db;
     static string _uiPath;
 
@@ -126,6 +129,7 @@ class WorkDutyBuilderServer
             {
                 { "jobs", new BsonArray(IdentifierTypes("job")) },
                 { "currencies", new BsonArray(IdentifierTypes("currency")) },
+                { "collectibles", new BsonArray(Collectibles) },
                 { "trainings", new BsonArray(IdentifierTypes("training")) },
                 { "monsterCategories", new BsonArray(MonsterCategories()) },
                 { "conditionalKinds", new BsonArray(ConditionalKinds) },
@@ -251,6 +255,8 @@ class WorkDutyBuilderServer
             }
 
             BsonDocument rewardList = new BsonDocument();
+            bool hasCurrency = false;
+            bool hasCollectible = false;
             BsonValue rawRewards;
             if (c.TryGetValue("rewards", out rawRewards) && rawRewards.IsBsonArray)
             {
@@ -263,13 +269,31 @@ class WorkDutyBuilderServer
                     BsonDocument r = rawReward.AsBsonDocument;
 
                     string currency = Trimmed(r, "currency");
-                    if (string.IsNullOrEmpty(currency)) { error = where + ": a currency is required."; return null; }
+                    string collectible = Trimmed(r, "collectible");
+                    if (string.IsNullOrEmpty(currency) == string.IsNullOrEmpty(collectible)) { error = where + ": pick one currency or one collectible."; return null; }
 
                     // Zero-weight entries aren't "never": the roll's <= comparison can
                     // still land on them, so refuse the ambiguity outright.
                     int weight = Int(r, "weight", 1);
                     if (weight < 1) { error = where + ": weight must be at least 1."; return null; }
 
+                    if (!string.IsNullOrEmpty(collectible))
+                    {
+                        if (!ContainsIgnoreCase(Collectibles, collectible)) { error = where + ": collectible must be one of: " + string.Join(", ", Collectibles); return null; }
+                        collectible = Canonical(Collectibles, collectible);
+                        hasCollectible = true;
+                        // Always a single item; the bot ignores min and max here.
+                        rewardList[UniqueKey(rewardList, collectible)] = new BsonDocument
+                        {
+                            { "collectible", collectible },
+                            { "weight", weight },
+                            { "min", 1 },
+                            { "max", 1 },
+                        };
+                        continue;
+                    }
+
+                    hasCurrency = true;
                     int min = Int(r, "min", 0);
                     int max = Int(r, "max", 0);
                     if (max < min) { int t = min; min = max; max = t; }
@@ -282,6 +306,13 @@ class WorkDutyBuilderServer
                         { "max", max },
                     };
                 }
+            }
+
+            if (hasCollectible && !hasCurrency)
+            {
+                // A resident who already holds the collectible would otherwise be paid nothing.
+                error = "Choice " + choiceIndex + ": a choice with a collectible reward also needs at least one currency reward.";
+                return null;
             }
 
             dutyResults[UniqueKey(dutyResults, choiceName)] = new BsonDocument

@@ -32,7 +32,10 @@ class RandomEventBuilderServer
 
     static readonly string[] ResponseTypes = new string[] { "none", "keyword", "challenge" };
     static readonly string[] WinnerRules = new string[] { "firstValid", "allInWindow", "nth", "random" };
-    static readonly string[] RewardTypes = new string[] { "currency", "title", "training", "corruption", "purity", "invert", "curse", "none" };
+    static readonly string[] RewardTypes = new string[] { "currency", "title", "training", "corruption", "purity", "invert", "curse", "collectible", "none" };
+
+    // Mirrors ChateauCollectible.All - the collectibles an event can hand out.
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat" };
 
     // Mirrors EventConditionSupport.Stats - the stat vocabulary an outcome condition can gate on.
     // Every one of these projects a winner's profile to a single integer; the condition is an
@@ -144,6 +147,7 @@ class RandomEventBuilderServer
                 { "currencies", new BsonArray(IdentifierTypes("currency")) },
                 { "trainings", new BsonArray(IdentifierTypes("training")) },
                 { "curses", new BsonArray(CurseKeys) },
+                { "collectibles", new BsonArray(Collectibles) },
                 { "wordsByCategory", WordsByCategory() },
                 { "defaultWordCategory", DefaultWordCategory },
                 { "responseTypes", new BsonArray(ResponseTypes) },
@@ -350,12 +354,17 @@ class RandomEventBuilderServer
                     int max = Int(r, "max", 0);
                     if (max < min) { int t = min; min = max; max = t; }
 
-                    bool needsKey = type == "currency" || type == "title" || type == "training" || type == "curse";
+                    bool needsKey = type == "currency" || type == "title" || type == "training" || type == "curse" || type == "collectible";
                     if (needsKey && key.Length == 0) { error = where + ": a key is required for " + type + " rewards."; return null; }
                     if (type == "curse" && !ContainsIgnoreCase(CurseKeys, key))
                     {
                         error = where + ": \"" + key + "\" is not in the engine's curse catalog (valid: " + string.Join(", ", CurseKeys) + ").";
                         return null;
+                    }
+                    if (type == "collectible")
+                    {
+                        if (!ContainsIgnoreCase(Collectibles, key)) { error = where + ": collectible must be one of: " + string.Join(", ", Collectibles); return null; }
+                        key = Canonical(Collectibles, key);
                     }
                     // "invert" is deliberately absent from both needsKey and needsAmount: it always
                     // mirrors the winner's whole signed corruption value, so there is nothing to

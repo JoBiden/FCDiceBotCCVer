@@ -28,7 +28,13 @@ didn't type the command consents either way.
 ## Payment words
 
 `!pay` looks for a collection word before a currency, so an article's words must not also name a
-currency. `hats` is still one in the live data, and the collectible takes the word.
+currency. `scripts/convert-hats-rewards.js` retires the old `hats` currency.
+
+## From the Chateau
+
+Duties and random events can hand out an article too, one at a time and only to a resident who
+holds none of that kind. Its original owner is `ChateauCollectible.OwnerName`. It doesn't count as
+anyone giving theirs away, a poverty curse takes it from a duty's pay, and an employer gets no cut.
 
 ## Outfit titles
 
@@ -56,6 +62,8 @@ The "Hat and All" title asks for every kind, so a new article makes it harder to
 | `Model/Clothing.cs` | the stored classes |
 | `InteractionProcessors/Involved/ClothingProcessor.cs` | validation, the exchange, prompts and completion text |
 | `InteractionProcessors/Involved/ClothingCommandSupport.cs` | shared help text and command wiring |
+| `ChateauCollectible.cs` | the kinds the Chateau can hand out, and who can be given one |
+| `BotCommands/Support/DutyRewardSupport.cs` | the reward roll for `!work` and `!volunteer` |
 | `ClothingCollectionSection.cs` | the `!collection` and `!pay` display |
 | `BotCommands/ChateauSystemTitles.cs` | the outfit titles |
-| `FChatDicebot.Tests/Unit/Clothingprocessortests.cs` | tests |
+| `FChatDicebot.Tests/Unit/Clothingprocessortests.cs`, `Chateaucollectibletests.cs` | tests |

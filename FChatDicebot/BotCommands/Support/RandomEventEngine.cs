@@ -75,6 +75,7 @@ namespace FChatDicebot.BotCommands.Support
         private readonly Random _rng;
         private readonly Func<string, Profile> _getProfile;
         private readonly Action<string, Profile> _setProfile;
+        private readonly Func<int> _claimCollectibleSerial;
         private readonly Action<string, string, int> _changeCurrency;
         private readonly Func<string, IEnumerable<string>> _getWordsInCategory;
         // Optional diagnostic sink (prod: Console + Utils.AddToLog; tests: capture list; may be
@@ -99,9 +100,11 @@ namespace FChatDicebot.BotCommands.Support
         /// <param name="getWordsInCategory">Every identifier name in a category — the words a
         /// "keyword" event can ask for. Prod reads the Identifiers collection, tests a dictionary.
         /// Only called when a keyword event is actually firing.</param>
+        /// <param name="claimCollectibleSerial">Claims the next collectible number. Without it,
+        /// collectible rewards grant nothing.</param>
         public RandomEventEngine(Func<string, Profile> getProfile, Action<string, Profile> setProfile,
             Action<string, string, int> changeCurrency, Func<string, IEnumerable<string>> getWordsInCategory,
-            Random rng = null, Action<string> log = null)
+            Random rng = null, Action<string> log = null, Func<int> claimCollectibleSerial = null)
         {
             _getProfile = getProfile;
             _setProfile = setProfile;
@@ -109,6 +112,7 @@ namespace FChatDicebot.BotCommands.Support
             _getWordsInCategory = getWordsInCategory;
             _rng = rng ?? new Random();
             _log = log;
+            _claimCollectibleSerial = claimCollectibleSerial;
         }
 
         // ============================ Public entry points ============================
@@ -336,7 +340,7 @@ namespace FChatDicebot.BotCommands.Support
                     foreach (EventReward reward in outcome.rewards)
                     {
                         int grantsBefore = currencyGrants.Count;
-                        string frag = ApplyEventReward(p, reward, _rng, creditCurrency);
+                        string frag = ApplyEventReward(p, reward, _rng, creditCurrency, _claimCollectibleSerial);
                         if (string.IsNullOrEmpty(frag))
                             continue;
                         if (IsSelfVerbedReward(reward.type))
@@ -345,7 +349,7 @@ namespace FChatDicebot.BotCommands.Support
                             fragments.Add(frag);
                         // A fragment that didn't add a deferred currency grant means the
                         // reward wrote to the profile document itself (title/training/
-                        // corruption/purity/invert/curse - or currency in degraded mode).
+                        // corruption/purity/invert/curse/collectible - or currency in degraded mode).
                         if (currencyGrants.Count == grantsBefore)
                             profileDirty = true;
                     }
@@ -677,7 +681,7 @@ namespace FChatDicebot.BotCommands.Support
         /// whole-profile save. A null sink falls back to the in-place mutation.
         /// </summary>
         public static string ApplyEventReward(Profile profile, EventReward reward, Random rng,
-            Action<string, int> creditCurrency = null)
+            Action<string, int> creditCurrency = null, Func<int> claimCollectibleSerial = null)
         {
             if (profile == null || reward == null) return "";
             string type = (reward.type ?? ResponseTypeNone).ToLowerInvariant();
@@ -760,6 +764,11 @@ namespace FChatDicebot.BotCommands.Support
                     curses.Add(new CurseInstance { Curse = reward.key, AppliedBy = "Chateau", AppliedAt = DateTime.UtcNow });
                     CurseInstance.SaveAll(profile, curses);
                     return "the [b]" + reward.key + "[/b] curse";
+
+                case "collectible":
+                    ChateauCollectible kind = ChateauCollectible.ByKey(reward.key);
+                    if (kind == null || claimCollectibleSerial == null || !kind.CanGoTo(profile)) return "";
+                    return "[b]" + kind.Noun + " (#" + kind.AddTo(profile, claimCollectibleSerial()).serial + ")[/b]";
 
                 default: // "none" and anything unrecognized: flavor only, no write.
                     return "";
