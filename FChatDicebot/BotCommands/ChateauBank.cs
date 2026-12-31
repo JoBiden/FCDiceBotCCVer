@@ -159,15 +159,17 @@ namespace FChatDicebot.BotCommands
             if (CollectionInventory.IsEmpty(profile)) return string.Empty;
 
             string lines = string.Concat(CollectionSections.InPrintOrder.Select(s =>
-                ReadoutText.InlineSection(s.Header, ReadoutDomain.Economy, s.TallyCells(profile))));
+                ReadoutText.InlineSection(s.Header, ReadoutDomain.Economy, CountCells(s, profile))));
             if (lines.Length == 0) return string.Empty;
             if (!ownAccount) return lines.TrimEnd('\n');
 
-            // Panties can't be sold, so !sell is only worth mentioning to someone holding bottles.
-            bool hasFullBottles = CollectionInventory.OfType<MilkBottle>(profile).Any(b => !b.IsEmpty);
-            return lines + ReadoutText.Footer(hasFullBottles
-                ? "Use !collection to look them over, or !sell to trade in your bottles."
-                : "Use !collection to look them over.");
+            return lines + ReadoutText.Footer("Use !collection to look them over.");
+        }
+
+        private static List<string> CountCells(CollectionSection section, Profile profile)
+        {
+            int count = section.Count(profile);
+            return count == 0 ? new List<string>() : new List<string> { ReadoutText.Num(count) };
         }
     }
 }

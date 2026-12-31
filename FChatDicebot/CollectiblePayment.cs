@@ -136,11 +136,7 @@ namespace FChatDicebot
 
                     // Holding #43 but calling it a bottle is a different mistake from not holding
                     // it, and the remedy is a different word rather than a different number.
-                    //
-                    // Compared on ItemType, not by reference: sections are cheap and callers
-                    // construct their own, so reference equality would reject a section that is
-                    // in every way the right one.
-                    if (section.ItemType != item.GetType())
+                    if (!section.AcceptsNamed(item))
                     {
                         return Selection.Failed(section, WrongTypeText(serial, section, item));
                     }
@@ -309,10 +305,13 @@ namespace FChatDicebot
                 moving.Add(item);
             }
 
+            DateTime partedAt = DateTime.UtcNow;
             if (payee.collectibles == null) payee.collectibles = new List<Collectible>();
             foreach (var item in moving)
             {
                 payer.collectibles.Remove(item);
+                if (item.pastHolders == null) item.pastHolders = new List<PastHolder>();
+                item.pastHolders.Add(new PastHolder { userName = payer.userName, partedAt = partedAt });
                 // Serial, subject, timestamp, tag and empty-state all travel untouched. Provenance
                 // surviving the handoff is the point: a bottle from a corrupt donor still corrupts
                 // whoever drinks it three owners later, a pair of panties still remembers whose
@@ -327,8 +326,7 @@ namespace FChatDicebot
 
         /// <summary>
         /// The consent-gap refusal. Both the noun and the way an item plausibly left are per-type:
-        /// a bottle is "sold or enjoyed", which is the wrong story for something the Chateau will
-        /// not buy and nobody can drink.
+        /// a bottle may have been "enjoyed", which is the wrong story for something nobody can drink.
         /// </summary>
         private static string GoneMessage(IChateauDatabase database, CollectionSection section, string payerUserName)
         {

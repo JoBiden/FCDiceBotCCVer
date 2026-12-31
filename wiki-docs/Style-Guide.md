@@ -14,7 +14,7 @@ A first-draft style guide for any string a resident will see — consent prompts
 
 - **Always use `displayName`, never `userName`,** in any string a player sees. `userName` is the F-Chat handle and may be wrapped in `[s]old[/s] new` after a rename.
 - **No `[user]` wrap around names in narration** — they're interpolated bare. `[user]…[/user]` only appears in literal usage examples in help text.
-- **Self-target uses "themself" / "themselves"** rather than repeating the display name. (Yes, "themself" reflexive — that's the established form, e.g. `GoldenProcessor.cs`, `CorruptionProcessor.cs`.) Self-paths often deserve unique wording — see `SourceDrawLock.LockMessage` ("You've already milked yourself today" vs "You've already milked X today").
+- **Self-target uses "themself" / "themselves"** rather than repeating the display name. (Yes, "themself" reflexive — that's the established form, e.g. `GoldenProcessor.cs`, `CorruptionProcessor.cs`.) Self-paths often deserve unique wording — see `MilkProcessor.SelfTargetText`, which says why milking yourself is refused.
 
 ## 3. The consent-prompt template
 
@@ -61,7 +61,7 @@ If you add a new interaction whose past/present/future form isn't a regular `-ed
 
 | Tag | Use case | Example |
 |-----|----------|---------|
-| `[b]…[/b]` | Seriousness warnings; key numbers in payouts; one-word labels like `[b]corrupt[/b]`/`[b]pure[/b]`/`[b]thick[/b]` | "sold … for [b]7 copper[/b]" |
+| `[b]…[/b]` | Seriousness warnings; key numbers in payouts; one-word labels like `[b]corrupt[/b]`/`[b]pure[/b]`/`[b]thick[/b]` | "you're holding [b]7[/b] bottles" |
 | `[i]…[/i]` | Concept words on first mention | "others will be allowed to [i]Interact[/i] with you" |
 | `[s]…[/s]` | Strikethrough old name after rename | `[s]oldname[/s] newname` |
 | `[eicon]…[/eicon]` | Special-case flourishes, mostly Queen Contract reactions; appended at the end of a message | `message += "[eicon]qckiss[/eicon]"` |
@@ -158,7 +158,7 @@ For new `ChatBotCommand` subclasses:
 
 - **`ShortDescription`** — single short sentence describing what the command does. (Trailing period is inconsistent in the codebase; pick one and don't worry about it.)
 - **`LongDescription`** — full prose, 2–4 sentences, explains mechanics including cooldown shape and any nuance (e.g. "per pair", "once per Chateau day").
-- **`Usage`** — literal command with `{identifier}` braces for category arguments and `[noparse][user]NameInUserTag[/user][/noparse]` for the user-tag slot. Multiple forms separated by `\nor\n` (see `ChateauSell`, `ChateauWash`).
+- **`Usage`** — literal command with `{identifier}` braces for category arguments and `[noparse][user]NameInUserTag[/user][/noparse]` for the user-tag slot. Multiple forms separated by `\nor\n` (see `ChateauWash`).
 - **`CooldownDuration` / `CooldownAppliesTo`** — short human strings: "1 day", "1 day, per-pair", "both initiator and recipient". Not formal time formats.
 
 ## 13. Things to avoid

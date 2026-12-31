@@ -19,9 +19,7 @@ namespace FChatDicebot.BotCommands
     /// public-by-design text into a PM.
     ///
     /// Drinking does not destroy the bottle. It stamps <see cref="MilkBottle.emptiedAt"/> and
-    /// the numbered empty stays in the collection as proof of what was drunk. That is what makes
-    /// this different from <c>!sell</c>, where the Chateau keeps the bottle and the serial is
-    /// gone. Because the empty is the keepsake, drinking credits no bottle currency.
+    /// the numbered empty stays in the collection as proof of what was drunk.
     ///
     /// Three effects fire, in this order: the corruption the bottle's tag carries (bounded by a
     /// daily budget), whatever the status-effect contributors have to say (a satisfied craving,
@@ -41,7 +39,7 @@ namespace FChatDicebot.BotCommands
             ShortDescription = "Drink down one of the bottles you're holding.";
             LongDescription = "Uncork and drink a bottle from your collection, keeping the empty. Whatever was inside affects you: a corrupt or pure bottle shifts you the same way, up to 3 bottles per day, and a substance you're addicted to will quiet the craving. There's always a small chance you find yourself wanting more. Name a bottle by its number, or leave it off to drink your newest.";
             Usage = "!drink\nor\n!drink {substance}\nor\n!drink #{number}";
-            RelatedCommands = new string[] { "collection", "milk", "sell", "dose", "detox", "drinkfrom", "forcedrink" };
+            RelatedCommands = new string[] { "collection", "milk", "dose", "detox", "drinkfrom", "forcedrink" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = "substance";
@@ -163,7 +161,7 @@ namespace FChatDicebot.BotCommands
                 if (named == null)
                 {
                     result.PrivateMessage = "Bottle [b]#" + serial + "[/b] isn't in your collection."
-                        + " Perhaps you sold it off... use !collection to check your numbers.";
+                        + " Perhaps you passed it along... use !collection to check your numbers.";
                     return null;
                 }
                 if (named.IsEmpty)

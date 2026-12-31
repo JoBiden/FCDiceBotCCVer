@@ -29,7 +29,7 @@ Contributors register in `StatusEffectRegistry.Initialize()`. Tests can use `Sta
 - **Completion: automatic.** `ChateauConsent` calls `GetCompletionMessageWithStatusEffects`, which takes the processor's plain `GetCompletionMessage`, adds the status lines, and then runs the post-interaction effects. Processors return only their own sentence. Symmetric contributors (dose, parasite flavor) read both parties; the rest read the subject, which is the recipient unless the processor's `RoleSpec` or a `GetStatusEffectSubject` override says otherwise.
 - **Validation: on by default, both sides.** The base `ValidateInteraction` checks blockers on the recipient, then on the initiator. Overrides should start from `base.ValidateInteraction(...)`. It runs again when the target consents, so an effect picked up while a request was waiting still counts.
 - **Consent prompt: opt-in.** Only the base `BuildConsentWarning` adds status lines by itself. An override that wants them calls `GetActiveStatusEffects` at the `Consent` call site and finishes with `ComposeConsentWarning`, which keeps the "(or !no)" reminder next to the question. Override `BuildConsentWarning`, never `GetConsentWarning`.
-- **System commands skip the hook.** `!work`, `!sell`, `!dossier`, `!titles` and the like are not processors. A consentless command that needs the lines (`!drink`) uses `SelfCommandStatusEffects`.
+- **System commands skip the hook.** `!work`, `!bank`, `!dossier`, `!titles` and the like are not processors. A consentless command that needs the lines (`!drink`) uses `SelfCommandStatusEffects`.
 
 ## Persistence
 

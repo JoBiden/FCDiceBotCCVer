@@ -50,8 +50,7 @@ namespace FChatDicebot.Model
         // for the first type. Stored polymorphically, so every element carries a `_t`
         // discriminator and a document without one will not load (scripts/backfill-collectibles.js).
         //
-        // The Chateau provides the empty bottles needed to milk; the player's "bottle" tally
-        // from selling lives in `currencies` under ChateauCurrency.BottleCurrency.
+        // The Chateau provides the empty bottles needed to milk.
         public List<Collectible> collectibles { get; set; } = new List<Collectible>();
 
         // Per-training skill levels (0-100). Key is the training identifier (e.g. "magic"),

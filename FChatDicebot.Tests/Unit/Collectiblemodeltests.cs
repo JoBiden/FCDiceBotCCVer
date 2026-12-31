@@ -233,16 +233,6 @@ namespace FChatDicebot.Tests.Unit
         // -------------------------------------------------------------------
 
         [Fact]
-        public void MilkBottle_IsSellable_OnlyWhileFull()
-        {
-            var full = new MilkBottle { serial = 1, quantity = 1 };
-            var empty = new MilkBottle { serial = 2, quantity = 1, emptiedAt = DateTime.UtcNow };
-
-            Assert.True(full.IsSellable);
-            Assert.False(empty.IsSellable);
-        }
-
-        [Fact]
         public void MilkBottle_IsTransferable_EvenWhenEmpty()
         {
             // Empties move by explicit serial — the numbered empty is the keepsake.

@@ -1,8 +1,8 @@
 # Milk Inventory + Bottle Currency
 
-Infrastructure for [`!milk`](../Milk.md) and `!sell`: a per-profile milk inventory, a side bottle-currency, and a tier-based sell-pricing table.
+Infrastructure for [`!milk`](../Milk.md): a per-profile milk inventory and the corruption-tag thresholds. It also introduced `!sell`, its price table and a side bottle-currency, all since removed.
 
-**Status:** Implemented (milk inventory + bottle currency + `!sell` shipped). Denomination conversion between copper/silver/gold was explicitly deferred — see [Deferred](#deferred) below.
+**Status:** Implemented; selling removed 2026-12-30. Denomination conversion between copper/silver/gold was explicitly deferred — see [Deferred](#deferred) below.
 
 > **As shipped since [Collectibles](Collectibles.md):** the store described below is now
 > `Profile.collectibles`, a polymorphic `List<Collectible>`, and `MilkBottle` is one subclass of it.
@@ -10,7 +10,7 @@ Infrastructure for [`!milk`](../Milk.md) and `!sell`: a per-profile milk invento
 > `SetCollectibles`, and `ClaimBottleSerials` is `ClaimCollectibleSerials` (the stored counter `_id`
 > is still `bottleSerial`, deliberately). Behavior is unchanged; the field names below are historical.
 
-> **Note:** This document is named `Currency-and-Milk-Inventory.md` for historical reasons (it was originally a broader currency-overhaul spec). The actual scope landed is the milk-inventory and bottle-currency infrastructure described here. The denomination-conversion ambitions of the original spec are intentionally unshipped.
+> **Note:** This document is named `Currency-and-Milk-Inventory.md` for historical reasons (it was originally a broader currency-overhaul spec). The scope that landed is the milk inventory, plus the selling system noted below. The denomination-conversion ambitions of the original spec are intentionally unshipped.
 
 ## Profile additions
 
@@ -25,7 +25,7 @@ public class MilkBottle
 {
     public string substance;        // identifier from substance/vice catalog
     public string sourceName;       // recipient's userName at milking time
-    public DateTime milkedAt;       // for sell-order tiebreakers
+    public DateTime milkedAt;       // for newest-first ordering
     public int quantity;            // bottles produced in one milking (>=1)
     public string corruptionTag;    // "corrupt", "purified", or null
 }
@@ -41,84 +41,17 @@ There is **no `emptyBottles` field** on `Profile`. The original spec proposed on
 
 The existing `currencies` dict on `Profile` (a `Dictionary<string, int>`) stays exactly as it was — separate per-denomination buckets for copper, silver, gold, tokens, etc. The original spec called for unified copper-only storage with display-time denomination decomposition; that path was abandoned during implementation. Copper, silver, and gold remain independent currencies that **do not auto-convert**.
 
-Two new constants in [`ChateauCurrency.cs`](../../../FChatDicebot/ChateauCurrency.cs):
+## Selling, removed
 
-| Constant | Value | Used for |
-|----------|-------|----------|
-| `SellPayoutCurrency` | `"copper"` | The currency `!sell` deposits substance-value proceeds into. |
-| `BottleCurrency` | `"bottle"` | A side-currency credited one-per-bottle when the Chateau takes the empty back at `!sell` time, or in the self-milk shortcut. |
+`!sell` shipped with this document: a tiered copper price per bottle, corruption multipliers, and one `bottle` currency per bottle sold. The owner removed it on 2026-12-30 because putting a price on bottles cheapened them and complicated the collection readout. The command, the prices and the currency constants are gone from the code. Balances already in `currencies["bottle"]` were left alone; nothing grants or spends them.
 
-Players accumulate `currencies["bottle"]` over time. The bottle currency is purely a tally — no command spends it.
+## Corruption tags
 
-> **Depreciated 2026-07-29 by [Bottle-Consumption-And-Transfer](../Bottle-Consumption-And-Transfer.md).** Once drinking a bottle leaves you holding the numbered empty, the tally is no longer the only record that a bottle passed through your hands, and the empty is far more specific. `!sell` and the self-milk shortcut still credit it so existing balances aren't stranded, but `!drink` does not, and nothing new should be built on it.
-
-## Sell pricing
-
-All pricing is in copper, hardcoded in [`ChateauCurrency.cs`](../../../FChatDicebot/ChateauCurrency.cs):
-
-| Substance tier | Members | Base price per bottle |
-|----------------|---------|-----------------------|
-| common | `milk`, `water` | `CommonBottlePrice = 5` |
-| standard | every substance not in either set (e.g. `cum`, `sweat`, `saliva`) | `StandardBottlePrice = 25` |
-| rare | `lustessence` (flag-controlled set) | `RareBottlePrice = 100` |
-
-`GetBasePrice(substance)` resolves to the correct tier; unknown substances fall through to standard so a missing entry doesn't zero the payout.
-
-Corruption-tag multipliers on top of base price:
-
-- `"corrupt"` → ×`CorruptPriceMultiplier` (1.5)
-- `"purified"` → ×`PurifiedPriceMultiplier` (2.0)
-- `null` or anything else → ×1
-
-`GetSellPricePerBottle(substance, tag)` returns the final per-bottle copper price (`Math.Floor` to stay in integer currency).
-
-Corruption-tag thresholds (also in `ChateauCurrency.cs`):
-
-```csharp
-public const int CorruptionTagThreshold = 10;
-// corruption <= -10 → "corrupt"; >= +10 → "purified"; else null
-```
-
-`GetCorruptionTagForValue(int corruption)` returns the right tag string (or null) and is used by both the milk processor (at bottle-creation time) and the sell command (at sell time).
-
-## `!sell` command
-
-```
-!sell                              — sell the single most recent bottle
-!sell {amount}                     — sell N newest bottles (LIFO)
-!sell {amount} {substance}         — N newest bottles of substance
-!sell {amount} {substance} [user]X[/user]
-                                   — N newest of substance, sourced from X
-```
-
-Sell order is **LIFO** (newest first). A single `MilkBottle` entry can be partially consumed: selling 1 from a `quantity=3` entry leaves `quantity=2` under the same `milkedAt`. Emptied entries are pruned.
-
-**Payout per call:**
-
-- `currencies["copper"] += sum(GetSellPricePerBottle(substance, tag) per bottle sold)`
-- `currencies["bottle"] += BottlesSold` (one unit per sold bottle, as the Chateau hands the empty back)
-
-The core logic lives in `ChateauSell.SellBottles(Profile, substanceFilter, sourceFilter, requestedAmount)` — a pure inventory-mutation helper that returns a `SellResult` and leaves persistence to the caller. The command's `Run` saves the profile and credits the two currencies separately via `Database.ChangeCurrency` so concurrent edits to other currency keys aren't clobbered.
-
-**Failures** (private to initiator):
-
-- Not registered → existing `notRegisteredText()`.
-- Empty inventory → `"You don't have any bottles in your inventory to sell."`
-- Non-positive amount → `"The amount of bottles to sell must be a positive whole number."`
-- Filter matched nothing → `"No bottles in your inventory matched that filter. Use !bank or your !dossier to review what you've got bottled up."`
-
-**Result message** (channel):
-
-> `{Seller} sold {N} bottle(s) of {substanceText} (sourced from {SourceName}) for [b]{P} copper[/b]. Empty bottles returned: {N}.`
-
-When the sale spans multiple `(substance, source)` combinations, line items are inlined:
-
-> `{Seller} sold {N} bottles ({a} of {sub1} from {src1}, {b} of {sub2} from {src2}) for [b]{P} copper[/b]. Empty bottles returned: {N}.`
+`ChateauCurrency.GetCorruptionTagForValue` turns a resident's corruption into the tag a bottle carries (`"corrupt"`, `"purified"` or null), using `CorruptionTagThreshold`. `!milk` applies it when the bottle is made.
 
 ## Tests
 
-- [`Chateauselltests.cs`](../../../FChatDicebot.Tests/Unit/Chateauselltests.cs): LIFO ordering, partial entry consumption, substance and source filters, pricing tiers + corruption multipliers, bottle-currency 1:1 refund, edge cases (empty inventory, zero/negative amount, filter miss).
-- [`Chateaucurrencytests.cs`](../../../FChatDicebot.Tests/Unit/Chateaucurrencytests.cs): base price tier resolution (including `null` / empty / unknown substance → standard fallback), corruption-multiplier math (floor rounding), threshold bands for tag assignment.
+- [`Chateaucurrencytests.cs`](../../../FChatDicebot.Tests/Unit/Chateaucurrencytests.cs): threshold bands for tag assignment.
 
 ## Deferred
 
@@ -134,7 +67,5 @@ The original spec proposed several adjacent features that were explicitly deferr
 
 - [`FChatDicebot/Model/MilkBottle.cs`](../../../FChatDicebot/Model/MilkBottle.cs) *(new)*
 - [`FChatDicebot/Model/ChateauDB.cs`](../../../FChatDicebot/Model/ChateauDB.cs) *(added `milkInventory` to `Profile`)*
-- [`FChatDicebot/ChateauCurrency.cs`](../../../FChatDicebot/ChateauCurrency.cs) *(new — tiers, multipliers, thresholds, constants)*
-- [`FChatDicebot/BotCommands/ChateauSell.cs`](../../../FChatDicebot/BotCommands/ChateauSell.cs) *(new)*
-- [`FChatDicebot.Tests/Unit/Chateauselltests.cs`](../../../FChatDicebot.Tests/Unit/Chateauselltests.cs) *(new)*
+- [`FChatDicebot/ChateauCurrency.cs`](../../../FChatDicebot/ChateauCurrency.cs) *(new — thresholds, constants)*
 - [`FChatDicebot.Tests/Unit/Chateaucurrencytests.cs`](../../../FChatDicebot.Tests/Unit/Chateaucurrencytests.cs) *(new)*

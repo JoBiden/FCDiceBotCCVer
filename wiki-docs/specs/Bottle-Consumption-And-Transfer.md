@@ -4,12 +4,17 @@ Closes the loop on the milk-bottle economy. Today `!milk` fills `Profile.milkInv
 
 **Status:** Implemented (2026-07-29).
 
+> **Bottles can no longer be sold (2026-12-30).** `!sell`, bottle prices and the `bottle` currency are
+> gone, so everything below about them is history, including the price column and the "sell the lot"
+> line in the readout. Empties are now a section of their own, `empties`, in `!collection`, `!pay`,
+> `!bank` and `!dossier`, and an amount of them can be paid without naming numbers. The current
+> row layout is `CollectionSection.BuildRow`.
+
 > **As shipped since [Collectibles](Infrastructure/Collectibles.md):** bottles live in
 > `Profile.collectibles` alongside other collectible types and draw from one shared serial space, so
 > a serial identifies an *item* rather than a bottle. `BottleInventory` keeps the substance/donor
-> filtering and grouping; the type-agnostic selection moved to `CollectionInventory`. `!sell` now
-> reads `MilkBottle.IsSellable` and `!pay` reads `IsTransferable` rather than each caller
-> re-deriving the empty-bottle rule, and the privacy rule below is inherited by every type.
+> filtering and grouping; the type-agnostic selection moved to `CollectionInventory`. `!pay`
+> reads `IsTransferable`, and the privacy rule below is inherited by every type.
 >
 > **`!bottles` is now `!collection`** (2026-08-07), with `!bottles` kept as an alias. Everything
 > §2 specifies about the bottle rows still holds — they render identically — but they are one
@@ -37,7 +42,7 @@ Closes the loop on the milk-bottle economy. Today `!milk` fills `Profile.milkInv
 ## Motivating gaps
 
 1. **No view surface.** `!bank` reads `profile.currencies` only ([`ChateauBank.cs:123`](../../FChatDicebot/BotCommands/ChateauBank.cs)); `!dossier` has no bottle section. A resident who forgets what they milked has no way to find out short of guessing filters at `!sell`.
-2. **`!sell` points at commands that don't show bottles.** Its filter-miss message reads *"Use !bank or your !dossier to review what you've got bottled up"* ([`ChateauSell.cs:90`](../../FChatDicebot/BotCommands/ChateauSell.cs)). Neither does. A shipped-text bug regardless of the rest of this spec.
+2. **`!sell` points at commands that don't show bottles.** Its filter-miss message reads *"Use !bank or your !dossier to review what you've got bottled up"* (`ChateauSell.cs:90`). Neither does. A shipped-text bug regardless of the rest of this spec.
 3. **No consumption path.** `!sell` is the only exit. `!feed` takes a substance identifier but has no inventory precondition, so bottles are never actually required for any downstream fiction.
 4. **`corruptionTag` only moves price.** A bottle milked from a deeply corrupt resident is worth 1.5×, and that is its entire consequence.
 5. **Bottles have no handle**, which is what makes precise transfer and precise consumption impossible to express.
@@ -382,7 +387,7 @@ Assembled: `How delightfully dark and rich~ No effect though... maybe tomorrow t
 Appended to both the has-currency and no-currency branches, omitted when the collection is empty:
 > You're also holding [b]7 bottles[/b] and [b]4 empties[/b] of your own. Use !bottles to look them over.
 
-> **As shipped now:** `!bank` prints one line per collectible type under that type's own header (`Bottles:`, `Panties:`), from `CollectionSection.TallyCells`. `ChateauBank.BuildCollectionLines` is authoritative.
+> **As shipped now:** `!bank` prints one line per collectible type under that type's own header (`Bottles:`, `Panties:`), from `CollectionSection.Count`.
 
 ### `!dossier` cell
 

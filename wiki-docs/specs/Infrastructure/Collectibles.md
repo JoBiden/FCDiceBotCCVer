@@ -2,6 +2,18 @@
 
 **Status:** Implemented.
 
+> **Changed 2026-12-30.** Nothing collectible can be sold any more: `!sell` and `IsSellable` are gone,
+> and the passages below that mention them are history. Three things came with that:
+>
+> - **One row layout.** `CollectionSection` builds every row (what it is, who it came from, one
+>   optional detail, then the numbers). A subclass supplies `Lead`, `Detail` and `HoldingNoun` and lays
+>   out nothing itself. Per-section footers are gone.
+> - **A section is a kind, not always a type.** Full and empty bottles are both `MilkBottle` but list
+>   as Bottles and Empties. `CollectionSection.Holds` decides which section an item belongs to, and
+>   `AcceptsNamed` which keyword `!pay` takes it under.
+> - **Past holders are stored.** `Collectible.pastHolders` gains an entry each time `!pay` moves an
+>   item. Nothing shows it. Items from before this are assumed never to have changed hands.
+
 Origin: resident feedback `6a6f3d94` (2026-08-02), approved for spec on 2026-08-02. Dossier:
 `scripts/feedback-triage/queue/2026-08-02-6a6f3d94-generalize-the-collection-concept.md`.
 
@@ -82,7 +94,6 @@ Model/Panties.cs              class Panties : Collectible
 | `subjectName` | `string` | whose it is. Frozen `userName` — see below |
 | `acquiredAt` | `DateTime` | generalizes `milkedAt`; drives newest-first ordering |
 | `TypeLabel` | `abstract string` | "bottle", "pair of panties" — for grouping and the type filter |
-| `IsSellable` | `virtual bool` | default true |
 | `IsTransferable` | `virtual bool` | default true |
 
 `MilkBottle` keeps `substance`, `corruptionTag`, `emptiedAt`, `quantity` (legacy) as its own
@@ -245,7 +256,6 @@ The bottle commands are the reference implementations of the four shapes a colle
 |---|---|---|
 | List | `!bottles` | **superseded** — now `!collection`, cross-type. See [The cross-type listing, as shipped](#the-cross-type-listing-as-shipped) |
 | Consume | `!drink` | stays bottle-specific — consumption is per-type by nature |
-| Sell | `!sell` | reads `IsSellable`; pricing stays per-type |
 | Transfer | `!pay` | reads `IsTransferable`; `CollectiblePayment` generalizes — **shipped bottle-only, fixed 2026-08-07**, see [below](#pay-was-bottle-only-and-is-not-any-more) |
 
 ### CollectionInventory is a split, not a rename
@@ -292,7 +302,7 @@ row. The unit of description is a **section**, not an item.
 |---|---|
 | `CollectionSection.cs` | abstract `CollectionSection` + `CollectionFilter` + `CollectionSectionResult` |
 | `CollectionSections.cs` | the print-order list; one line per type |
-| `BottleCollectionSection.cs` | substance/donor/tag grouping, sell price, the empties row |
+| `BottleCollectionSection.cs` | substance/donor/tag what a bottle's row says; also holds the Empties section |
 | `PantiesCollectionSection.cs` | grouped by whose they were; nothing else to say |
 | `BotCommands/ChateauCollection.cs` | assembles the sections that had something to report |
 
@@ -335,7 +345,7 @@ type-shaped parts moved onto `CollectionSection`, beside the display half that w
 | `TransferCandidates` | which items an unfiltered `{amount} {kind}` means — bottles withhold empties, panties have no equivalent condition |
 | `DescribeParcel` | what the consent prompt tells the recipient |
 | `TransferNoun` / `TransferGiveFlavor` / `TransferTakeFlavor` | the completion message's noun and closing line, per direction. Bottles override only the give flavor and inherit the take one ("Is that a vintage?" is a joke about the bottle, not about who ended up with it); panties read differently each way, so they declare both |
-| `TransferGoneReason` | how an item plausibly left during the consent gap ("sold or enjoyed" is wrong for something nobody can buy or drink) |
+| `TransferGoneReason` | how an item plausibly left during the consent gap ("enjoyed" is wrong for something nobody can buy or drink) |
 
 **One kind per payment.** The parcel's type is stored in the interaction's `identifier`, which
 holds one string, and the completion message names the goods from it. A request naming serials of
@@ -356,8 +366,6 @@ by every acquisition path, so bottle #12 and panties #12 cannot both exist. A nu
 yours or nobody's, and the refusal for a number you don't hold is the same sentence whatever kind
 you were asking about. The type-specific message is the *other* case — a number you do hold, under
 the wrong keyword — which is the one above.
-
-`PantiesCollectionSection`'s footer points at `!pay` again, because it is now true.
 
 ### Privacy
 

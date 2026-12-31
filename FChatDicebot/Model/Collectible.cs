@@ -1,5 +1,6 @@
 using MongoDB.Bson.Serialization.Attributes;
 using System;
+using System.Collections.Generic;
 
 namespace FChatDicebot.Model
 {
@@ -51,6 +52,14 @@ namespace FChatDicebot.Model
         public DateTime acquiredAt { get; set; }
 
         /// <summary>
+        /// Everyone who held this item and passed it on, oldest first, not counting whoever holds
+        /// it now. Null means it has never changed hands since it was first collected, which is
+        /// also what every item older than this field is taken to mean. Stored, not shown anywhere.
+        /// </summary>
+        [BsonIgnoreIfNull]
+        public List<PastHolder> pastHolders { get; set; }
+
+        /// <summary>
         /// What to call one of these in a listing — "bottle", "pair of panties". Used for
         /// grouping and for the type filter; not stored.
         /// </summary>
@@ -69,19 +78,21 @@ namespace FChatDicebot.Model
         public abstract string EiconVerbKey { get; }
 
         /// <summary>
-        /// Whether the Chateau will buy this item. Types that are keepsakes rather than
-        /// commodities override this to false, and <c>!sell</c> reads it rather than
-        /// re-deriving the rule per caller.
-        /// </summary>
-        [BsonIgnore]
-        public virtual bool IsSellable => true;
-
-        /// <summary>
         /// Whether this item can change hands through <c>!pay</c>. Read by
         /// <see cref="CollectiblePayment"/> so a type that should never move says so once, on
         /// itself — at selection time and again at consent time.
         /// </summary>
         [BsonIgnore]
         public virtual bool IsTransferable => true;
+    }
+
+    /// <summary>One resident who held a <see cref="Collectible"/> and passed it on.</summary>
+    public class PastHolder
+    {
+        /// <summary>Frozen <c>userName</c>, like <see cref="Collectible.subjectName"/>.</summary>
+        public string userName { get; set; }
+
+        /// <summary>When it left their collection.</summary>
+        public DateTime partedAt { get; set; }
     }
 }

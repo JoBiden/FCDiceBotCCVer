@@ -31,68 +31,8 @@ namespace FChatDicebot
         public override string TransferTakeFlavor => "Sharing is caring!";
         public override string TransferGoneReason => "passed along to someone else";
 
-        public override CollectionSectionResult Build(
-            IChateauDatabase database, Profile profile, CollectionFilter filter)
-        {
-            var result = new CollectionSectionResult();
-            if (filter == null) filter = new CollectionFilter();
-            if (!MatchesTypeFilter(filter)) return result;
-
-            // A substance filter is a bottle question. Rather than ignoring it and printing every
-            // pair under "!collection cum", the section reports nothing — which is the honest
-            // answer, and is what lets a substance filter narrow the readout to bottles without
-            // any section having to know the others exist.
-            if (!string.IsNullOrEmpty(filter.Substance)) return result;
-
-            var pairs = CollectionInventory.Select<Panties>(profile, filter.Subject);
-            if (pairs.Count == 0) return result;
-
-            var subjectEicons = CollectionInventory.NewEiconCache();
-            foreach (var group in CollectionInventory.GroupBySubject(pairs))
-            {
-                // Whose pair it is, then the icon they chose for their own panties. Outside the
-                // label rather than inside it: an eicon has no business under the underline.
-                string eicon = CollectionInventory.SubjectEicon(
-                    database, group.SubjectName, Panties.EiconVerb, subjectEicons);
-
-                result.Rows.Add(
-                    ReadoutText.Label(CollectionInventory.SubjectText(database, group.SubjectName))
-                    + (string.IsNullOrEmpty(eicon) ? string.Empty : " " + eicon)
-                    + ReadoutText.InlineSeparator
-                    + CollectionInventory.FormatSerials(group.Serials, ChateauCurrency.SerialDisplayCap));
-            }
-
-            result.Holdings.Add(ReadoutText.Num(pairs.Count)
-                + (pairs.Count == 1 ? " pair of panties" : " pairs of panties"));
-            result.Footer = "The Chateau won't buy panties back, but you can !pay a pair on to someone else.";
-
-            return result;
-        }
-
-        public override List<string> TallyCells(Profile profile)
-        {
-            var cells = new List<string>();
-            int pairs = CollectionInventory.OfType<Panties>(profile).Count;
-            if (pairs > 0) cells.Add(ReadoutText.Num(pairs) + (pairs == 1 ? " pair" : " pairs"));
-            return cells;
-        }
-
-        /// <summary>
-        /// Every pair, newest first. A pair has no equivalent of a bottle's full/empty state, so
-        /// there is nothing to hold back — which is most of what makes this type a good test of
-        /// whether the transfer path really generalized.
-        /// </summary>
-        public override List<Collectible> TransferCandidates(Profile profile, string substanceFilter)
-        {
-            // A substance is a bottle question, and a request that carries one isn't asking for
-            // these. Same rule the readout follows.
-            if (!string.IsNullOrEmpty(substanceFilter)) return new List<Collectible>();
-
-            return CollectionInventory.Select<Panties>(profile, null)
-                .Where(p => p.IsTransferable)
-                .Cast<Collectible>()
-                .ToList();
-        }
+        protected override string HoldingNoun(int count) =>
+            count == 1 ? "pair of panties" : "pairs of panties";
 
         /// <summary>
         /// Whose they were is the whole of what a recipient needs to know, so that is all this

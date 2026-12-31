@@ -30,7 +30,7 @@ namespace FChatDicebot.Database
         /// <summary>
         /// Replace a profile's collectibles, re-fetching the document immediately before
         /// writing (same narrow-window pattern as <see cref="SetTimer"/>) rather than reusing a
-        /// profile snapshot the caller loaded earlier in its own command flow. Keeps !sell/!milk
+        /// profile snapshot the caller loaded earlier in its own command flow. Keeps !drink/!milk
         /// from reverting any currency/count/timer change that landed concurrently since the
         /// caller's own GetProfile.
         /// </summary>

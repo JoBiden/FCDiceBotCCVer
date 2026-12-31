@@ -78,14 +78,14 @@ All casual interactions are group-capable (name several residents) and share a 3
 | `!feed` | `!feed [user]Name[/user] {substance}` | Feed another resident |
 | `!dressup` (`!dress`) | `!dressup [user]Name[/user] {attire}` | Dress another resident, or yourself, in specific attire |
 | `!golden` | `!golden [user]Name[/user] {bodypart}` | Give another resident a golden shower |
-| `!milk` | `!milk [user]Name[/user] {substance}` | Milk a substance from another resident (produces numbered bottles; per-recipient daily cooldown) |
+| `!milk` | `!milk [user]Name[/user] {substance}` | Milk a substance from another resident, never yourself (produces numbered bottles; per-recipient daily cooldown) |
 | `!drinkfrom` | `!drinkfrom [user]Name[/user] {substance}` | Drink a substance straight from another resident — stronger than a bottled drink, but produces no bottle. Shares `!milk`'s per-source daily cooldown |
 | `!forcedrink` | `!forcedrink [user]Name[/user] {substance}` | Offer a drink straight from yourself; the other resident consents and is the one who drinks |
 | `!climax` (`!cum`) | `!climax [user]Name[/user]` | Bring another resident, or yourself, to orgasm |
 | `!panties` | `!panties [user]Name[/user]` | Ask another resident for a pair of their panties. Joins your collection with its own number and their name; per-direction daily lock |
 | `!givepanties` | `!givepanties [user]Name[/user]` | Offer a pair of your own panties; the other resident consents and is the one who keeps them |
 | `!climaxfor` (`!cumfor`) | `!climaxfor [user]Name[/user]` | Bring yourself to orgasm, solo or for another resident |
-| `!pay` | see below | Transfer currency or bottles |
+| `!pay` | see below | Transfer currency, or items from your collection |
 
 ### !pay
 
@@ -93,9 +93,9 @@ Transfer currency, or pass along items from your collection. A negative amount b
 
 **Usage:** `!pay [user]Name[/user] {amount} {currency}` or `!pay [user]Name[/user] {amount} bottles {substance}` or `!pay [user]Name[/user] bottles #12 #13` or `!pay [user]Name[/user] panties #43`
 
-Naming the kind of item (`bottles`, `panties`) is what tells `!pay` this isn't a currency. One kind per payment: naming numbers of two different kinds is refused, with a message pointing at the right word.
+Naming the kind of item (`bottles`, `empties`, `panties`) is what tells `!pay` this isn't a currency. One kind per payment: naming numbers of two different kinds is refused, with a message pointing at the right word.
 
-Items keep their number and the resident they came from when they change hands — a bottle keeps its corrupt/pure tag too. Naming a bottle by number is the only way to pass along an empty; an amount always means full bottles.
+Items keep their number and the resident they came from when they change hands — a bottle keeps its corrupt/pure tag too. `3 bottles` always means full ones and `3 empties` means empty ones; a bottle named by number can be either under the word `bottles`.
 
 ```
 !pay [user]Bob[/user] bottles #142 #143
@@ -173,7 +173,6 @@ Self-targeted reversals, each with its own cost or time gate.
 | `!volunteer` (`!v`) | `!volunteer {job}`, then `!v {choice number}` | Try a job you're not employed in (separate daily timer) |
 | `!bank` (`!balance`, `!money`) | `!bank` or `!bank [user]Name[/user]` | See accumulated currencies, plus a count of each kind of collectible held |
 | `!business` | `!business` | See what your employees have earned you (25% MANOR kickback from their `!work`) |
-| `!sell` | `!sell` / `!sell {amount}` / `!sell {amount} {substance}` / `!sell {amount} {substance} [user]Name[/user]` | Sell full bottles to the Chateau (the bottle number leaves your collection) |
 
 ### The Collection
 
@@ -182,15 +181,15 @@ A collection holds every individually-numbered thing a resident owns. Bottles co
 | Command | Usage | What it does |
 |---------|-------|--------------|
 | `!collection` (`!bottles`) | `!collection` / `!collection {kind}` / `!collection {substance}` / `!collection {substance} [user]Name[/user]` | Look over everything you're holding, one section per kind of item (private reply) |
-| `!drink` | `!drink` / `!drink {substance}` / `!drink #{number}` | Drink one bottle (channel-only). Drinking empties the bottle but keeps its number as a record. Corrupt/pure bottles shift you (up to 3/day); an addicting substance quiets the craving |
+| `!drink` | `!drink` / `!drink {substance}` / `!drink #{number}` | Drink one bottle (channel-only). Drinking moves the bottle to your empties, number and all. Corrupt/pure bottles shift you (up to 3/day); an addicting substance quiets the craving |
 
-`{kind}` is a type of item — `bottles` or `panties` — and narrows the readout to that section. `{substance}` is a bottle question, so it narrows to bottles by consequence. A `[user]` tag narrows every section to the items that came from that resident.
+`{kind}` is `bottles` (full ones), `empties` or `panties`, and narrows the readout to that section. `{substance}` is a bottle question, so it narrows to bottles and empties by consequence. A `[user]` tag narrows every section to the items that came from that resident.
 
 `!drinkfrom` / `!forcedrink` (Involved Interactions, above) skip the bottle entirely: stronger effects, drawn from the same daily corruption budget as `!drink`, but nothing lands in the collection and there is no number to keep.
 
-`!sell` takes bottles only — panties are keepsakes and the Chateau will not buy them back. `!pay` moves either: name the kind of item and the numbers.
+Nothing in a collection can be sold to the Chateau. Items leave only by being passed to another resident with `!pay`, and each one records who held it before (`Collectible.pastHolders`, not shown anywhere).
 
-Each kind of item renders itself: the sections are `CollectionSection` subclasses listed in `CollectionSections`, and a `Collectible` subclass with no section fails a test rather than shipping invisible.
+Every section shares one row layout, built by `CollectionSection`; the subclasses listed in `CollectionSections` supply only what their kind has to say, and a `Collectible` subclass with no section fails a test rather than shipping invisible.
 
 ## Profile, Titles & Personalization
 

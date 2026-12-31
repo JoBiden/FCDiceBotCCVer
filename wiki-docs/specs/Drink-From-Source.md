@@ -141,8 +141,7 @@ drinker holding the lock, so it uses `SourceDrawLock.LockMessageForSource` inste
 
 `MilkProcessor.HasActiveDirectionLock` and `DirectionTimerKey` survive as thin delegates to
 `SourceDrawLock`, so every existing caller and test keeps working; `HasActiveDirectionLock` now
-answers "drawn from by any verb". `ChateauMilk`'s self-milk pre-check and
-`MilkProcessor.ValidateInteraction` were both switched to resolve the verb first.
+answers "drawn from by any verb". `MilkProcessor.ValidateInteraction` resolves the verb first.
 
 **TOCTOU recheck.** `ChateauConsent` re-validates before processing, but only through the
 three-argument `ValidateInteraction`, which carries no verb and therefore cannot do the
@@ -217,7 +216,7 @@ delegates.
 
 No `MilkBottle` is created, **no serial is claimed** (`ClaimCollectibleSerials` is not called), nothing
 lands in `!collection` (`!bottles` at the time; renamed when the listing became cross-type), and
-there is nothing to `!sell`. The bottle path gives you a permanent
+there is nothing to pass along with `!pay`. The bottle path gives you a permanent
 numbered empty; the source path gives you a stronger hit and no proof it happened.
 
 The spec argued this had to be spelled out in the help text or residents would read the missing
@@ -397,7 +396,7 @@ exist. `FChatDicebot.csproj` globs `**\*.cs`, so none of these need a csproj edi
 | `ChateauCurrency.cs` | `SourceDrinkCorruptionShift`, `SourceDrinkAddictionChance` |
 | `BotCommands/ChateauDrink.cs` | `ApplyDrinkCorruption` / `ApplyDrinkAddictionRoll` / `ShiftForTag(tag, magnitude)` made public and source-agnostic; `RelatedCommands` |
 | `InteractionProcessors/Involved/MilkProcessor.cs` | lock and break gate delegated to the shared helpers; refusal now names the verb that holds the lock |
-| `BotCommands/ChateauMilk.cs` | self-milk pre-check resolves the holding verb; `RelatedCommands` |
+| `BotCommands/ChateauMilk.cs` | `RelatedCommands` |
 | `StatusEffectContributors/DoseStatusContributor.cs` | `IsSatisfiedBy` takes `isInitiator` and satisfies only the consuming party; source-drink verbs added. Changes `!feed` as well — see [Dose-and-Detox](Dose-and-Detox.md) |
 | `BotCommands/ChateauSystemTitles.cs` | two title ladders |
 | `InteractionEiconSupport.cs` | `TokenToVerbKeys` entries, `NormalizeVerbKey` fold, `CanonicalTokensInOrder` |

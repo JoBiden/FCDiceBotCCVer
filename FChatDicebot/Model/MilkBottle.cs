@@ -19,9 +19,7 @@ namespace FChatDicebot.Model
     ///
     /// Drinking does not delete the bottle. It stamps <see cref="emptiedAt"/> and the empty
     /// stays in the collection under the same serial, keeping the substance, donor, and
-    /// corruption tag it always had. Selling to the Chateau is what actually removes a bottle
-    /// (the Chateau keeps it), which is what makes !sell and !drink a real choice rather than
-    /// two spellings of the same thing.
+    /// corruption tag it always had. A bottle only ever leaves a collection by being passed on.
     /// </summary>
     public class MilkBottle : Collectible
     {
@@ -36,14 +34,6 @@ namespace FChatDicebot.Model
         [BsonIgnore]
         public override string EiconVerbKey => EiconVerb;
 
-        /// <summary>
-        /// An empty is never sellable — the Chateau buys what's in the bottle, not the glass.
-        /// This was enforced by each caller before bottles became collectibles; it is the
-        /// type's own business now, which is most of what the base class is for.
-        /// </summary>
-        [BsonIgnore]
-        public override bool IsSellable => !IsEmpty;
-
         /// <summary>Identifier name from the substance/vice catalog (e.g. "cum", "milk").</summary>
         public string substance { get; set; }
 
@@ -57,8 +47,7 @@ namespace FChatDicebot.Model
         /// <summary>
         /// Optional flavor tag derived from the donor's corruption value at milking time:
         /// "corrupt" (corruption &lt;= -CorruptionTagThreshold), "purified" (&gt;= +threshold),
-        /// or null in the neutral band. Drives sell-price multipliers in
-        /// <see cref="ChateauCurrency"/> and the corruption shift applied by <c>!drink</c>.
+        /// or null in the neutral band. Drives the corruption shift applied by <c>!drink</c>.
         /// </summary>
         [BsonIgnoreIfNull]
         public string corruptionTag { get; set; }
@@ -71,7 +60,7 @@ namespace FChatDicebot.Model
         [BsonIgnoreIfNull]
         public DateTime? emptiedAt { get; set; }
 
-        /// <summary>True once the contents have been drunk. Empties are never sellable, never
+        /// <summary>True once the contents have been drunk. Empties are never
         /// implicitly selected by !drink, and only transfer by explicit serial.</summary>
         [BsonIgnore]
         public bool IsEmpty => emptiedAt.HasValue;

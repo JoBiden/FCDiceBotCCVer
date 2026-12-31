@@ -891,6 +891,25 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
+        public void BuildCollectionsSection_CountsEveryKindWithoutNamingAnyone()
+        {
+            new ProfileBuilder().WithUserName("Bob").WithDisplayName("Bobby").BuildAndSave(_fixture.Database);
+            var profile = new ProfileBuilder()
+                .WithCollectible(new MilkBottle { serial = 1, substance = "milk", subjectName = "Bob", quantity = 1 })
+                .WithCollectible(new MilkBottle { serial = 2, substance = "milk", subjectName = "Bob", quantity = 1, emptiedAt = DateTime.UtcNow })
+                .WithCollectible(new Panties { serial = 3, subjectName = "Bob" })
+                .Build();
+
+            string result = InvokeBuildCollectionsSection(profile);
+
+            Assert.Contains("[u]Bottles:[/u] [b]1[/b] (1 Milk)", result);
+            Assert.Contains("[u]Empties:[/u] [b]1[/b]", result);
+            Assert.Contains("[u]Panties:[/u] [b]1[/b]", result);
+            Assert.DoesNotContain("Bob", result);
+            Assert.DoesNotContain("#", result);
+        }
+
+        [Fact]
         public void BuildCollectionsSection_NoTitlesOrCurrency_ReturnsEmpty()
         {
             var profile = new ProfileBuilder()

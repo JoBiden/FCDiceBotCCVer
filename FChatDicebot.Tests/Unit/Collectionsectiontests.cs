@@ -34,7 +34,7 @@ namespace FChatDicebot.Tests.Unit
         public void EveryCollectibleType_HasASection()
         {
             var missing = CollectibleTypes()
-                .Where(t => CollectionSections.InPrintOrder.All(s => s.ItemType != t))
+                .Where(t => CollectionSections.For((Collectible)Activator.CreateInstance(t)) == null)
                 .Select(t => t.Name)
                 .ToList();
 
@@ -190,6 +190,8 @@ namespace FChatDicebot.Tests.Unit
         public void For_FindsTheSectionRenderingAnItem()
         {
             Assert.IsType<BottleCollectionSection>(CollectionSections.For(new MilkBottle()));
+            Assert.IsType<EmptyBottleCollectionSection>(
+                CollectionSections.For(new MilkBottle { emptiedAt = DateTime.UtcNow }));
             Assert.IsType<PantiesCollectionSection>(CollectionSections.For(new Panties()));
             Assert.Null(CollectionSections.For(null));
         }
@@ -222,6 +224,7 @@ namespace FChatDicebot.Tests.Unit
             {
                 bottle.substance = "cum";
                 bottle.quantity = 1;
+                if (section is EmptyBottleCollectionSection) bottle.emptiedAt = DateTime.UtcNow;
             }
             return item;
         }

@@ -629,12 +629,12 @@ namespace FChatDicebot.BotCommands
         }
 
         /// <summary>
-        /// Three standalone one-line facts — titles earned, wealthiest currency and bottle
-        /// count — sharing a row rather than owning a line each. Any one renders alone when
+        /// Standalone one-line facts — titles earned, wealthiest currency and a count per kind
+        /// of collectible — sharing a row rather than owning a line each. Any one renders alone when
         /// the others are absent.
         ///
         /// These used to be bare "[b]Label:[/b] value" fragments with no header of their own,
-        /// which made three unrelated facts look like three separate sections. They're cells
+        /// which made unrelated facts look like separate sections. They're cells
         /// now, under one header like every other inline block.
         /// </summary>
         private string BuildCollectionsSection(Profile profile)
@@ -642,43 +642,14 @@ namespace FChatDicebot.BotCommands
             List<string> cells = new List<string>();
             string titles = BuildTitlesEarnedSection(profile);
             string currency = BuildMostAbundantCurrencySection(profile);
-            string bottled = BuildBottledSection(profile);
             if (!string.IsNullOrEmpty(titles)) cells.Add(titles);
             if (!string.IsNullOrEmpty(currency)) cells.Add(currency);
-            if (!string.IsNullOrEmpty(bottled)) cells.Add(bottled);
+            // One count per kind of collectible. The dossier is public, so whose items these are
+            // and what their numbers are both stay out of it.
+            cells.AddRange(CollectionSections.InPrintOrder
+                .Select(s => s.DossierCell(profile))
+                .Where(c => !string.IsNullOrEmpty(c)));
             return ReadoutText.InlineSection("Collections", ReadoutDomain.Economy, cells);
-        }
-
-        /// <summary>
-        /// Single-line bottle collection tally. Substance counts only, deliberately: the dossier
-        /// is public and a bottle's subjectName amounts to "who has this resident milked", which
-        /// is the donor's business rather than the reader's. Serial numbers are likewise omitted
-        /// so a public page can't be used to shop someone else's collection.
-        /// </summary>
-        private string BuildBottledSection(Profile profile)
-        {
-            if (profile.collectibles == null || profile.collectibles.Count == 0) return string.Empty;
-
-            var bottles = CollectionInventory.OfType<MilkBottle>(profile);
-            var full = bottles.Where(b => !b.IsEmpty).ToList();
-            int emptyCount = bottles.Count(b => b.IsEmpty);
-            if (full.Count == 0 && emptyCount == 0) return string.Empty;
-
-            List<string> parts = new List<string>();
-            if (full.Count > 0)
-            {
-                var breakdown = BottleInventory.CountsBySubstance(full)
-                    .Select(kv => kv.Value + " " + ReadoutText.CapitalizePastTags(Utils.SubstanceToText(kv.Key)))
-                    .ToList();
-                parts.Add(ReadoutText.Num(full.Count) + " bottle" + (full.Count == 1 ? "" : "s")
-                    + (breakdown.Count > 0 ? " (" + string.Join(", ", breakdown) + ")" : ""));
-            }
-            if (emptyCount > 0)
-            {
-                parts.Add(ReadoutText.Num(emptyCount) + " empt" + (emptyCount == 1 ? "y" : "ies"));
-            }
-
-            return ReadoutText.Row("Bottled", string.Join(" and ", parts));
         }
 
         /// <summary>

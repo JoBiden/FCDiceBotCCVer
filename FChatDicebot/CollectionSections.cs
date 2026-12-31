@@ -21,11 +21,11 @@ namespace FChatDicebot
     /// </summary>
     public static class CollectionSections
     {
-        // Print order. Bottles first: they are the oldest type, the only sellable one, and the
-        // one the footer's sell-value line is about.
+        // Print order. Bottles first, because they are the oldest type, with their empties beside them.
         private static readonly CollectionSection[] Sections =
         {
             new BottleCollectionSection(),
+            new EmptyBottleCollectionSection(),
             new PantiesCollectionSection(),
         };
 
@@ -72,7 +72,7 @@ namespace FChatDicebot
         public static CollectionSection For(Collectible item)
         {
             if (item == null) return null;
-            return Sections.FirstOrDefault(s => s.ItemType == item.GetType());
+            return Sections.FirstOrDefault(s => s.Holds(item));
         }
     }
 }

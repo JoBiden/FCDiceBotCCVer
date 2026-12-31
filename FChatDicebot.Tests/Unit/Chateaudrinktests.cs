@@ -57,21 +57,6 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
-        public void Execute_CreditsNoBottleCurrency()
-        {
-            // Selling hands the empty to the Chateau for a bottle currency; drinking keeps it,
-            // so the tally must not move.
-            SeedDrinker("Alice", Bottle(1, "cum", "Bob", hour: 1));
-
-            ChateauDrink.Execute(_database, "Alice", null, 0, NeverRolls());
-
-            var currencies = _database.GetProfile("Alice").currencies;
-            Assert.False(currencies != null
-                && currencies.TryGetValue(ChateauCurrency.BottleCurrency, out int bottles)
-                && bottles > 0);
-        }
-
-        [Fact]
         public void Execute_ImplicitSelectionTakesNewestFull()
         {
             SeedDrinker("Alice",

@@ -29,6 +29,7 @@ namespace FChatDicebot.Tests.Unit
         private readonly TestDatabaseFixture _fixture;
         private readonly IChateauDatabase _database;
         private static readonly CollectionSection Bottles = new BottleCollectionSection();
+        private static readonly CollectionSection Empties = new EmptyBottleCollectionSection();
         private static readonly CollectionSection PantiesSection = new PantiesCollectionSection();
 
         public CollectiblePaymentTests(TestDatabaseFixture fixture)
@@ -47,6 +48,8 @@ namespace FChatDicebot.Tests.Unit
         [InlineData(new[] { "bottles" }, "bottles")]
         [InlineData(new[] { "bottle" }, "bottles")]
         [InlineData(new[] { "BOTTLES" }, "bottles")]
+        [InlineData(new[] { "empties" }, "empties")]
+        [InlineData(new[] { "3", "empty", "bottles" }, "empties")]
         [InlineData(new[] { "panties" }, "panties")]
         [InlineData(new[] { "PANTIES" }, "panties")]
         [InlineData(new[] { "gold" }, null)]
@@ -111,6 +114,50 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.True(selection.IsValid);
             Assert.True(((MilkBottle)selection.Items[0]).IsEmpty);
+        }
+
+        [Fact]
+        public void Select_EmptiesAmountForm_TakesOnlyEmpties()
+        {
+            var payer = new ProfileBuilder()
+                .WithMilkBottle(Bottle(2, "cum", "Carol", hour: 5))
+                .WithMilkBottle(Emptied(Bottle(3, "cum", "Carol", hour: 1)))
+                .Build();
+
+            var one = CollectiblePayment.Select(payer, Empties, new List<int>(), null, 1);
+            var two = CollectiblePayment.Select(payer, Empties, new List<int>(), null, 2);
+
+            Assert.Equal(3, Assert.Single(one.Items).serial);
+            Assert.False(two.IsValid);
+        }
+
+        [Fact]
+        public void Select_FullBottleNamedAsAnEmpty_PointsAtBottles()
+        {
+            var payer = new ProfileBuilder()
+                .WithMilkBottle(Bottle(2, "cum", "Carol", hour: 5))
+                .Build();
+
+            var selection = CollectiblePayment.Select(payer, Empties, new List<int> { 2 }, null, 1);
+
+            Assert.False(selection.IsValid);
+            Assert.Contains("is a bottle, not one of your empties. Use !pay with bottles instead.", selection.PayerFacingError);
+        }
+
+        [Fact]
+        public void TryTransfer_RecordsEveryPastHolderInOrder()
+        {
+            SeedPair(Bottle(5, "cum", "Carol", hour: 1));
+            // Never handed on yet, which is also how every item from before this was stored reads.
+            Assert.Null(_database.GetProfile("Alice").collectibles[0].pastHolders);
+
+            Assert.True(Transfer(Bottles, Promise(5, false), out string failure), failure);
+            Assert.True(CollectiblePayment.TryTransfer(_database, Bottles, "Bob", "Carol",
+                Promise(5, false), out failure), failure);
+
+            var item = Assert.Single(_database.GetProfile("Carol").collectibles);
+            Assert.Equal(new[] { "Alice", "Bob" }, item.pastHolders.Select(h => h.userName).ToArray());
+            Assert.All(item.pastHolders, h => Assert.NotEqual(default(DateTime), h.partedAt));
         }
 
         [Fact]
@@ -260,10 +307,10 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
-        public void TryTransfer_BottleSoldDuringConsentGap_Aborts()
+        public void TryTransfer_BottleGoneDuringConsentGap_Aborts()
         {
             SeedPair(Bottle(5, "cum", "Carol", hour: 1));
-            // Alice sells it out from under the promise.
+            // It leaves Alice's collection out from under the promise.
             _database.SetCollectibles("Alice", new List<Collectible>());
 
             bool moved = Transfer(Bottles, Promise(5, false), out string failure);
@@ -276,8 +323,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void TryTransfer_GoneMessageDescribesTheTypeThatWentMissing()
         {
-            // "sold or enjoyed" is a story about bottles. The Chateau won't buy panties and
-            // nobody drinks them, so the type owns the wording.
+            // Nobody drinks panties, so the type owns the wording.
             SeedPair(Bottle(5, "cum", "Carol", hour: 1));
             _database.SetCollectibles("Alice", new List<Collectible>());
 
@@ -285,9 +331,9 @@ namespace FChatDicebot.Tests.Unit
             Transfer(PantiesSection, Promise(43, false), out string pantiesFailure);
 
             Assert.Contains("those bottles", bottleFailure);
-            Assert.Contains("sold or enjoyed", bottleFailure);
+            Assert.Contains("enjoyed or passed along", bottleFailure);
             Assert.Contains("those panties", pantiesFailure);
-            Assert.DoesNotContain("sold or enjoyed", pantiesFailure);
+            Assert.DoesNotContain("enjoyed", pantiesFailure);
         }
 
         [Fact]

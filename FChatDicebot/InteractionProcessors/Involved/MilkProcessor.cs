@@ -15,11 +15,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
     /// the recipient from milking the initiator back the same day. The Chateau provides
     /// the empty bottles — no precondition on the initiator's inventory.
     ///
-    /// Self-target is allowed but handled inline by <see cref="BotCommands.ChateauMilk"/>
-    /// as a special-cased self-sale: the consent flow is skipped and the initiator
-    /// receives 1 copper + 1 bottle-currency in place of the bottle. The
-    /// processor itself therefore never sees a self-target PendingCommand under normal
-    /// flow; the validation below still rejects it as a defensive guard.
+    /// Milking yourself is refused in validation.
     ///
     /// The rolled quantity travels into <see cref="GetCompletionMessage"/> via a
     /// <c>"substance|quantity"</c> payload on <see cref="Interaction.identifier"/>
@@ -67,11 +63,19 @@ namespace FChatDicebot.InteractionProcessors.Involved
         }
 
         /// <summary>
+        /// Refusal for milking yourself. A bottle of your own would let a corrupted resident deepen
+        /// their own corruption with nobody else involved.
+        /// </summary>
+        public const string SelfTargetText =
+            "You can't milk yourself for a bottle. The Chateau magic that keeps bottled substances fresh "
+            + "relies on it being willingly given to another. If you would like to share with another, "
+            + "have them !milk you or !forcedrink them to skip the bottle.";
+
+        /// <summary>
         /// Key used for the per-direction daily lock, stamped on the milker (initiator)
         /// only and scoped to the resident they milked: alice has <c>milk_give_Bob</c>
         /// after milking Bob. Because it lives only on the milker's side, Bob milking
-        /// Alice back the same day is unaffected. For self-milking the key is
-        /// <c>milk_give_&lt;self&gt;</c> on the single profile.
+        /// Alice back the same day is unaffected.
         ///
         /// Milk's key is one of several the draw lock spans — see <see cref="SourceDrawLock"/>.
         /// </summary>
@@ -96,9 +100,9 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// <see cref="SourceDrawLock.ActiveLock"/> where the lock might have been consumed by a
         /// drink instead — this overload always claims a milking.
         /// </summary>
-        public static string DirectionLockMessage(string recipientDisplayOrName, bool isSelf = false)
+        public static string DirectionLockMessage(string recipientDisplayOrName)
         {
-            return SourceDrawLock.LockMessage(DrawVerb.Milk, recipientDisplayOrName, isSelf);
+            return SourceDrawLock.LockMessage(DrawVerb.Milk, recipientDisplayOrName);
         }
 
         public override ValidationResult ValidateInteraction(string initiator, string recipient, string identifier)
@@ -111,14 +115,9 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 return baseValidation;
             }
 
-            // Self-target is *allowed* at the command layer, but it's handled by a
-            // shortcut path that never enters this processor (no PendingCommand created).
-            // Reject here as a defensive guard so a stray self-targeted Interaction can't
-            // sneak through and produce a bottle sourced from yourself.
             if (string.Equals(initiator, recipient, StringComparison.Ordinal))
             {
-                return ValidationResult.Failure(
-                    "Self-milking is a shortcut that should be handled by the command layer, not the processor.");
+                return ValidationResult.Failure(SelfTargetText);
             }
 
             // identifier here may already be the composite "substance|qty" if this is
