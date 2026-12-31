@@ -28,7 +28,7 @@ didn't type the command consents either way.
 ## Payment words
 
 `!pay` looks for a collection word before a currency, so an article's words must not also name a
-currency. `hats` used to be one; `scripts/remove-hats-currency.js` retires it.
+currency. `hats` is still one in the live data, and the collectible takes the word.
 
 ## Outfit titles
 
