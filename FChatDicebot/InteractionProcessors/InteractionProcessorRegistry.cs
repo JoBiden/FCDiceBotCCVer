@@ -85,6 +85,9 @@ namespace FChatDicebot.InteractionProcessors
             var portrait = new PortraitProcessor();
             RegisterProcessor(portrait);
             RegisterProcessor(PortraitProcessor.GiveVerb, portrait);
+            var autograph = new AutographProcessor();
+            RegisterProcessor(autograph);
+            RegisterProcessor(AutographProcessor.GiveVerb, autograph);
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());

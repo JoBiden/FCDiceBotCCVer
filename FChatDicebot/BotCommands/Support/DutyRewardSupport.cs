@@ -40,7 +40,7 @@ namespace FChatDicebot.BotCommands.Support
                 ChateauCollectible.Drop drop = FindDrop(profile, reward, rng, cast);
                 payout.Message = hasPovertyCurse
                     ? LostToPoverty(drop.Noun)
-                    : "You received [b]" + drop.Noun + "[/b] for your collection, automagically labeled [b]#"
+                    : "You received [b]" + drop.Noun + "[/b] for your collection, " + drop.Labeled + " [b]#"
                         + drop.AddTo(profile, claimSerial()).serial + "[/b] for the record books!\n";
                 return payout;
             }

@@ -20,16 +20,9 @@ exchange itself is `KeepsakeProcessor`, shared with [Clothing](Clothing.md).
   sitter hasn't got is left out of the wording.
 - The `!seteicon` icon shown is the sitter's, and both verbs share one slot.
 
-## The cast
-
-The Chateau's own characters are registered profiles marked `Profile.isNpc`, added by
-`scripts/register-npcs.js`. Each has a real F-List profile, created by the owner, so no resident can
-ever take the name. Their species, outfit, eicons and display name work like anyone else's, so
-nothing that names or shows a resident treats them differently.
-
 ## From the Chateau
 
-A duty or random event reward can be a portrait. It names one NPC by their profile in `npc`, or
+A duty or random event reward can be a portrait. It names one [NPC](NPC-Cast.md) by their profile in `npc`, or
 leaves it out for a random one. It only goes to a resident without a portrait of that NPC, so the
 whole cast can be collected. `ChateauCollectible.Find` decides, for clothing too.
 

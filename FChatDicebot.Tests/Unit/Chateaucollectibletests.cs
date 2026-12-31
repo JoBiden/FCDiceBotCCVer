@@ -55,9 +55,9 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void EveryKind_HasAKeyAndANoun()
         {
-            Assert.Equal(new[] { "panties", "bra", "socks", "shoes", "hat", "portrait" }, ChateauCollectible.All.Select(c => c.Key));
+            Assert.Equal(new[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph" }, ChateauCollectible.All.Select(c => c.Key));
             Assert.Equal(
-                new[] { "a pair of panties", "a bra", "a pair of socks", "a pair of shoes", "a hat", "a portrait of Rona" },
+                new[] { "a pair of panties", "a bra", "a pair of socks", "a pair of shoes", "a hat", "a portrait of Rona", "an autograph from Rona" },
                 ChateauCollectible.All.Select(c => ChateauCollectible.Find(
                     c.Key, c.AlwaysOfAnNpc ? "Rona NPC" : null, Resident(), Cast, new Random(1)).Noun));
         }
@@ -264,6 +264,34 @@ namespace FChatDicebot.Tests.Unit
             Assert.Equal(
                 "You received [b]a portrait of Rona[/b] for your collection, automagically labeled [b]#91[/b] for the record books!\n",
                 payout.Message);
+        }
+
+        [Fact]
+        public void Autograph_FromAnNpc_CarriesOneOfTheirLines()
+        {
+            var lines = new HashSet<string>();
+            for (int seed = 0; seed < 30; seed++)
+            {
+                Profile alice = Resident();
+                var payout = DutyRewardSupport.Grant(alice, Choice(From("autograph", "Rona NPC")), new Random(seed), () => 91,
+                    () => Cast().Select(n => { n.autographLines = new List<string> { "First", "Second" }; return n; }).ToList());
+
+                lines.Add(Assert.IsType<Autograph>(Assert.Single(alice.collectibles)).line);
+                Assert.Equal(
+                    "You received [b]an autograph from Rona[/b] for your collection, labeled [b]#91[/b] for the record books!\n",
+                    payout.Message);
+            }
+            Assert.Equal(new[] { "First", "Second" }, lines.OrderBy(l => l));
+        }
+
+        [Fact]
+        public void AnNpcsLine_CanCarryTheDate()
+        {
+            var rona = new Profile { autographLines = new List<string> { "[color=blue]{date}, just as I foresaw[/color]" } };
+
+            Assert.Equal("[color=blue]December 31, 2026, just as I foresaw[/color]",
+                Autograph.FromNpc(rona, new Random(1), new DateTime(2026, 12, 31)).line);
+            Assert.Null(Autograph.FromNpc(new Profile(), new Random(1), DateTime.UtcNow).line);
         }
 
         [Fact]

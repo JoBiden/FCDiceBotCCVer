@@ -61,7 +61,7 @@ as its own app. Re-run the copy above after changing the tool in the repo.
 | outcomes | Rolled by weight when the event resolves. `resultText` may use `{winners}`; rewards apply per winner. Add **conditions** to make an outcome apply only to certain winners — see below |
 
 Reward types: `currency`, `title`, `training`, `corruption`, `purity`, `invert`,
-`curse` (must be one of the engine's cataloged curses), `collectible` (one item, skipped for a winner who holds that kind, or that kind from the same NPC when it names one; a portrait with no NPC named is of a random one),
+`curse` (must be one of the engine's cataloged curses), `collectible` (one item, skipped for a winner who holds that kind, or that kind from the same NPC when it names one; a portrait or autograph with no NPC named is a random one's),
 `none` (pure flavor).
 Amounts are rolled between `min` and `max` per winner.
 

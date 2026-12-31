@@ -50,7 +50,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             }
         }
 
-        protected override Collectible CreateItem(Profile subject) => Kind.Create();
+        protected override Collectible CreateItem(Profile subject, string line) => Kind.Create();
 
         protected override string CheckLimit(string holder, string subject, string reader)
         {
@@ -86,7 +86,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             "Your own " + Kind.Article + (Kind.IsPair ? " are" : " is") + " already yours! Name another resident to ask, "
             + "or use !" + Kind.GiveVerb + " to offer " + (Kind.IsPair ? "a pair" : "one") + " to someone else.";
 
-        protected override string CompletionText(Profile holder, Profile subject, int serial)
+        protected override string CompletionText(Profile holder, Profile subject, int serial, string line)
         {
             return (holder?.displayName ?? "Someone") + " thoroughly appreciates the " + Kind.Article
                 + " from " + (subject?.displayName ?? "someone")

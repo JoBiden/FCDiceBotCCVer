@@ -27,7 +27,7 @@ Interactions are organized into investment levels. The level names the *weight* 
 
 ### 2. Involved Interactions
 
-**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/forcedrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, payment (`!pay` give/receive)
+**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/forcedrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, autograph/giveautograph, payment (`!pay` give/receive)
 
 - More roleplay investment; several take an identifier (substance to feed, attire to wear)
 - Milk produces serial-numbered bottles (`!collection`, `!drink`, transfer via `!pay`) and refuses a self-target; the source-drink verbs deliberately produce nothing, trading the keepsake for double-strength effects
@@ -94,7 +94,7 @@ There is no single per-level cooldown table — each processor declares its own 
 
   `CooldownSpec.FormatDuration()` / `FormatAppliesTo()` generate the `!help` fields, and `ConsentWarningText` renders the same spec into the consent-prompt frequency clause — the two can never drift. **Never hand-write cooldown text.**
 
-Implementation: timers live in the profile's `timers` dictionary as `CoolDown { timerStart, timerEnd }` (UTC), keyed `ratelimit_{countLabel}` — or per-direction keys such as `milk_give_<recipient>` (milk and breed), and `drinkfrom_give_<source>`. Clothing is limited on the giver instead: `ClothingKind.GivenTimerKey` is stamped on whoever parts with the article, whichever verb was typed and whoever receives it. A portrait is limited on the holder, once per sitter (`PortraitProcessor.TimerKey`). Where several verbs gate each other, one helper owns every key and resolves which one is held; `SourceDrawLock` is the example. A `CoolDown` records only its window, so a shared key cannot say afterwards which verb consumed it.
+Implementation: timers live in the profile's `timers` dictionary as `CoolDown { timerStart, timerEnd }` (UTC), keyed `ratelimit_{countLabel}` — or per-direction keys such as `milk_give_<recipient>` (milk and breed), and `drinkfrom_give_<source>`. Clothing is limited on the giver instead: `ClothingKind.GivenTimerKey` is stamped on whoever parts with the article, whichever verb was typed and whoever receives it. A portrait is limited on the holder, once per sitter (`PortraitProcessor.TimerKey`), and so is an autograph, once per signer (`AutographProcessor.TimerKey`). Where several verbs gate each other, one helper owns every key and resolves which one is held; `SourceDrawLock` is the example. A `CoolDown` records only its window, so a shared key cannot say afterwards which verb consumed it.
 
 ## Statistics Tracking
 
@@ -104,7 +104,7 @@ Implementation: timers live in the profile's `timers` dictionary as `CoolDown { 
 
 ## Processor Architecture
 
-One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`; source drink: `!drinkfrom`/`!forcedrink`; clothing: `!panties`/`!givepanties` and so on, one processor instance per article; portraits: `!portrait`/`!giveportrait`).
+One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`; source drink: `!drinkfrom`/`!forcedrink`; clothing: `!panties`/`!givepanties` and so on, one processor instance per article; portraits: `!portrait`/`!giveportrait`; autographs: `!autograph`/`!giveautograph`).
 
 Read the interfaces rather than trusting any summary here — both files are heavily commented:
 
