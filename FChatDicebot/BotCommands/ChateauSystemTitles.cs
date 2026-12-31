@@ -55,6 +55,7 @@ namespace FChatDicebot
             // Check all title criteria
             newTitles.AddRange(CheckInteractionCountTitles(profile));
             newTitles.AddRange(CheckDailyClimaxTitles(profile));
+            newTitles.AddRange(CheckOutfitTitles(profile));
 
             // Future: Add more title check methods here as we implement them
             // newTitles.AddRange(CheckBondTitles(profile));
@@ -599,6 +600,42 @@ namespace FChatDicebot
                     grantedTime = DateTime.UtcNow,
                 });
                 earnedTitles.Add(milestone.titleText);
+            }
+
+            return earnedTitles;
+        }
+
+        /// <summary>
+        /// Titles for the clothing a resident has parted with in one Chateau day, whoever received
+        /// it. Each is earned as soon as its own set is complete, so giving away everything earns
+        /// them all.
+        /// </summary>
+        private static readonly (string titleText, ClothingKind[] given)[] OutfitTitles =
+        {
+            ("Barefoot", new[] { ClothingKind.Socks, ClothingKind.Shoes }),
+            ("Half Naked", new[] { ClothingKind.Socks, ClothingKind.Panties, ClothingKind.Bra }),
+            ("Head Over Heels", new[] { ClothingKind.Hat, ClothingKind.Shoes }),
+            ("Hat and All", ClothingKind.All.ToArray()),
+        };
+
+        private static List<string> CheckOutfitTitles(Profile profile)
+        {
+            var earnedTitles = new List<string>();
+            if (profile.titles == null) profile.titles = new List<Title>();
+
+            foreach (var outfit in OutfitTitles)
+            {
+                if (!outfit.given.All(kind => kind.GivenAwayUntil(profile) != null)) continue;
+                if (profile.titles.Any(t => t.IsSystemTitle
+                    && t.titleText.Equals(outfit.titleText, StringComparison.OrdinalIgnoreCase))) continue;
+
+                profile.titles.Add(new Title
+                {
+                    titleText = outfit.titleText,
+                    givenBy = "Chateau",
+                    grantedTime = DateTime.UtcNow,
+                });
+                earnedTitles.Add(outfit.titleText);
             }
 
             return earnedTitles;

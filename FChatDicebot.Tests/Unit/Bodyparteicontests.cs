@@ -484,6 +484,8 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("milk", "whenever someone ends up with a bottle of your milk")]
         [InlineData("panties", "whenever someone ends up with a pair of your panties")]
         [InlineData("givepanties", "whenever someone ends up with a pair of your panties")]
+        [InlineData("socks", "whenever someone ends up with a pair of your socks")]
+        [InlineData("givebra", "whenever someone ends up with one of your bras")]
         public void SetConfirmation_IsPhrasedFromTheSideWhoseEiconShows(string token, string expected)
         {
             Assert.Equal(expected, ChateauSeteicon.SetConfirmationClause(token));

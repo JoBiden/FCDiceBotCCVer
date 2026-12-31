@@ -109,6 +109,13 @@ namespace FChatDicebot
         public virtual string[] Keywords => new[] { FilterToken };
 
         /// <summary>
+        /// The words that mean this type where a currency isn't possible: <c>!collection</c>, and a
+        /// <c>!pay</c> that names item numbers. Wider than <see cref="Keywords"/> only for a type
+        /// whose natural word is also a currency.
+        /// </summary>
+        public virtual string[] ListingKeywords => Keywords;
+
+        /// <summary>
         /// What to say when this type is the only one asked for and the resident holds none of
         /// it. Per-type because the remedy is per-type: bottles come from <c>!milk</c>, panties
         /// from asking.

@@ -39,7 +39,7 @@ Eicons live on `Profile.characteristics`, keyed by the interaction **verb actual
 |------|-------------|------------------|
 | `!climax` / `!climaxfor` | `climax` | the one climaxing |
 | `!drinkfrom` / `!forcedrink` | `drinkfrom` | the one drinking |
-| `!panties` / `!givepanties` | `panties` | whoever the pair came from (see below) |
+| each clothing pair, such as `!socks` / `!givesocks` | the asking verb (`socks`) | whoever it came from (see below) |
 
 `!pay` is the other odd one: it writes **both** payment directions (`paymentGive` + `paymentReceive`) so it shows whether the resident is paying or billing.
 
@@ -50,7 +50,7 @@ The party an icon renders on is declared, not overridden: `InteractionProcessorB
 | Value | Renders on | Who declares it |
 |-------|-----------|-----------------|
 | `Actor` (default) | whoever performs the act | everything else |
-| `Counterpart` | the other party | `!milk`, `!panties`/`!givepanties`, `!pet` |
+| `Counterpart` | the other party | `!milk`, the clothing pairs, `!pet` |
 
 **Collection-style interactions put the icon on the source.** Anything that mints a `Collectible` records whose it was in `subjectName` and keeps that for the life of the item, so the icon belongs there too: a resident sets `!seteicon milk` or `!seteicon panties` to decide what *their own* milk or panties look like, and that is what everyone sees on the bottle or the pair once it has changed hands — not the icon of whoever pocketed it. A new collectible interaction declares `Counterpart` and needs nothing else.
 
@@ -58,7 +58,7 @@ The party an icon renders on is declared, not overridden: `InteractionProcessorB
 
 | Surface | Reads |
 |---------|-------|
-| the completion message | `!milk` / `!panties` / `!givepanties`, when the item is made |
+| the completion message | `!milk` and the clothing commands, when the item is made |
 | `!collection` rows | bottles: `Cum from Bobby [eicon] • #11, #12 • 5 chips each`; panties: `[u]Bobby[/u] [eicon] • #43` |
 | the `!drink` line | `… drinks down the tasty cum from Bobby [eicon].` |
 | the `!pay` parcel description | `two of the cum from Bobby [eicon] ([b]corrupt[/b])` — so a recipient sees whose it is before consenting |

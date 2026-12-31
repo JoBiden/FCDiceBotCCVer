@@ -70,6 +70,8 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("pay", new[] { "paymentGive", "paymentReceive" })]
         [InlineData("panties", new[] { "panties" })]
         [InlineData("givepanties", new[] { "panties" })]
+        [InlineData("givesocks", new[] { "socks" })]
+        [InlineData("givehat", new[] { "hat" })]
         public void TryResolveTokenToVerbKeys_MapsTokens(string token, string[] expected)
         {
             Assert.True(InteractionEiconSupport.TryResolveTokenToVerbKeys(token, out var keys));
@@ -145,7 +147,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         {
             var p = new ProfileBuilder().WithCharacteristic("eicon_panties", "[eicon]lace[/eicon]").Build();
             Assert.Equal("[eicon]lace[/eicon]",
-                InteractionEiconSupport.GetInteractionEicon(p, PantiesProcessor.GivePantiesType));
+                InteractionEiconSupport.GetInteractionEicon(p, "givepanties"));
         }
 
         // ---- Directionality of the completion suffix ----
@@ -172,7 +174,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             // name for life, so it carries their icon too. A new collectible interaction
             // declares this the same way.
             Assert.Equal(InteractionEiconOwner.Counterpart, new MilkProcessor(_database).EiconOwner);
-            Assert.Equal(InteractionEiconOwner.Counterpart, new PantiesProcessor(_database).EiconOwner);
+            Assert.Equal(InteractionEiconOwner.Counterpart, new ClothingProcessor(ClothingKind.Panties, _database).EiconOwner);
 
             // Everything else keeps decorating whoever performs it.
             Assert.Equal(InteractionEiconOwner.Actor, new SpankProcessor(_database).EiconOwner);
@@ -185,20 +187,20 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
                 .WithCharacteristic("eicon_panties", "[eicon]alace[/eicon]").Build();
             var bob = new ProfileBuilder().WithUserName("Bob").WithDisplayName("Bob")
                 .WithCharacteristic("eicon_panties", "[eicon]bsilk[/eicon]").Build();
-            var processor = new PantiesProcessor(_database);
+            var processor = new ClothingProcessor(ClothingKind.Panties, _database);
 
             // !panties — Alice asks, so Alice holds; the pair is Bob's and so is the icon.
             string asked = processor.GetCompletionMessageWithStatusEffects(alice, bob,
-                PantiesProcessor.ComposeIdentifier(PantiesProcessor.PantiesType, 7),
-                PantiesProcessor.PantiesType);
+                ClothingProcessor.ComposeIdentifier("panties", 7),
+                "panties");
             Assert.Contains("[eicon]bsilk[/eicon]", asked);
             Assert.DoesNotContain("[eicon]alace[/eicon]", asked);
 
             // !givepanties — Alice offers, so Bob holds; the pair is Alice's, and the icon
             // follows the pair rather than the pocket it ends up in.
             string given = processor.GetCompletionMessageWithStatusEffects(alice, bob,
-                PantiesProcessor.ComposeIdentifier(PantiesProcessor.GivePantiesType, 8),
-                PantiesProcessor.GivePantiesType);
+                ClothingProcessor.ComposeIdentifier("givepanties", 8),
+                "givepanties");
             Assert.Contains("[eicon]alace[/eicon]", given);
             Assert.DoesNotContain("[eicon]bsilk[/eicon]", given);
         }

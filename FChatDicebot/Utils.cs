@@ -841,6 +841,19 @@ namespace FChatDicebot
             return form;
         }
 
+        /// <summary>
+        /// "5 hours, 12 minutes", leaving out a part that is zero. For waits of under a day, where
+        /// <see cref="GetTimeSpanPrint"/> would open with "0 days".
+        /// </summary>
+        public static string GetHoursMinutesPrint(TimeSpan t)
+        {
+            int hours = (int)t.TotalHours;
+            var parts = new List<string>();
+            if (hours > 0) parts.Add(hours + (hours == 1 ? " hour" : " hours"));
+            if (t.Minutes > 0) parts.Add(t.Minutes + (t.Minutes == 1 ? " minute" : " minutes"));
+            return parts.Count > 0 ? string.Join(", ", parts) : "less than a minute";
+        }
+
         public static void CopyFile(string fileName, string sourcePath, string destinationPath)
         {
             try

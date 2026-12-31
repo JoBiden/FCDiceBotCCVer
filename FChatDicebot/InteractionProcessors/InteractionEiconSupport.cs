@@ -14,9 +14,9 @@ namespace FChatDicebot.InteractionProcessors
     /// <b>verb</b> that gets stamped on <see cref="Interaction.type"/> at completion time. That
     /// keeps the storage key and the completion-time lookup in agreement, and lets most
     /// shared-processor pairs (corrupt/purify, lap/sit) carry distinct icons even though one
-    /// processor backs both verbs. The exceptions are the three directional pairs —
-    /// <c>climax</c>/<c>climaxfor</c>, <c>drinkfrom</c>/<c>forcedrink</c> and
-    /// <c>panties</c>/<c>givepanties</c>: each is one act typed from opposite ends, so both
+    /// processor backs both verbs. The exceptions are the directional pairs —
+    /// <c>climax</c>/<c>climaxfor</c>, <c>drinkfrom</c>/<c>forcedrink</c> and each
+    /// <see cref="ClothingKind"/>'s, such as <c>panties</c>/<c>givepanties</c>: each is one act typed from opposite ends, so both
     /// verbs deliberately share a single stored slot (see <see cref="StorageKey"/>) — a
     /// resident sets the icon once and it renders whichever direction they use.
     ///
@@ -63,14 +63,6 @@ namespace FChatDicebot.InteractionProcessors
         public const string DrinkFromVerbKey = "drinkfrom";
         public const string ForceDrinkVerbKey = "forcedrink";
 
-        /// <summary>
-        /// The two directional panties verbs. Same arrangement again: whoever ends up holding
-        /// the pair is the one whose eicon shows, so both directions fold onto
-        /// <see cref="PantiesVerbKey"/> and one setting covers asking and offering.
-        /// </summary>
-        public const string PantiesVerbKey = "panties";
-        public const string GivePantiesVerbKey = "givepanties";
-
         // Interaction command *name* -> the verb key(s) its eicon reads/writes, and the gate
         // for which commands !seteicon accepts at all. Aliases are deliberately absent: the
         // command layer folds !hug onto !cuddle through the Aliases array before it gets here
@@ -107,9 +99,17 @@ namespace FChatDicebot.InteractionProcessors
             { "feed", new[] { "feed" } },
             { "golden", new[] { "golden" } },
             { "milk", new[] { "milk" } },
-            // The two panties verbs are one pair changing hands, typed from either end.
+            // Asking for and offering an article of clothing are one act, typed from either end.
             { "panties", new[] { "panties" } },
             { "givepanties", new[] { "panties" } },
+            { "bra", new[] { "bra" } },
+            { "givebra", new[] { "bra" } },
+            { "socks", new[] { "socks" } },
+            { "givesocks", new[] { "socks" } },
+            { "shoes", new[] { "shoes" } },
+            { "giveshoes", new[] { "shoes" } },
+            { "hat", new[] { "hat" } },
+            { "givehat", new[] { "hat" } },
             { "pay", new[] { "paymentGive", "paymentReceive" } },
             // Commitment
             { "birth", new[] { "birth" } },
@@ -143,7 +143,8 @@ namespace FChatDicebot.InteractionProcessors
         public static readonly string[] CanonicalTokensInOrder = new[]
         {
             "boobhat", "bully", "cuddle", "handhold", "kiss", "lap", "sit", "lick", "pet", "spank",
-            "climax", "dressup", "drinkfrom", "feed", "golden", "milk", "panties", "pay",
+            "climax", "dressup", "drinkfrom", "feed", "golden", "milk",
+            "panties", "bra", "socks", "shoes", "hat", "pay",
             "birth", "bond", "breed", "consume", "corrupt", "purify", "employ", "entitle",
             "mark", "objectify", "petrify", "plant", "train",
             "break", "curse", "dose", "infest", "monsterize", "odorize", "rename",
@@ -268,7 +269,7 @@ namespace FChatDicebot.InteractionProcessors
 
         private static string NormalizeVerbKey(string verbKey)
         {
-            // All three directional pairs fold onto one stored slot. This has to happen here as well
+            // Every directional pair folds onto one stored slot. This has to happen here as well
             // as in TokenToVerbKeys: the completion suffix looks the eicon up by the verb on
             // Interaction.type — the raw typed verb — so without the fold a !forcedrink would
             // read eicon_forcedrink, a slot !seteicon never writes to.
@@ -280,11 +281,7 @@ namespace FChatDicebot.InteractionProcessors
             {
                 return DrinkFromVerbKey;
             }
-            if (string.Equals(verbKey, GivePantiesVerbKey, StringComparison.OrdinalIgnoreCase))
-            {
-                return PantiesVerbKey;
-            }
-            return verbKey;
+            return ClothingKind.ByVerb(verbKey)?.Verb ?? verbKey;
         }
     }
 }

@@ -188,13 +188,14 @@ namespace FChatDicebot.BotCommands
             { "drinkfrom", "whenever you drink from someone" },
             { "forcedrink", "whenever you drink from someone" },
             { "milk", "whenever someone ends up with a bottle of your milk" },
-            { "panties", "whenever someone ends up with a pair of your panties" },
-            { "givepanties", "whenever someone ends up with a pair of your panties" },
         };
 
         /// <summary>See <see cref="ConfirmationClauses"/>.</summary>
         internal static string SetConfirmationClause(string token)
         {
+            ClothingKind clothing = ClothingKind.ByVerb(token);
+            if (clothing != null) return "whenever someone ends up with " + clothing.OneOf("your");
+
             string clause;
             return ConfirmationClauses.TryGetValue(token ?? string.Empty, out clause)
                 ? clause

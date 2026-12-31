@@ -153,7 +153,7 @@ namespace FChatDicebot.Tests.Unit
             };
 
             Assert.Contains("1 bottle", new BottleCollectionSection().DescribeParcel(null, mixed));
-            Assert.Contains("1 pair of panties", new PantiesCollectionSection().DescribeParcel(null, mixed));
+            Assert.Contains("1 pair of panties", new ClothingCollectionSection(ClothingKind.Panties).DescribeParcel(null, mixed));
         }
 
         [Fact]
@@ -180,7 +180,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void ByKeywordIn_FindsTheTypeWordAnywhereInTheTerms()
         {
-            Assert.IsType<PantiesCollectionSection>(
+            Assert.IsType<ClothingCollectionSection>(
                 CollectionSections.ByKeywordIn(new[] { "[user]Bob[/user]", "panties", "#43" }));
             Assert.Null(CollectionSections.ByKeywordIn(new[] { "[user]Bob[/user]", "100", "gold" }));
             Assert.Null(CollectionSections.ByKeywordIn(null));
@@ -192,7 +192,7 @@ namespace FChatDicebot.Tests.Unit
             Assert.IsType<BottleCollectionSection>(CollectionSections.For(new MilkBottle()));
             Assert.IsType<EmptyBottleCollectionSection>(
                 CollectionSections.For(new MilkBottle { emptiedAt = DateTime.UtcNow }));
-            Assert.IsType<PantiesCollectionSection>(CollectionSections.For(new Panties()));
+            Assert.IsType<ClothingCollectionSection>(CollectionSections.For(new Panties()));
             Assert.Null(CollectionSections.For(null));
         }
 
@@ -227,6 +227,18 @@ namespace FChatDicebot.Tests.Unit
                 if (section is EmptyBottleCollectionSection) bottle.emptiedAt = DateTime.UtcNow;
             }
             return item;
+        }
+
+        /// <summary>"hats" is a currency, so it only means the collection where money can't be meant.</summary>
+        [Fact]
+        public void Hats_MeansTheCurrencyInAPayment_UnlessAnItemIsNumbered()
+        {
+            Assert.Null(CollectiblePayment.SectionFor(new[] { "[user]Bob[/user]", "3", "hats" }));
+            Assert.False(CollectiblePayment.IsCollectiblePayment("hats"));
+
+            Assert.Equal("hat", CollectiblePayment.SectionFor(new[] { "3", "hat" }).FilterToken);
+            Assert.Equal("hat", CollectiblePayment.SectionFor(new[] { "hats", "#43" }).FilterToken);
+            Assert.Equal("hat", FChatDicebot.BotCommands.ChateauCollection.ParseTypeToken(new[] { "hats" }));
         }
 
         [Fact]

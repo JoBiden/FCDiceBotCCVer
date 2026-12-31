@@ -379,6 +379,11 @@ anything, which is the rule working as intended.
 
 ## Panties — the first non-bottle type
 
+> Panties are now one of several articles sharing the classes described in
+> [Clothing](../Clothing.md), which replaced the panties-only files named on this page
+> (`PantiesProcessor`, `PantiesCommandSupport`, `PantiesCollectionSection`, `Model/Panties.cs`) and
+> the per-direction cooldown. This section records the original design.
+
 Bottles exist because `!milk` makes them. Every collectible needs its own way of coming into being,
 and **that, not the storage, is where the effort is for each type**. For panties that is an
 invertible two-phase consent interaction.

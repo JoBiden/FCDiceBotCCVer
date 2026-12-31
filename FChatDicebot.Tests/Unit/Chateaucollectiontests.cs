@@ -264,7 +264,7 @@ namespace FChatDicebot.Tests.Unit
             // "show me my panties".
             string text = Build(profile, new CollectionFilter { TypeToken = "panties" });
 
-            Assert.Equal(new PantiesCollectionSection().EmptyText, text);
+            Assert.Equal(new ClothingCollectionSection(ClothingKind.Panties).EmptyText, text);
         }
 
         [Fact]

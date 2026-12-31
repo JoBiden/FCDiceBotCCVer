@@ -143,7 +143,7 @@ namespace FChatDicebot
         /// icon belongs to whoever it came from (see
         /// <see cref="InteractionProcessors.InteractionEiconOwner.Counterpart"/>), which is why a
         /// listing can't resolve it from the profile it is already rendering. Pass the type's own
-        /// key — <c>MilkBottle.EiconVerb</c>, <c>Panties.EiconVerb</c>.
+        /// key — <c>MilkBottle.EiconVerb</c>, <c>ClothingKind.Verb</c>.
         /// </para>
         ///
         /// <para>

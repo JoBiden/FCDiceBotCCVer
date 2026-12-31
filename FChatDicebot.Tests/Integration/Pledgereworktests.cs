@@ -245,6 +245,7 @@ namespace FChatDicebot.Tests.Integration
         [InlineData("forcedrink", "drinkfrom", "Bob", true)]
         [InlineData("forcedrink", "drinkfrom", "Alice", false)]
         [InlineData("panties", "givepanties", "Bob", true)]
+        [InlineData("givesocks", "socks", "Bob", true)]
         [InlineData("corrupt", "purify", "Alice", false)]
         [InlineData("corrupt", "purify", "Bob", false)]
         [InlineData("feed", "feed", "Bob", false)]
