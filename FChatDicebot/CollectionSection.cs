@@ -53,30 +53,23 @@ namespace FChatDicebot
         /// <summary>Rows printed under the section header, already formatted.</summary>
         public List<string> Rows = new List<string>();
 
-        /// <summary>Optional closing small-print note, or null for none.</summary>
-        public string Footer;
-
         public bool Any => Rows.Count > 0;
     }
 
     /// <summary>
-    /// How one <see cref="Collectible"/> type renders inside <c>!collection</c>.
+    /// How one kind of <see cref="Collectible"/> renders inside <c>!collection</c>.
     ///
     /// <para>
-    /// The cross-type view the Collectibles spec deferred needs each type to describe itself, and
-    /// the spec's own note on the subject rules out the obvious shape: an abstract
-    /// <c>DescribeFor</c> on <see cref="Collectible"/> would produce one line per item, and
-    /// bottles are only legible because separate milkings of the same kind collapse into one row.
-    /// So the unit of description is a <b>section</b>, not an item.
+    /// The unit of description is a <b>section</b>, not an item, because a collection is only
+    /// legible when matching items collapse into one row. Every section shares the same row, built
+    /// here: what it is, who it came from, one optional detail, then its numbers. A type supplies
+    /// only the parts it has (<see cref="Lead"/>, <see cref="Detail"/>) and never lays out a row
+    /// of its own.
     /// </para>
     ///
     /// <para>
-    /// Everything that reads a type's own fields lives in its section — bottles group on
-    /// substance and corruption and price themselves, panties group on nothing but whose they
-    /// were. That is the same boundary <see cref="CollectionInventory"/> and
-    /// <see cref="BottleInventory"/> already draw, applied to display: if it compiles against
-    /// <see cref="Collectible"/> it belongs in the shared helper, and if it doesn't it belongs
-    /// here.
+    /// A section usually covers a whole type. Bottles are the exception: full and empty ones are
+    /// one stored type shown as two sections, which is what <see cref="Holds"/> is for.
     /// </para>
     ///
     /// <para>
@@ -122,21 +115,131 @@ namespace FChatDicebot
         /// </summary>
         public abstract string EmptyText { get; }
 
+        /// <summary>Whether this section is the one that lists an item.</summary>
+        public virtual bool Holds(Collectible item)
+        {
+            return item != null && item.GetType() == ItemType;
+        }
+
+        /// <summary>
+        /// Whether naming this item by number is allowed under this section's keyword in
+        /// <c>!pay</c>. The same as <see cref="Holds"/> unless a type is more forgiving.
+        /// </summary>
+        public virtual bool AcceptsNamed(Collectible item)
+        {
+            return Holds(item);
+        }
+
+        // -------------------------------------------------------------------
+        // Rows
+        // -------------------------------------------------------------------
+
+        /// <summary>
+        /// What the item is, when the section header doesn't already say ("Milk"). Null for a
+        /// type whose items differ only by whose they are.
+        /// </summary>
+        protected virtual string Lead(Collectible item) => null;
+
+        /// <summary>The one optional extra a row carries ("[b]corrupt[/b]"), or null for none.</summary>
+        protected virtual string Detail(Collectible item) => null;
+
+        /// <summary>The substance an item holds, or null. A substance filter hides everything without one.</summary>
+        protected virtual string SubstanceOf(Collectible item) => null;
+
+        /// <summary>When an item joined this section, which is what newest-first is measured on.</summary>
+        protected virtual DateTime ListedAt(Collectible item) => item.acquiredAt;
+
+        /// <summary>The noun for the opening line's count ("bottles", "pair of panties").</summary>
+        protected abstract string HoldingNoun(int count);
+
+        /// <summary>This section's items matching the optional filters, newest first.</summary>
+        public List<Collectible> Items(Profile profile, string substanceFilter = null, string subjectFilter = null)
+        {
+            if (profile?.collectibles == null) return new List<Collectible>();
+            return profile.collectibles
+                .Where(Holds)
+                .Where(c => CollectionInventory.MatchesSubject(c, subjectFilter))
+                .Where(c => string.IsNullOrEmpty(substanceFilter)
+                    || string.Equals(SubstanceOf(c), substanceFilter, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(ListedAt)
+                .ThenByDescending(c => c.serial)
+                .ToList();
+        }
+
         /// <summary>
         /// This section's holdings summary and rows for one resident under one filter. Returns an
         /// empty result rather than null when nothing matches, so the caller can concatenate
         /// without checking.
         /// </summary>
-        public abstract CollectionSectionResult Build(
-            IChateauDatabase database, Profile profile, CollectionFilter filter);
+        public CollectionSectionResult Build(IChateauDatabase database, Profile profile, CollectionFilter filter)
+        {
+            var result = new CollectionSectionResult();
+            if (filter == null) filter = new CollectionFilter();
+            if (!MatchesTypeFilter(filter)) return result;
+
+            List<Collectible> items = Items(profile, filter.Substance, filter.Subject);
+            if (items.Count == 0) return result;
+
+            var eicons = CollectionInventory.NewEiconCache();
+            // GroupBy keeps first-seen order, so newest-first items give newest-first rows.
+            foreach (var group in items.GroupBy(i => new
+                { Lead = Lead(i) ?? "", Subject = i.subjectName ?? "", Detail = Detail(i) ?? "" }))
+            {
+                result.Rows.Add(BuildRow(database, group.First(), group.Select(i => i.serial), eicons));
+            }
+
+            result.Holdings.Add(ReadoutText.Num(items.Count) + " " + HoldingNoun(items.Count));
+            return result;
+        }
+
+        private string BuildRow(IChateauDatabase database, Collectible item, IEnumerable<int> serials,
+            Dictionary<string, string> eicons)
+        {
+            string lead = Lead(item);
+            string detail = Detail(item);
+            string subject = CollectionInventory.SubjectText(database, item.subjectName);
+            // The icon belongs to the source, and sits outside the label: an eicon has no
+            // business under the underline.
+            string eicon = CollectionInventory.SubjectEicon(database, item.subjectName, item.EiconVerbKey, eicons);
+
+            string row = string.IsNullOrEmpty(lead)
+                ? ReadoutText.Label(subject)
+                : ReadoutText.Label(lead) + " from " + subject;
+            if (!string.IsNullOrEmpty(eicon)) row += " " + eicon;
+            if (!string.IsNullOrEmpty(detail)) row += ", " + detail;
+
+            return row + ReadoutText.InlineSeparator
+                + CollectionInventory.FormatSerials(serials, ChateauCurrency.SerialDisplayCap);
+        }
+
+        // -------------------------------------------------------------------
+        // Counts, for !bank and !dossier
+        // -------------------------------------------------------------------
 
         /// <summary>
-        /// This type's counts for its own line in <c>!bank</c>, one cell per count and empty when
-        /// the resident holds none. The line's header already names the type, so cells carry only
-        /// what the header doesn't ("[b]7[/b] full", "[b]3[/b] pairs"). Counts only: <c>!bank</c>
-        /// can be read by other residents, and whose items these are isn't their business.
+        /// How many of these a resident holds. Counts only: <c>!bank</c> and <c>!dossier</c> can be
+        /// read by other residents, and whose items these are isn't their business.
         /// </summary>
-        public abstract List<string> TallyCells(Profile profile);
+        public int Count(Profile profile)
+        {
+            return Items(profile).Count;
+        }
+
+        /// <summary>
+        /// This type's cell in the public dossier, or empty when the resident holds none. May say
+        /// what the items are but never whose.
+        /// </summary>
+        public string DossierCell(Profile profile)
+        {
+            List<Collectible> items = Items(profile);
+            if (items.Count == 0) return string.Empty;
+            string breakdown = DossierBreakdown(items);
+            return ReadoutText.Row(Header, ReadoutText.Num(items.Count)
+                + (string.IsNullOrEmpty(breakdown) ? "" : " (" + breakdown + ")"));
+        }
+
+        /// <summary>What the count is made of ("2 Milk, 1 Cum"), or null when there is nothing to add.</summary>
+        protected virtual string DossierBreakdown(List<Collectible> items) => null;
 
         /// <summary>Whether a type filter (if any) names this section.</summary>
         public bool MatchesTypeFilter(CollectionFilter filter)
@@ -177,22 +280,22 @@ namespace FChatDicebot
 
         /// <summary>
         /// How an item of this type plausibly left the payer's hands during the consent gap, as a
-        /// past participle phrase ("sold or enjoyed"). Per-type for the same reason: the Chateau
-        /// will not buy panties and nobody drinks them, so the bottle story doesn't transfer.
+        /// past participle phrase ("enjoyed or passed along"). Per-type because nobody drinks a
+        /// pair of panties.
         /// </summary>
         public abstract string TransferGoneReason { get; }
 
         /// <summary>
-        /// Items of this type eligible for an unfiltered <c>!pay … {amount} {token}</c>, newest
-        /// first. Per-type because "which of these would someone mean by 'three'" is a type's own
-        /// question: a bottle has to still have something in it, and a pair of panties has no
-        /// equivalent condition.
+        /// Items eligible for an unfiltered <c>!pay … {amount} {token}</c>, newest first: whatever
+        /// this section lists. Someone asking for "3 bottles" means three with something in them,
+        /// and full bottles are what the Bottles section holds.
         ///
-        /// Named serials do <b>not</b> come through here — naming a number is the friction that
-        /// buys the right to move something this wouldn't offer, which is how a numbered empty
-        /// still changes hands.
+        /// Named serials do <b>not</b> come through here — see <see cref="AcceptsNamed"/>.
         /// </summary>
-        public abstract List<Collectible> TransferCandidates(Profile profile, string substanceFilter);
+        public List<Collectible> TransferCandidates(Profile profile, string substanceFilter)
+        {
+            return Items(profile, substanceFilter).Where(i => i.IsTransferable).ToList();
+        }
 
         /// <summary>
         /// Player-facing summary of a parcel of this type changing hands, for the consent prompt.

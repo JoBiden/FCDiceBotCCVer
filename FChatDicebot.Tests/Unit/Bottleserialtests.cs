@@ -72,25 +72,8 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
-        public void SoldSerials_AreRetiredNotReissued()
-        {
-            var profile = new ProfileBuilder()
-                .WithMilkBottle(BottleInventoryTests.NewBottle(1, "cum", "Bob", hour: 1))
-                .Build();
-
-            ChateauSell.SellBottles(profile, null, null, 1);
-
-            // The bottle went to the Chateau, so its number leaves the collection entirely.
-            Assert.Empty(profile.collectibles);
-            // And the counter keeps climbing rather than handing #1 back out.
-            _database.ClaimCollectibleSerials(1);
-            Assert.True(_database.ClaimCollectibleSerials(1) > 1);
-        }
-
-        [Fact]
         public void DrunkSerials_StayInTheCollection()
         {
-            // The counterpart to the sell case: drinking keeps the number, selling loses it.
             var bottle = BottleInventoryTests.NewBottle(7, "cum", "Bob", hour: 1);
             var profile = new ProfileBuilder().WithMilkBottle(bottle).Build();
 

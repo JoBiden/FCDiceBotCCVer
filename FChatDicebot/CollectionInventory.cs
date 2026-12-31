@@ -67,21 +67,6 @@ namespace FChatDicebot
         }
 
         /// <summary>
-        /// One type's items, optionally narrowed to a single subject, newest first. The ordering
-        /// is the collection-wide contract <see cref="BottleInventory.SelectFull"/> already
-        /// follows, stated once here so a type that needs no filtering of its own inherits it
-        /// rather than re-deriving it.
-        /// </summary>
-        public static List<T> Select<T>(Profile profile, string subjectFilter) where T : Collectible
-        {
-            return OfType<T>(profile)
-                .Where(c => c != null && MatchesSubject(c, subjectFilter))
-                .OrderByDescending(c => c.acquiredAt)
-                .ThenByDescending(c => c.serial)
-                .ToList();
-        }
-
-        /// <summary>
         /// Whether an item came from this subject. A null or empty filter means "any", which is
         /// what lets every caller pass its optional filter straight through.
         /// </summary>

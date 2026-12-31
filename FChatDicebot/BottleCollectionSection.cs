@@ -7,14 +7,9 @@ using System.Linq;
 namespace FChatDicebot
 {
     /// <summary>
-    /// The bottle half of <c>!collection</c>: full bottles collapsed into one row per
-    /// substance/donor/tag with their serials and sell price, then the numbered empties.
-    ///
-    /// <para>
-    /// The ordering is the same newest-first contract <see cref="BottleInventory"/> serves to
-    /// <c>!sell</c> and <c>!drink</c>, which is what makes the top row of this section exactly
-    /// what an unfiltered <c>!sell</c> or <c>!drink</c> acts on next.
-    /// </para>
+    /// Full bottles, one row per substance, donor and corruption tag. The order is the one
+    /// <see cref="BottleInventory.SelectFull"/> serves to <c>!drink</c>, so the top row is what an
+    /// unfiltered <c>!drink</c> opens next.
     /// </summary>
     public class BottleCollectionSection : CollectionSection
     {
@@ -27,7 +22,7 @@ namespace FChatDicebot
 
         public override string TransferNoun => "bottles";
         public override string TransferGiveFlavor => "Is that a vintage?";
-        public override string TransferGoneReason => "sold or enjoyed";
+        public override string TransferGoneReason => "enjoyed or passed along";
 
         /// <summary>
         /// Shared with <c>!drink</c> so the two commands describe an untouched bottle collection
@@ -38,77 +33,43 @@ namespace FChatDicebot
 
         public override string EmptyText => NoBottlesText;
 
-        public override CollectionSectionResult Build(
-            IChateauDatabase database, Profile profile, CollectionFilter filter)
+        public override bool Holds(Collectible item)
         {
-            var result = new CollectionSectionResult();
-            if (filter == null) filter = new CollectionFilter();
-            if (!MatchesTypeFilter(filter)) return result;
-
-            var full = BottleInventory.SelectFull(profile, filter.Substance, filter.Subject);
-            var empties = BottleInventory.SelectEmpty(profile, filter.Substance, filter.Subject);
-            if (full.Count == 0 && empties.Count == 0) return result;
-
-            int totalValue = 0;
-            var donorEicons = CollectionInventory.NewEiconCache();
-            foreach (var group in BottleInventory.Group(full))
-            {
-                int pricePer = ChateauCurrency.GetSellPricePerBottle(group.Substance, group.CorruptionTag);
-                totalValue += pricePer * group.Count;
-                result.Rows.Add(BuildGroupLine(database, group, pricePer, donorEicons));
-            }
-
-            if (empties.Count > 0)
-            {
-                // An empty is a keepsake rather than a holding, so it sits as its own row under
-                // the bottles rather than earning a section of its own the way it did when
-                // bottles were the whole readout.
-                result.Rows.Add(ReadoutText.Row("Empties", CollectionInventory.FormatSerials(
-                    empties.Select(b => b.serial), ChateauCurrency.SerialDisplayCap)));
-            }
-
-            if (full.Count > 0)
-            {
-                result.Holdings.Add(ReadoutText.Num(full.Count) + " bottle" + (full.Count == 1 ? "" : "s"));
-            }
-            if (empties.Count > 0)
-            {
-                result.Holdings.Add(ReadoutText.Num(empties.Count) + " empt" + (empties.Count == 1 ? "y" : "ies"));
-            }
-
-            // Only worth saying when there is something the Chateau would actually buy: a
-            // resident holding nothing but empties is being told about a sale of zero.
-            if (full.Count > 0)
-            {
-                result.Footer = "That's " + ReadoutText.Num(totalValue) + " " + ChateauCurrency.SellPayoutCurrency
-                    + " if you choose to !sell the lot to the Chateau on the cheap, but someone might be"
-                    + " willing to let you !pay them with a few bottles... or you could always have a !drink.";
-            }
-
-            return result;
-        }
-
-        public override List<string> TallyCells(Profile profile)
-        {
-            var cells = new List<string>();
-            var bottles = CollectionInventory.OfType<MilkBottle>(profile);
-            int empty = bottles.Count(b => b.IsEmpty);
-            int full = bottles.Count - empty;
-            if (full > 0) cells.Add(ReadoutText.Num(full) + " full");
-            if (empty > 0) cells.Add(ReadoutText.Num(empty) + " empty");
-            return cells;
+            return item is MilkBottle bottle && !bottle.IsEmpty;
         }
 
         /// <summary>
-        /// Full bottles only. Someone asking for "3 bottles" means three with something in them,
-        /// and the friction of naming a number is the right price for moving an empty.
+        /// Any bottle, full or empty. An empty is still a bottle to whoever names its number, and
+        /// the consent prompt says it has been emptied.
         /// </summary>
-        public override List<Collectible> TransferCandidates(Profile profile, string substanceFilter)
+        public override bool AcceptsNamed(Collectible item)
         {
-            return BottleInventory.SelectFull(profile, substanceFilter, null)
-                .Where(b => b.IsTransferable)
-                .Cast<Collectible>()
-                .ToList();
+            return item is MilkBottle;
+        }
+
+        protected override string HoldingNoun(int count) => count == 1 ? "bottle" : "bottles";
+
+        protected override string SubstanceOf(Collectible item) => ((MilkBottle)item).substance;
+
+        protected override string Lead(Collectible item)
+        {
+            return ReadoutText.CapitalizePastTags(Utils.SubstanceToText(((MilkBottle)item).substance));
+        }
+
+        protected override string Detail(Collectible item)
+        {
+            switch (((MilkBottle)item).corruptionTag)
+            {
+                case ChateauCurrency.CorruptTag: return "[b]corrupt[/b]";
+                case ChateauCurrency.PurifiedTag: return "[b]pure[/b]";
+                default: return null;
+            }
+        }
+
+        protected override string DossierBreakdown(List<Collectible> items)
+        {
+            return string.Join(", ", BottleInventory.CountsBySubstance(items.Cast<MilkBottle>())
+                .Select(kv => kv.Value + " " + ReadoutText.CapitalizePastTags(Utils.SubstanceToText(kv.Key))));
         }
 
         /// <summary>
@@ -152,31 +113,41 @@ namespace FChatDicebot
             }
             return described;
         }
+    }
 
-        private static string BuildGroupLine(IChateauDatabase database, BottleInventory.BottleGroup group,
-            int pricePer, Dictionary<string, string> donorEicons)
+    /// <summary>
+    /// Bottles that have been drunk, listed most recently emptied first. The same stored type as a
+    /// full bottle, so everything but the wording and which half it holds is inherited.
+    /// </summary>
+    public class EmptyBottleCollectionSection : BottleCollectionSection
+    {
+        public override string Header => "Empties";
+        public override string FilterToken => "empties";
+        public override string[] Keywords => new[] { "empties", "empty" };
+
+        public override string TransferNoun => "empties";
+        public override string TransferGoneReason => "passed along to someone else";
+
+        public override string EmptyText =>
+            "No empties yet. Go !drink one of your bottles and the empty will stay in your collection.";
+
+        public override bool Holds(Collectible item)
         {
-            // Substance is the row's label, so it takes [u] like every other labelled row;
-            // corrupt/pure stay bold because they're a state flag, not a heading. The donor's own
-            // milk icon follows their name: the bottle is theirs, and that is the icon they chose
-            // for it.
-            string line = ReadoutText.Label(ReadoutText.CapitalizePastTags(Utils.SubstanceToText(group.Substance))) + " from "
-                + CollectionInventory.SubjectTextWithEicon(database, group.SourceName, MilkBottle.EiconVerb, donorEicons);
-
-            if (group.CorruptionTag == ChateauCurrency.CorruptTag)
-            {
-                line += ", [b]corrupt[/b]";
-            }
-            else if (group.CorruptionTag == ChateauCurrency.PurifiedTag)
-            {
-                line += ", [b]pure[/b]";
-            }
-
-            line += ReadoutText.InlineSeparator
-                + CollectionInventory.FormatSerials(group.Serials, ChateauCurrency.SerialDisplayCap)
-                + ReadoutText.InlineSeparator
-                + ReadoutText.Num(pricePer) + " " + ChateauCurrency.SellPayoutCurrency + " each";
-            return line;
+            return item is MilkBottle bottle && bottle.IsEmpty;
         }
+
+        public override bool AcceptsNamed(Collectible item)
+        {
+            return Holds(item);
+        }
+
+        protected override string HoldingNoun(int count) => count == 1 ? "empty" : "empties";
+
+        protected override DateTime ListedAt(Collectible item)
+        {
+            return ((MilkBottle)item).emptiedAt ?? item.acquiredAt;
+        }
+
+        protected override string DossierBreakdown(List<Collectible> items) => null;
     }
 }

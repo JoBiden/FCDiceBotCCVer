@@ -113,31 +113,18 @@ namespace FChatDicebot.InteractionProcessors
         /// <c>!milk</c> refused because of an earlier drink doesn't claim a milking that never
         /// happened. Centralized so the command pre-checks and the consent-time rechecks can't
         /// drift.
-        ///
-        /// Pass <paramref name="isSelf"/> for the self-milk shortcut so the message reads
-        /// "yourself" rather than the awkward "already milked &lt;your own display name&gt;".
         /// </summary>
-        public static string LockMessage(DrawVerb heldBy, string sourceDisplayOrName, bool isSelf = false)
+        public static string LockMessage(DrawVerb heldBy, string sourceDisplayOrName)
         {
             DateTime now = DateTime.UtcNow;
             string untilReset = Utils.GetTimeSpanPrint(now.Date.AddDays(1) - now);
 
             if (heldBy == DrawVerb.DrinkFrom)
             {
-                if (isSelf)
-                {
-                    return "You've already drunk from yourself today. You can drink from yourself again in "
-                        + untilReset + ".";
-                }
                 return "You've already drunk from " + sourceDisplayOrName
                     + " today. You can drink from them again in " + untilReset + ".";
             }
 
-            if (isSelf)
-            {
-                return "You've already milked yourself today. You can milk yourself again in "
-                    + untilReset + ".";
-            }
             return "You've already milked " + sourceDisplayOrName
                 + " today. You can milk them again in " + untilReset + ".";
         }

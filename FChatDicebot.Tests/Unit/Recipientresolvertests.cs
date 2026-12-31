@@ -113,7 +113,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void Resolve_WithNameAfterOtherArguments_SplicesInPlace()
         {
-            // !sell 5 milk bob smith
+            // !pay 5 milk bob smith
             var result = RecipientResolver.Resolve(
                 Terms("5", "milk", "bob", "smith"),
                 new[] { "milk" },
@@ -300,7 +300,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void Resolve_WithNoLeftoverWords_ReportsNothingUnresolved()
         {
-            // "!dossier" on its own, or "!sell 5 milk" — no name was attempted.
+            // "!dossier" on its own, or "!pay 5 milk" — no name was attempted.
             var result = RecipientResolver.Resolve(Terms("5", "milk"), new[] { "milk" }, Roster("Bob Smith"));
 
             Assert.Null(result.UnresolvedText);

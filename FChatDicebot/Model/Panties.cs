@@ -11,8 +11,7 @@ namespace FChatDicebot.Model
     /// name, the acquisition time, the listing, the transfer, the privacy rule — comes from the
     /// base class. That is the whole argument for having promoted bottles into a framework.
     ///
-    /// Unlike a bottle, panties are a keepsake rather than a commodity: the Chateau will not buy
-    /// them back, so they can be given away but never sold.
+    /// Panties change hands between residents or not at all.
     /// </summary>
     public class Panties : Collectible
     {
@@ -27,11 +26,5 @@ namespace FChatDicebot.Model
         [BsonIgnore]
         public override string EiconVerbKey => EiconVerb;
 
-        /// <summary>
-        /// The Chateau doesn't deal in these. They change hands between residents or not at all,
-        /// which is what makes holding someone's pair mean something.
-        /// </summary>
-        [BsonIgnore]
-        public override bool IsSellable => false;
     }
 }

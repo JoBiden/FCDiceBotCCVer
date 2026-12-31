@@ -8,12 +8,12 @@ using Xunit;
 namespace FChatDicebot.Tests.Unit
 {
     /// <summary>
-    /// Tests for BottleInventory — the shared selection and grouping that !sell, !drink,
+    /// Tests for BottleInventory — the shared selection and grouping that !drink,
     /// !bottles and bottle transfer all read from. Pure functions over a Profile, so no
     /// database fixture is needed.
     ///
     /// The two contracts under test: newest-first ordering (so what !bottles shows at the top
-    /// is what !sell and !drink act on next), and empties never appearing in an implicit
+    /// is what !drink acts on next), and empties never appearing in an implicit
     /// selection.
     /// </summary>
     public class BottleInventoryTests
@@ -54,21 +54,6 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.Single(full);
             Assert.Equal(1, full[0].serial);
-        }
-
-        [Fact]
-        public void SelectEmpty_ReturnsOnlyEmpties()
-        {
-            var profile = new ProfileBuilder()
-                .WithMilkBottle(NewBottle(1, "cum", "Bob", hour: 1))
-                .WithMilkBottle(Emptied(NewBottle(2, "cum", "Bob", hour: 2)))
-                .WithMilkBottle(Emptied(NewBottle(3, "milk", "Alice", hour: 3)))
-                .Build();
-
-            var empties = BottleInventory.SelectEmpty(profile, null, null);
-
-            Assert.Equal(2, empties.Count);
-            Assert.DoesNotContain(empties, b => b.serial == 1);
         }
 
         [Fact]

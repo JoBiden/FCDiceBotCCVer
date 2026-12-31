@@ -61,7 +61,7 @@ If you add a new interaction whose past/present/future form isn't a regular `-ed
 
 | Tag | Use case | Example |
 |-----|----------|---------|
-| `[b]…[/b]` | Seriousness warnings; key numbers in payouts; one-word labels like `[b]corrupt[/b]`/`[b]pure[/b]`/`[b]thick[/b]` | "sold … for [b]7 copper[/b]" |
+| `[b]…[/b]` | Seriousness warnings; key numbers in payouts; one-word labels like `[b]corrupt[/b]`/`[b]pure[/b]`/`[b]thick[/b]` | "you're holding [b]7[/b] bottles" |
 | `[i]…[/i]` | Concept words on first mention | "others will be allowed to [i]Interact[/i] with you" |
 | `[s]…[/s]` | Strikethrough old name after rename | `[s]oldname[/s] newname` |
 | `[eicon]…[/eicon]` | Special-case flourishes, mostly Queen Contract reactions; appended at the end of a message | `message += "[eicon]qckiss[/eicon]"` |

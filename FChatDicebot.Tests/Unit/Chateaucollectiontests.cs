@@ -47,7 +47,7 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
-        public void BuildCollectionText_ShowsCountSerialsAndPrice()
+        public void BuildCollectionText_ShowsCountAndSerials()
         {
             var profile = new ProfileBuilder()
                 .WithMilkBottle(Bottle(11, "cum", "Bob", hour: 2))
@@ -58,7 +58,6 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.Contains("[b]2[/b] bottles", text);
             Assert.Contains("#11, #12", text);
-            Assert.Contains(ReadoutText.Num(ChateauCurrency.StandardBottlePrice) + " " + ChateauCurrency.SellPayoutCurrency + " each", text);
         }
 
         [Fact]
@@ -72,19 +71,20 @@ namespace FChatDicebot.Tests.Unit
             Assert.Contains("Bobby", Build(profile));
         }
 
-        [Fact]
-        public void BuildCollectionText_TotalValueCountsFullBottlesOnly()
+        [Theory]
+        [InlineData("bottles", "#11", "#12")]
+        [InlineData("empties", "#12", "#11")]
+        public void BuildCollectionText_FullAndEmptyFilterSeparately(string token, string shown, string hidden)
         {
             var profile = new ProfileBuilder()
                 .WithMilkBottle(Bottle(11, "cum", "Bob", hour: 2))
                 .WithMilkBottle(Emptied(Bottle(12, "cum", "Bob", hour: 1)))
                 .Build();
 
-            string text = Build(profile);
+            string text = Build(profile, new CollectionFilter { TypeToken = token });
 
-            Assert.Contains("[b]1[/b] bottle", text);
-            Assert.Contains(ReadoutText.Num(ChateauCurrency.StandardBottlePrice) + " "
-                + ChateauCurrency.SellPayoutCurrency + " if you choose to !sell", text);
+            Assert.Contains(shown, text);
+            Assert.DoesNotContain(hidden, text);
         }
 
         [Fact]
@@ -102,29 +102,21 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
-        public void BuildCollectionText_OnlyEmpties_OffersNoSale()
-        {
-            // Nothing the Chateau would buy, so quoting a price of zero would be noise.
-            var profile = new ProfileBuilder()
-                .WithMilkBottle(Emptied(Bottle(12, "cum", "Bob", hour: 1)))
-                .Build();
-
-            Assert.DoesNotContain("!sell", Build(profile));
-        }
-
-        [Fact]
-        public void BuildCollectionText_ListsEmptiesUnderTheBottles()
+        public void BuildCollectionText_EmptiesGetTheirOwnSectionWithTheSameRow()
         {
             var profile = new ProfileBuilder()
                 .WithMilkBottle(Bottle(11, "cum", "Bob", hour: 2))
-                .WithMilkBottle(Emptied(Bottle(12, "cum", "Bob", hour: 1)))
+                .WithMilkBottle(Emptied(Bottle(12, "milk", "Bob", hour: 1, tag: ChateauCurrency.CorruptTag)))
                 .Build();
 
-            Assert.Contains(ReadoutText.Row("Empties", "#12"), Build(profile));
+            string text = Build(profile);
+
+            Assert.True(text.IndexOf("Bottles:", StringComparison.Ordinal) < text.IndexOf("Empties:", StringComparison.Ordinal));
+            Assert.Contains(ReadoutText.Label("Milk") + " from Bobby, [b]corrupt[/b]" + ReadoutText.InlineSeparator + "#12", text);
         }
 
         [Fact]
-        public void BuildCollectionText_NoEmpties_OmitsTheEmptiesRow()
+        public void BuildCollectionText_NoEmpties_OmitsTheEmptiesSection()
         {
             var profile = new ProfileBuilder()
                 .WithMilkBottle(Bottle(11, "cum", "Bob", hour: 1))
@@ -159,9 +151,9 @@ namespace FChatDicebot.Tests.Unit
             string text = Build(profile);
 
             // Three separate milkings collapse into one readable line.
-            // Title, holdings line, section header, the one group row, footer.
+            // Title, holdings line, section header, the one group row.
             Assert.Contains("#11, #12, #13", text);
-            Assert.Equal(5, text.Split('\n').Length);
+            Assert.Equal(4, text.Split('\n').Length);
         }
 
         // -------------------------------------------------------------------
@@ -194,22 +186,6 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.Contains("[b]2[/b] pairs of panties", text);
             Assert.Contains("#43, #44", text);
-        }
-
-        [Fact]
-        public void BuildCollectionText_PantiesAreNotOfferedToTheChateau()
-        {
-            var profile = new ProfileBuilder()
-                .WithCollectible(Pair(43, "Bob", hour: 1))
-                .Build();
-
-            string text = Build(profile);
-
-            Assert.Contains("won't buy panties", text);
-            Assert.DoesNotContain("if you choose to !sell", text);
-            // Not sellable, but transferable — and !pay really does move them now, which it
-            // didn't when panties first shipped.
-            Assert.Contains("!pay", text);
         }
 
         // -------------------------------------------------------------------
@@ -339,6 +315,7 @@ namespace FChatDicebot.Tests.Unit
 
         [Theory]
         [InlineData("bottles", "bottles")]
+        [InlineData("empties", "empties")]
         [InlineData("panties", "panties")]
         [InlineData("cum", null)]
         [InlineData("bobby", null)]
@@ -381,8 +358,9 @@ namespace FChatDicebot.Tests.Unit
             string lines = ChateauBank.BuildCollectionLines(profile, ownAccount: true);
 
             Assert.Equal(
-                "[b][color=brown]Bottles:[/color][/b] [b]1[/b] full   [b]1[/b] empty\n"
-                + "[sub]Use !collection to look them over, or !sell to trade in your bottles.[/sub]", lines);
+                "[b][color=brown]Bottles:[/color][/b] [b]1[/b]\n"
+                + "[b][color=brown]Empties:[/color][/b] [b]1[/b]\n"
+                + "[sub]Use !collection to look them over.[/sub]", lines);
         }
 
         [Fact]
@@ -396,18 +374,18 @@ namespace FChatDicebot.Tests.Unit
 
             // Someone else's account: counts only, no pointer at commands that act on your own.
             Assert.Equal(
-                "[b][color=brown]Bottles:[/color][/b] [b]1[/b] full\n"
-                + "[b][color=brown]Panties:[/color][/b] [b]2[/b] pairs",
+                "[b][color=brown]Bottles:[/color][/b] [b]1[/b]\n"
+                + "[b][color=brown]Panties:[/color][/b] [b]2[/b]",
                 ChateauBank.BuildCollectionLines(profile, ownAccount: false));
         }
 
         [Fact]
-        public void BuildCollectionLines_OnlyPanties_ShowsThemWithoutSuggestingSell()
+        public void BuildCollectionLines_OnlyPanties_ShowsThem()
         {
             var profile = new ProfileBuilder().WithCollectible(Pair(12, "Bob", hour: 1)).Build();
 
             Assert.Equal(
-                "[b][color=brown]Panties:[/color][/b] [b]1[/b] pair\n"
+                "[b][color=brown]Panties:[/color][/b] [b]1[/b]\n"
                 + "[sub]Use !collection to look them over.[/sub]",
                 ChateauBank.BuildCollectionLines(profile, ownAccount: true));
         }

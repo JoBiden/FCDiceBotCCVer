@@ -162,25 +162,12 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         // -------------------------------------------------------------------
 
         [Fact]
-        public void Panties_AreTransferableButNotSellable()
+        public void Panties_AreTransferable()
         {
             var pair = new Panties { serial = 1, subjectName = "Bob", acquiredAt = DateTime.UtcNow };
 
-            Assert.False(pair.IsSellable);
             Assert.True(pair.IsTransferable);
             Assert.Equal("pair of panties", pair.TypeLabel);
-        }
-
-        [Fact]
-        public void Sell_NeverTakesPanties_EvenWhenTheyAreAllYouHold()
-        {
-            _processor.ProcessInteraction(Pending("Alice", "Bob", PantiesProcessor.PantiesType));
-            Profile alice = _database.GetProfile("Alice");
-
-            var result = FChatDicebot.BotCommands.ChateauSell.SellBottles(alice, null, null, 5);
-
-            Assert.Equal(0, result.BottlesSold);
-            Assert.Single(PantiesOf(alice));
         }
 
         [Fact]

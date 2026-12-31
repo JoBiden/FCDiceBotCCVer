@@ -8,14 +8,11 @@ namespace FChatDicebot
     /// <summary>
     /// Bottle-specific selection and grouping over a Profile's collection.
     ///
-    /// <c>!sell</c>, <c>!drink</c>, <c>!collection</c>, and bottle transfer through <c>!pay</c> all
-    /// need identical answers to "which bottles does this filter mean, and in what order", so
-    /// the rules live here once. The ordering contract is <b>newest first</b>: what the top of
-    /// <c>!collection</c> shows is what an unfiltered <c>!sell</c> or <c>!drink</c> acts on next.
+    /// <c>!drink</c> and the parcel description in <c>!pay</c> read bottles through here. The ordering contract is <b>newest first</b>: what the top of
+    /// <c>!collection</c> shows is what an unfiltered <c>!drink</c> acts on next.
     ///
     /// Empties are excluded from every implicit selection. They are still in the collection and
-    /// still carry their serial, but they cannot be sold, cannot be drunk again, and only move
-    /// between residents when named by serial.
+    /// still carry their serial, but they cannot be drunk again.
     ///
     /// <para>
     /// Everything here reads <see cref="MilkBottle"/>'s own fields — <c>substance</c>,
@@ -36,16 +33,6 @@ namespace FChatDicebot
             return CollectionInventory.OfType<MilkBottle>(profile)
                 .Where(b => b != null && !b.IsEmpty && MatchesFilters(b, substanceFilter, sourceFilter))
                 .OrderByDescending(b => b.acquiredAt)
-                .ThenByDescending(b => b.serial)
-                .ToList();
-        }
-
-        /// <summary>Emptied bottles matching the optional filters, newest-emptied first.</summary>
-        public static List<MilkBottle> SelectEmpty(Profile profile, string substanceFilter, string sourceFilter)
-        {
-            return CollectionInventory.OfType<MilkBottle>(profile)
-                .Where(b => b != null && b.IsEmpty && MatchesFilters(b, substanceFilter, sourceFilter))
-                .OrderByDescending(b => b.emptiedAt ?? b.acquiredAt)
                 .ThenByDescending(b => b.serial)
                 .ToList();
         }

@@ -22,7 +22,7 @@ namespace FChatDicebot.BotCommands
             ShortDescription = "View the Chateau's full per-currency wealth across all residents";
             LongDescription = "List every currency in circulation, summed across every resident's account, sorted from most abundant to least. Currencies are not weighted against each other — raw counts only.";
             Usage = "!economics";
-            RelatedCommands = new string[] { "statistics", "bank", "work", "sell" };
+            RelatedCommands = new string[] { "statistics", "bank", "work" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = null;

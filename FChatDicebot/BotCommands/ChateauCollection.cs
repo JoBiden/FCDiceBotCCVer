@@ -9,7 +9,7 @@ namespace FChatDicebot.BotCommands
 {
     /// <summary>
     /// Private read-only view of everything the caller has collected — bottles with their
-    /// serials, donors, corruption tags and sell values, the panties they're keeping, and
+    /// serials, donors and corruption tags, the empties and panties they're keeping, and
     /// whatever type is added next.
     ///
     /// <para>
@@ -26,9 +26,8 @@ namespace FChatDicebot.BotCommands
     /// </para>
     ///
     /// <para>
-    /// Argument shape deliberately still mirrors <see cref="ChateauSell"/> so the two read as a
-    /// pair, and the ordering is the same newest-first contract, meaning the top bottle row here
-    /// is exactly what an unfiltered <c>!sell</c> or <c>!drink</c> will act on next.
+    /// Bottles are listed newest first, the same order <c>!drink</c> takes them in, so the top
+    /// bottle row here is exactly what an unfiltered <c>!drink</c> will act on next.
     /// </para>
     ///
     /// <para>
@@ -45,9 +44,9 @@ namespace FChatDicebot.BotCommands
             Aliases = new string[] { "bottles" };
             Category = "General";
             ShortDescription = "Look over everything you've collected.";
-            LongDescription = "Review everything in your personal collection. Each item carries its own number and the resident it came from: bottles also show whether they're corrupt or pure and what the Chateau would pay, and empties keep their number too, so your collection remembers everything you've ever drunk. Name a kind of item to see only that, or filter bottles by substance and by the resident they came from.";
+            LongDescription = "Review everything in your personal collection. Each item carries its own number and the resident it came from: bottles also show whether they're corrupt or pure, and empties keep all of that too, so your collection remembers everything you've ever drunk. Name a kind of item to see only that, or filter bottles by substance and by the resident they came from.";
             Usage = "!collection\nor\n!collection {kind}\nor\n!collection {substance}\nor\n!collection {substance} [noparse][user]NameInUserTag[/user][/noparse]";
-            RelatedCommands = new string[] { "milk", "panties", "sell", "drink", "pay", "bank" };
+            RelatedCommands = new string[] { "milk", "panties", "drink", "pay", "bank" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = "substance";
@@ -121,14 +120,6 @@ namespace FChatDicebot.BotCommands
                 // so repeating it beside a collapsed header would say it twice.
                 sb.Append(ReadoutText.LineSection(
                     block.Section.Header, ReadoutDomain.Economy, null, block.Result.Rows));
-            }
-
-            var footers = shown.Select(b => b.Result.Footer)
-                .Where(f => !string.IsNullOrEmpty(f))
-                .ToList();
-            if (footers.Count > 0)
-            {
-                sb.Append(string.Join("\n", footers.Select(ReadoutText.Footer)));
             }
 
             return sb.ToString().TrimEnd('\n');

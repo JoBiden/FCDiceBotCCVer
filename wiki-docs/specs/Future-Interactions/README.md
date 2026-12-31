@@ -22,7 +22,7 @@ The only shelved design doc is infrastructure that no active feature depends on:
 |------|--------|
 | [NPC-System](Infrastructure/NPC-System.md) | **Shelved.** Breed-and-Birth shipped without it and degrades gracefully (un-named offspring records). Pick this back up if a future feature needs persistent, named NPCs. |
 
-The shipped Tier 0 infra ([Status-Effect-Hook](../Infrastructure/Status-Effect-Hook.md) and the milk-inventory/bottle-currency portion of [Currency-and-Milk-Inventory](../Infrastructure/Currency-and-Milk-Inventory.md)) lives one level up in `specs/Infrastructure/`. The shared `PurgeCostType` / `PurgeCostApplier` infra now lives inside [Dose-and-Detox](../Dose-and-Detox.md) and is reused by `!detox`, `!purge`, and `!cleanse`.
+The shipped Tier 0 infra ([Status-Effect-Hook](../Infrastructure/Status-Effect-Hook.md) and the milk-inventory portion of [Currency-and-Milk-Inventory](../Infrastructure/Currency-and-Milk-Inventory.md)) lives one level up in `specs/Infrastructure/`. The shared `PurgeCostType` / `PurgeCostApplier` infra now lives inside [Dose-and-Detox](../Dose-and-Detox.md) and is reused by `!detox`, `!purge`, and `!cleanse`.
 
 ## Conventions all specs assume
 

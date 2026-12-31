@@ -68,16 +68,14 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         // -------------------------------------------------------------------
 
         [Fact]
-        public void ValidateInteraction_SelfTarget_ProcessorRejectsAsDefensiveGuard()
+        public void ValidateInteraction_SelfTarget_PointsAtSharingInstead()
         {
-            // Self-target is allowed *at the command layer* via the self-sale shortcut,
-            // which never enters the processor. The processor's validation still rejects
-            // it so a stray self-target Interaction can't sneak through downstream code.
             new ProfileBuilder().WithUserName("Alice").BuildAndSave(_database);
 
             var result = _processor.ValidateInteraction("Alice", "Alice", "cum");
 
             Assert.False(result.IsValid);
+            Assert.Equal(MilkProcessor.SelfTargetText, result.ErrorMessage);
         }
 
         [Fact]
@@ -513,18 +511,6 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             string message = MilkProcessor.DirectionLockMessage("Bob");
             Assert.Contains("already milked Bob today", message);
             Assert.Contains("milk them again in", message);
-            Assert.DoesNotContain("UTC", message);
-        }
-
-        [Fact]
-        public void DirectionLockMessage_SelfVariant_UsesYourselfWording()
-        {
-            // Self-milk shortcut shouldn't read "You've already milked <your name>" — it
-            // should say "yourself" both as the target and in the retry hint.
-            string message = MilkProcessor.DirectionLockMessage("Alice", isSelf: true);
-            Assert.Contains("already milked yourself today", message);
-            Assert.Contains("milk yourself again in", message);
-            Assert.DoesNotContain("Alice", message);
             Assert.DoesNotContain("UTC", message);
         }
 
