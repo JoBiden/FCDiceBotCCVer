@@ -20,6 +20,13 @@ namespace FChatDicebot.Model
         public ObjectId Id { get; set; }
         public string userName { get; set; }
         public string displayName { get; set; }
+
+        // True for one of the Chateau's own characters. An NPC is a registered profile like any
+        // other, with a real F-List profile behind it; this only marks who duties and events can
+        // hand out portraits of and items from.
+        [BsonIgnoreIfDefault]
+        public bool isNpc { get; set; }
+
         public Dictionary<string, int> counts { get; set; } = new Dictionary<string, int>();
         public Dictionary<string, string> characteristics { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, List<string>> lists { get; set; } = new Dictionary<string, List<string>>();
@@ -330,7 +337,14 @@ namespace FChatDicebot.Model
 
     public class Reward
     {
+        // One of these two. A collectible (a ChateauCollectible key) is always a single item, so
+        // min and max don't apply, and it is left out of the roll for a resident who holds one.
+        // It can name the NPC it comes from by their F-List profile.
         public string currency { get; set; }
+        [BsonIgnoreIfNull]
+        public string collectible { get; set; }
+        [BsonIgnoreIfNull]
+        public string npc { get; set; }
 
         public int weight { get; set; }
         public int min { get; set; }
@@ -415,10 +429,12 @@ namespace FChatDicebot.Model
 
     public class EventReward
     {
-        public string type { get; set; } // "currency" | "title" | "training" | "corruption" | "purity" | "invert" | "curse" | "none"
-        public string key { get; set; }  // currency name / title text / training skill / curse id (unused for corruption/purity/invert/none)
+        public string type { get; set; } // "currency" | "title" | "training" | "corruption" | "purity" | "invert" | "curse" | "collectible" | "none"
+        public string key { get; set; }  // currency name / title text / training skill / curse id / ChateauCollectible key (unused for corruption/purity/invert/none)
         public int min { get; set; }     // magnitude/amount low  (currency, training, corruption, purity)
         public int max { get; set; }     // magnitude/amount high
+        [BsonIgnoreIfNull]
+        public string npc { get; set; }  // collectible only: F-List profile of the NPC it comes from
     }
 
     public class Pledge

@@ -23,7 +23,8 @@ namespace FChatDicebot.Model
     /// which is why <c>scripts/backfill-collectibles.js</c> is mandatory rather than tidying.
     /// </para>
     /// </summary>
-    [BsonKnownTypes(typeof(MilkBottle), typeof(Panties))]
+    [BsonKnownTypes(typeof(MilkBottle), typeof(Panties), typeof(Bra), typeof(Socks), typeof(Shoes), typeof(Hat),
+        typeof(Portrait))]
     public abstract class Collectible
     {
         /// <summary>

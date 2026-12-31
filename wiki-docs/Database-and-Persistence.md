@@ -88,7 +88,7 @@ Conventions:
 
 #### Collectibles
 
-`Profile.collectibles` holds individually-identified items — the user-keyed counterpart to the fungible `currencies` dict. `Model/Collectible.cs` is the base (serial, `subjectName`, `acquiredAt`, `pastHolders`, `IsTransferable`); `Model/MilkBottle.cs` is the first type and `Model/Panties.cs` the second. Serials are drawn from one counter shared by every type, so serial #1 is the oldest *item* in the Chateau rather than the oldest bottle. `pastHolders` is absent until an item first changes hands through `!pay`; `CollectiblePayment.TryTransfer` then appends the resident parting with it, oldest first, and nothing displays it.
+`Profile.collectibles` holds individually-identified items — the user-keyed counterpart to the fungible `currencies` dict. `Model/Collectible.cs` is the base (serial, `subjectName`, `acquiredAt`, `pastHolders`, `IsTransferable`); `Model/MilkBottle.cs` is the bottle and `Model/Clothing.cs` holds one class per article of clothing; `Model/Portrait.cs` adds the sitter's species and outfit as display text. `subjectName` is `ChateauCollectible.OwnerName` for an item from the Chateau itself. Each element's stored `_t` is its class name, so a shipped class can't be renamed. Serials are drawn from one counter shared by every type, so serial #1 is the oldest *item* in the Chateau rather than the oldest bottle. `pastHolders` is absent until an item first changes hands through `!pay`; `CollectiblePayment.TryTransfer` then appends the resident parting with it, oldest first, and nothing displays it.
 
 Reading: `CollectionInventory` holds the type-agnostic selection (`OfType<T>`, `FindBySerial`, subject filtering and grouping, serial formatting); `BottleInventory` holds what only bottles have (substance, corruption tag, the full/empty split). Display splits the same way — `CollectionSections` lists one `CollectionSection` per kind (full and empty bottles are one stored type shown as two), and `!collection` prints the sections that had something to report.
 
@@ -174,7 +174,10 @@ used as a fallback. Model classes: `Duty`, `DutyResult`, `Reward`, `Conditional`
 `dutyResults` is a keyed subdocument (`Dictionary<string, DutyResult>` in code); its
 field order is the order choices are numbered in (`!w 1`, `!w 2`, ...). On completion
 ONE reward is rolled from `rewardList`, weighted by `weight`, for an amount between
-`min` and `max` inclusive; an empty `rewardList` is pure flavor.
+`min` and `max` inclusive; an empty `rewardList` is pure flavor. A reward can name a
+`collectible` instead of a `currency` (a `ChateauCollectible` key): one item, left out of
+the roll for a resident who already holds that kind, so such a choice also needs a
+currency. `BotCommands/Support/DutyRewardSupport.cs` does the roll.
 
 **Conditionals:** `conditional.type` is a three-letter kind prefix plus a lookup key,
 parsed by `BotCommands/Support/DutyConditionalSupport.cs`:

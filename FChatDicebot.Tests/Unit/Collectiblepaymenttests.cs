@@ -30,7 +30,7 @@ namespace FChatDicebot.Tests.Unit
         private readonly IChateauDatabase _database;
         private static readonly CollectionSection Bottles = new BottleCollectionSection();
         private static readonly CollectionSection Empties = new EmptyBottleCollectionSection();
-        private static readonly CollectionSection PantiesSection = new PantiesCollectionSection();
+        private static readonly CollectionSection PantiesSection = new ClothingCollectionSection(ClothingKind.Panties);
 
         public CollectiblePaymentTests(TestDatabaseFixture fixture)
         {

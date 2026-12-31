@@ -113,6 +113,9 @@ namespace FChatDicebot.Database
         void DeletePendingDuty(ObjectId dutyId);
 
         // Random Event Operations (read-only in-bot; seeded externally like Duties)
+        /// <summary>The Chateau's own characters: every profile marked <see cref="Profile.isNpc"/>.</summary>
+        List<Profile> GetNpcs();
+
         List<RandomEvent> GetRandomEvents();
         List<RandomEvent> GetRandomEventsByCategory(string category);
 

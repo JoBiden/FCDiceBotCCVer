@@ -26,7 +26,12 @@ namespace FChatDicebot
         {
             new BottleCollectionSection(),
             new EmptyBottleCollectionSection(),
-            new PantiesCollectionSection(),
+            new ClothingCollectionSection(ClothingKind.Panties),
+            new ClothingCollectionSection(ClothingKind.Bra),
+            new ClothingCollectionSection(ClothingKind.Socks),
+            new ClothingCollectionSection(ClothingKind.Shoes),
+            new ClothingCollectionSection(ClothingKind.Hat),
+            new PortraitCollectionSection(),
         };
 
         /// <summary>Every section, in print order.</summary>

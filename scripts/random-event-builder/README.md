@@ -61,7 +61,8 @@ as its own app. Re-run the copy above after changing the tool in the repo.
 | outcomes | Rolled by weight when the event resolves. `resultText` may use `{winners}`; rewards apply per winner. Add **conditions** to make an outcome apply only to certain winners — see below |
 
 Reward types: `currency`, `title`, `training`, `corruption`, `purity`, `invert`,
-`curse` (must be one of the engine's cataloged curses), `none` (pure flavor).
+`curse` (must be one of the engine's cataloged curses), `collectible` (one item, skipped for a winner who holds that kind, or that kind from the same NPC when it names one; a portrait with no NPC named is of a random one),
+`none` (pure flavor).
 Amounts are rolled between `min` and `max` per winner.
 
 `invert` mirrors the winner's whole signed corruption value (`value → -value`) — it
@@ -129,6 +130,7 @@ from the `Identifiers` collection.
 
 - **A running bot build older than `wordCategories` can't read an event that sets it**, and
   random events stop firing until that build is replaced. Update the bot before you use the field.
+- **A build older than `collectible` rewards** skips them without a word, so winners get nothing.
 - **Save writes to the live database.** The Export buttons (JSON / mongosh insert)
   are there if you'd rather stage an event elsewhere first.
 - Deleting asks for confirmation, but there is no undo.

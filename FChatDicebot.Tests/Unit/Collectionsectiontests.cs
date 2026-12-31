@@ -153,7 +153,7 @@ namespace FChatDicebot.Tests.Unit
             };
 
             Assert.Contains("1 bottle", new BottleCollectionSection().DescribeParcel(null, mixed));
-            Assert.Contains("1 pair of panties", new PantiesCollectionSection().DescribeParcel(null, mixed));
+            Assert.Contains("1 pair of panties", new ClothingCollectionSection(ClothingKind.Panties).DescribeParcel(null, mixed));
         }
 
         [Fact]
@@ -180,7 +180,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void ByKeywordIn_FindsTheTypeWordAnywhereInTheTerms()
         {
-            Assert.IsType<PantiesCollectionSection>(
+            Assert.IsType<ClothingCollectionSection>(
                 CollectionSections.ByKeywordIn(new[] { "[user]Bob[/user]", "panties", "#43" }));
             Assert.Null(CollectionSections.ByKeywordIn(new[] { "[user]Bob[/user]", "100", "gold" }));
             Assert.Null(CollectionSections.ByKeywordIn(null));
@@ -192,7 +192,7 @@ namespace FChatDicebot.Tests.Unit
             Assert.IsType<BottleCollectionSection>(CollectionSections.For(new MilkBottle()));
             Assert.IsType<EmptyBottleCollectionSection>(
                 CollectionSections.For(new MilkBottle { emptiedAt = DateTime.UtcNow }));
-            Assert.IsType<PantiesCollectionSection>(CollectionSections.For(new Panties()));
+            Assert.IsType<ClothingCollectionSection>(CollectionSections.For(new Panties()));
             Assert.Null(CollectionSections.For(null));
         }
 
@@ -227,6 +227,15 @@ namespace FChatDicebot.Tests.Unit
                 if (section is EmptyBottleCollectionSection) bottle.emptiedAt = DateTime.UtcNow;
             }
             return item;
+        }
+
+        [Theory]
+        [InlineData("3", "hats")]
+        [InlineData("3", "hat")]
+        [InlineData("hats", "#43")]
+        public void Hats_AreAnItemInAPayment_HoweverTheyAreNamed(params string[] terms)
+        {
+            Assert.Equal("hats", CollectiblePayment.SectionFor(terms).FilterToken);
         }
 
         [Fact]

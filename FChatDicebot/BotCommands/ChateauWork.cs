@@ -67,51 +67,11 @@ namespace FChatDicebot.BotCommands
                         DutyResult chosenResult = dutyInProgress.dutyResults[dutyChoice];
                         message += chosenResult.resultText + "\n\n";
 
-                        //pick a random currency reward based on weights
-                        int totalWeight = 0;
-                        foreach (KeyValuePair<string, Reward> rewardEntry in chosenResult.rewardList)
-                        {
-                            totalWeight += rewardEntry.Value.weight;
-                        }
-                        int randomWeightPick = random.Next(0, totalWeight);
-                        // Poverty curse: the rolled reward is shown for transparency, but no
-                        // currency is actually credited. Timer/job experience still apply
-                        // (the day's effort is still spent). See CurseProcessor.CatalogMap.
-                        bool hasPovertyCurse = CurseInstance.LoadAll(userProfile)
-                            .Any(c => string.Equals(c.Curse, "poverty", StringComparison.OrdinalIgnoreCase));
-                        // Capture the rolled reward so the employer kickback can be computed from it
-                        // after the loop, independently of the worker's own poverty curse (B6.3).
-                        int grantedRewardAmount = 0;
-                        string grantedRewardCurrency = null;
-                        foreach (KeyValuePair<string, Reward> rewardEntry in chosenResult.rewardList)
-                        {
-                            randomWeightPick -= rewardEntry.Value.weight;
-                            if (randomWeightPick <= 0)
-                            {
-                                //grant this reward
-                                int rewardAmount = random.Next(rewardEntry.Value.min, rewardEntry.Value.max + 1); //+1 because upper bound is exclusive
-                                grantedRewardAmount = rewardAmount;
-                                grantedRewardCurrency = rewardEntry.Value.currency;
-                                if (hasPovertyCurse)
-                                {
-                                    message += "You would have received [b]" + rewardAmount + " " + rewardEntry.Value.currency + "[/b], but your poverty curse makes it vanish in a poof of smoke before you can claim it.\n";
-                                }
-                                else
-                                {
-                                    message += "You received [b]" + rewardAmount + " " + rewardEntry.Value.currency + "[/b]!\n";
-                                    if (userProfile.currencies.ContainsKey(rewardEntry.Value.currency))
-                                    {
-                                        userProfile.currencies[rewardEntry.Value.currency] += rewardAmount;
-                                    }
-                                    else
-                                    {
-                                        userProfile.currencies.Add(rewardEntry.Value.currency, rewardAmount);
-                                    }
-                                }
-                                break;
-                            }
-                        }
-                        
+                        DutyRewardSupport.Payout payout = DutyRewardSupport.Grant(
+                            userProfile, chosenResult, random, () => MonDB.GetDatabase().ClaimCollectibleSerials(1),
+                            MonDB.getNpcs);
+                        message += payout.Message;
+
                         CoolDown workTimer = new CoolDown();
                         workTimer.timerEnd = DateTime.UtcNow.Date.AddDays(1);
                         if (userProfile.timers.ContainsKey("work"))
@@ -138,7 +98,7 @@ namespace FChatDicebot.BotCommands
                         // worker's reward. Computed from the rolled amount independently of the
                         // worker's poverty curse — only the cursed party is impacted (B6.3). The
                         // employer is never push-notified (TOS); they discover it via !business.
-                        if (grantedRewardAmount > 0
+                        if (payout.Amount > 0
                             && userProfile.characteristics.ContainsKey("employer")
                             && userProfile.characteristics["employer"] != characterName)
                         {
@@ -151,7 +111,7 @@ namespace FChatDicebot.BotCommands
                                     employerDisplayName = employerUserName;
 
                                 string kickbackLine = ApplyEmployerKickback(characterName, employerProfile,
-                                    employerDisplayName, grantedRewardAmount, grantedRewardCurrency);
+                                    employerDisplayName, payout.Amount, payout.Currency);
                                 if (!string.IsNullOrEmpty(kickbackLine))
                                 {
                                     MonDB.setProfile(employerUserName, employerProfile);

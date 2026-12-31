@@ -74,11 +74,17 @@ namespace FChatDicebot.InteractionProcessors
             var sourceDrink = new SourceDrinkProcessor();
             RegisterProcessor(sourceDrink);
             RegisterProcessor(SourceDrinkProcessor.ForceDrinkType, sourceDrink);
-            // PantiesProcessor backs both !panties and !givepanties — same instance under two
-            // type keys; the typed verb decides which side ends up holding the pair.
-            var panties = new PantiesProcessor();
-            RegisterProcessor(panties);
-            RegisterProcessor(PantiesProcessor.GivePantiesType, panties);
+            // One ClothingProcessor per article, each under its asking and offering verbs; the
+            // typed verb decides which side ends up holding it.
+            foreach (ClothingKind kind in ClothingKind.All)
+            {
+                var clothing = new ClothingProcessor(kind);
+                RegisterProcessor(clothing);
+                RegisterProcessor(kind.GiveVerb, clothing);
+            }
+            var portrait = new PortraitProcessor();
+            RegisterProcessor(portrait);
+            RegisterProcessor(PortraitProcessor.GiveVerb, portrait);
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());

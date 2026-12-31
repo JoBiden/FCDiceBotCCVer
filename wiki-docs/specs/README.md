@@ -13,7 +13,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 |------|------|---------|
 | [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md) | `IStatusEffectContributor` + registry + base-class helpers | Odorize, Corrupt, Break, Dose, Infest, Curse |
 | [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions.md) | `RoleSpec` + `InteractionProcessorBase.Roles` / `ResolveTypedVerb`; one processor, two verbs that swap who the interaction is about | Climax/Climaxfor, Drink-From-Source, future verb pairs |
-| [Collectibles](Infrastructure/Collectibles.md) | `Collectible` base + `Profile.collectibles` polymorphic storage, shared serial space, `CollectionInventory`, the migration + startup guard; `Panties` as the first non-bottle type; the cross-type `!collection` listing and `CollectiblePayment` transfer, both driven by per-type `CollectionSection`s | Milk, Bottle-Consumption-And-Transfer, Panties, future item types |
+| [Collectibles](Infrastructure/Collectibles.md) | `Collectible` base + `Profile.collectibles` polymorphic storage, shared serial space, `CollectionInventory`, the migration + startup guard; `Panties` as the first non-bottle type; the cross-type `!collection` listing and `CollectiblePayment` transfer, both driven by per-type `CollectionSection`s | Milk, Bottle-Consumption-And-Transfer, Clothing, future item types |
 | [Currency-and-Milk-Inventory](Infrastructure/Currency-and-Milk-Inventory.md) | `MilkBottle` model, the per-resident bottle store (now `Profile.collectibles` — see Collectibles), corruption-tag thresholds. Its `!sell` command and bottle side-currency have been removed | Milk, Bottle-Consumption-And-Transfer |
 | [Bottle-Consumption-And-Transfer](Bottle-Consumption-And-Transfer.md) | Bottle serial numbers + `BottleInventory` selection, persistent empties, `!bottles` (now `!collection` — see Collectibles), `!drink`, bottle transfer through `!pay`, `SelfCommandStatusEffects` | Milk |
 
@@ -29,7 +29,8 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 | Spec | Reversal | Depends on |
 |------|----------|------------|
 | [Milk](Milk.md) | none (drunk via `!drink`, passed on via `!pay`) | Currency-and-Milk-Inventory, Status-Effect-Hook |
-| [Panties](Infrastructure/Collectibles.md#panties--the-first-non-bottle-type) | none (passed on via `!pay`) | Collectibles, Invertible-Role-Interactions |
+| [Clothing](Clothing.md) | none (passed on via `!pay`) | Collectibles, Invertible-Role-Interactions |
+| [Portraits](Portraits.md) | none (passed on via `!pay`) | Collectibles, Clothing (`KeepsakeProcessor`), Invertible-Role-Interactions |
 | [Drink-From-Source](Drink-From-Source.md) | none (consumption, not a state change) | Bottle-Consumption-And-Transfer (`!drink` effect helpers), Milk (the draw lock), Dose-and-Detox, Status-Effect-Hook |
 
 ### Commitment
@@ -91,7 +92,7 @@ Designed but unshipped:
 | Spec | Status |
 |------|--------|
 | [Achievement-Titles](Future-Social/Achievement-Titles.md) | Planned. Title shapes beyond "one number crosses one threshold". |
-| [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) | **Shelved.** Breed-and-Birth shipped without it and degrades gracefully. |
+| [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) | **Shelved.** Covers named offspring; the authored cast shipped separately, see [Portraits](Portraits.md). Breed-and-Birth shipped without it and degrades gracefully. |
 
 See [`Future-Interactions/README.md`](Future-Interactions/README.md) and [`Future-Social/README.md`](Future-Social/README.md) for the full designs, organized by tier and dependency.
 

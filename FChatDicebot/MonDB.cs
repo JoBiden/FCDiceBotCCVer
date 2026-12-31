@@ -158,6 +158,11 @@ namespace FChatDicebot
             return GetDatabase().GetDutiesByCategory(category);
         }
 
+        internal static List<Profile> getNpcs()
+        {
+            return GetDatabase().GetNpcs();
+        }
+
         internal static List<RandomEvent> getRandomEvents()
         {
             return GetDatabase().GetRandomEvents();

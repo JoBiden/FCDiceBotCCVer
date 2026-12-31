@@ -271,7 +271,7 @@
 
 // ============================ state ============================
 
-var catalogs = { currencies: [], trainings: [], curses: [], wordsByCategory: {}, defaultWordCategory: 'monster', rewardTypes: [],
+var catalogs = { currencies: [], trainings: [], curses: [], collectibles: [], npcCollectibles: [], npcs: [], wordsByCategory: {}, defaultWordCategory: 'monster', rewardTypes: [],
                  conditionStats: [], conditionStatsNeedingKey: [] };
 var events = [];
 var current = null;        // working copy being edited
@@ -609,7 +609,7 @@ function rewardRow(outcome, r, ri) {
   kind.className = 'field kind';
   kind.innerHTML = '<label>Reward</label>';
   var sel = document.createElement('select');
-  ['currency', 'title', 'training', 'corruption', 'purity', 'invert', 'curse', 'none'].forEach(function (t) {
+  ['currency', 'title', 'training', 'corruption', 'purity', 'invert', 'curse', 'collectible', 'none'].forEach(function (t) {
     var op = document.createElement('option');
     op.value = t; op.textContent = t;
     if (r.type === t) op.selected = true;
@@ -619,7 +619,7 @@ function rewardRow(outcome, r, ri) {
   kind.appendChild(sel);
   row.appendChild(kind);
 
-  var usesKey = ['currency', 'title', 'training', 'curse'].indexOf(r.type) >= 0;
+  var usesKey = ['currency', 'title', 'training', 'curse', 'collectible'].indexOf(r.type) >= 0;
   var usesAmount = ['currency', 'training', 'corruption', 'purity'].indexOf(r.type) >= 0;
 
   if (usesKey) {
@@ -637,6 +637,7 @@ function rewardRow(outcome, r, ri) {
       // currency / training / curse all pick from a known catalog.
       var pool = r.type === 'currency' ? (catalogs.currencies || [])
                : r.type === 'training' ? (catalogs.trainings || [])
+               : r.type === 'collectible' ? (catalogs.collectibles || [])
                : (catalogs.curses || []);
       keyInput = document.createElement('select');
       var blank = document.createElement('option');
@@ -657,11 +658,14 @@ function rewardRow(outcome, r, ri) {
         keep.selected = true;
         keyInput.appendChild(keep);
       }
-      keyInput.onchange = function () { r.key = keyInput.value; refresh(); };
+      keyInput.onchange = function () { r.key = keyInput.value; if (r.type === 'collectible') renderOutcomes(); refresh(); };
     }
     keyField.appendChild(keyInput);
     row.appendChild(keyField);
   }
+
+  if (r.type === 'collectible' && r.key) row.appendChild(npcPicker(r.key, r, refresh));
+  if (r.type !== 'collectible') delete r.npc;
 
   if (usesAmount) {
     ['min', 'max'].forEach(function (bound) {
@@ -757,6 +761,35 @@ function sampleWinners(doc) {
   return [SAMPLE_WINNERS[0]];
 }
 
+// Mirrors ChateauCollectible.Drop.Noun. A random NPC previews as the first one.
+function collectibleNoun(key, npc) {
+  var ofNpc = (catalogs.npcCollectibles || []).indexOf(key) >= 0, npcs = catalogs.npcs || [];
+  var who = npcs.filter(function (n) { return n.userName === npc; })[0] || (ofNpc ? npcs[0] : null);
+  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : 'a ') + key
+    + (who ? (ofNpc ? ' of ' : ' from ') + who.name : '');
+}
+
+// Who a collectible comes from. Sets r.npc to an F-List profile name, or '' for the default.
+function npcPicker(key, r, onchange) {
+  var field = document.createElement('div');
+  field.className = 'field';
+  field.innerHTML = '<label>Whose</label>';
+  var sel = document.createElement('select');
+  var options = [{ userName: '', name: (catalogs.npcCollectibles || []).indexOf(key) >= 0 ? 'a random NPC' : 'Chateau Contract' }]
+    .concat(catalogs.npcs || []);
+  if (r.npc && !options.some(function (n) { return n.userName === r.npc; }))
+    options.push({ userName: r.npc, name: r.npc + ' (not in catalog)' });
+  options.forEach(function (n) {
+    var op = document.createElement('option');
+    op.value = n.userName; op.textContent = n.name;
+    if ((r.npc || '') === n.userName) op.selected = true;
+    sel.appendChild(op);
+  });
+  sel.onchange = function () { r.npc = sel.value; onchange(); };
+  field.appendChild(sel);
+  return field;
+}
+
 function rewardFragment(r) {
   var range = (r.min === r.max) ? String(r.max) : r.min + '–' + r.max;
   switch (r.type) {
@@ -766,6 +799,7 @@ function rewardFragment(r) {
     case 'corruption': return '[b]' + range + '[/b] corruption';
     case 'purity': return '[b]' + range + '[/b] purity';
     case 'curse': return 'the [b]' + r.key + '[/b] curse';
+    case 'collectible': return '[b]' + collectibleNoun(r.key, r.npc) + ' (#91)[/b]';
     default: return null; // "none": flavor only; "invert" is a predicate, see rewardPredicate
   }
 }
@@ -928,6 +962,8 @@ function renderWarnings(doc) {
   }
   if (doc.outcomes.some(function (o) { return (o.rewards || []).some(function (r) { return r.type === 'invert'; }); }))
     w.push('An "invert" reward mirrors the winner\'s whole signed corruption value and gets its own line (it is not "received" alongside the other rewards) — the preview uses ' + SAMPLE_CORRUPTION + ' as a stand-in. A winner sitting at exactly 0 has nothing to mirror and gets no line at all.');
+  if (doc.outcomes.some(function (o) { return (o.rewards || []).some(function (r) { return r.type === 'collectible'; }); }))
+    w.push('A winner who already holds a collectible of that kind (or of that kind from the same NPC) is not given another, and still gets the outcome\'s other rewards.');
   var ul = document.getElementById('warnings');
   ul.innerHTML = '';
   w.forEach(function (msg) {

@@ -1,24 +1,41 @@
 using FChatDicebot.BotCommands;
+using FChatDicebot.BotCommands.Base;
 using FChatDicebot.Model;
 using System;
 
 namespace FChatDicebot.InteractionProcessors.Involved
 {
     /// <summary>
-    /// Shared command-side wiring for <c>!panties</c> and <c>!givepanties</c>. Both parse
-    /// identically (a single <c>[user]</c> tag) and differ only in the verb typed, which decides
-    /// which side ends up holding the pair — so the parse, validation and consent dispatch all
-    /// live here.
+    /// Wiring shared by the asking and offering commands of every <see cref="KeepsakeProcessor"/>.
+    /// They parse identically (a single <c>[user]</c> tag) and differ only in the verb typed, which
+    /// decides which side ends up holding the item.
     ///
     /// Lives outside <c>FChatDicebot.BotCommands</c> so the reflection-based loader in
     /// <see cref="BotCommandController"/> doesn't try to <c>Activator.CreateInstance</c> it as a
     /// chat command. Mirrors the <see cref="SourceDrinkCommandSupport"/> pattern.
     ///
-    /// There is no self-target path: unlike a climax, a resident keeping their own panties isn't
-    /// an act, so both verbs require a target and the processor refuses a self-target outright.
+    /// There is no self-target path: both verbs require a target and the processor refuses a
+    /// self-target outright.
     /// </summary>
-    public static class PantiesCommandSupport
+    public static class KeepsakeCommandSupport
     {
+        /// <summary>
+        /// The metadata every such command shares. Each verb is still its own command class because
+        /// the command loader only takes direct subclasses of <see cref="ChatBotCommand"/>.
+        /// </summary>
+        public static void Describe(ChatBotCommand command, string verb, string otherVerb)
+        {
+            command.Aliases = new string[] { };
+            command.Category = "Involved Interaction";
+            command.Usage = "!" + verb + " [noparse][user]NameInUserTag[/user][/noparse]";
+            command.RelatedCommands = new string[] { otherVerb, "consent", "collection", "pay" };
+            command.IdentifierCategory = null;
+            command.RequireBotAdmin = false;
+            command.RequireChannelAdmin = false;
+            command.RequireChannel = true;
+            command.LockCategory = CommandLockCategory.NONE;
+        }
+
         public static void Run(
             BotMain bot,
             BotCommandController commandController,
@@ -43,12 +60,10 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 return;
             }
 
-            var processor = (PantiesProcessor)InteractionProcessorRegistry.GetProcessor(
-                PantiesProcessor.PantiesType);
+            var processor = (KeepsakeProcessor)InteractionProcessorRegistry.GetProcessor(typedVerb);
 
             // Delegate validation to the processor: profile existence, self-target, status-effect
-            // blockers, and the per-direction daily lock (which sits on whichever side holds, so
-            // the typed verb has to travel with it).
+            // blockers, and the item's own limit (which side holds depends on the typed verb).
             var validation = processor.ValidateInteraction(characterName, recipient, null, typedVerb);
             if (!validation.IsValid)
             {
@@ -64,7 +79,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 recipient = recipient,
                 // The typed verb rides here so ProcessInteraction can pick the right holder.
                 type = typedVerb,
-                identifier = PantiesProcessor.ComposeIdentifier(typedVerb, 0),
+                identifier = KeepsakeProcessor.ComposeIdentifier(typedVerb, 0),
                 investmentLevel = "involved",
                 interactionTime = DateTime.UtcNow,
             };
@@ -77,7 +92,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             MonDB.addPendingCommand(pending);
 
             string consentMessage = processor.GetConsentWarning(
-                initiatorProfile, recipientProfile, interaction.identifier, typedVerb);
+                initiatorProfile, recipientProfile, interaction.identifier);
             bot.SendMessageInChannel(consentMessage, channel);
         }
     }

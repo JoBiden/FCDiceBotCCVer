@@ -198,7 +198,7 @@ Arcs to support (mechanics fixed, text TBD):
 
 **Intent, recorded 2026-08-07. Mechanics sketched, nothing specced or approved — the title text below is placeholder, not draft wording.**
 
-[Collectibles](../Infrastructure/Collectibles.md) shipped a general model for individually-identified, user-keyed items: bottles and panties today, more types later. It is the obvious next achievement axis and none of the seven above covers it, because a collection has shapes a count doesn't:
+[Collectibles](../Infrastructure/Collectibles.md) shipped a general model for individually-identified, user-keyed items: bottles and [clothing](../Clothing.md) today, more types later. It is the obvious next achievement axis and none of the seven above covers it, because a collection has shapes a count doesn't:
 
 | Shape | Reads | Why it isn't Axis 4b |
 |---|---|---|

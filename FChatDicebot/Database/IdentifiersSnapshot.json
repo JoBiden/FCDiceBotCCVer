@@ -1135,16 +1135,6 @@
   },
   {
     "_id": {
-      "$oid": "633775a2b2270d32b67ae48f"
-    },
-    "type": "hats",
-    "description": "Do you wear one big hat, or lots of hats stacked on top of each other? Decisions decisions.",
-    "categories": [
-      "currency"
-    ]
-  },
-  {
-    "_id": {
       "$oid": "633775beb2270d32b67ae490"
     },
     "type": "leaves",

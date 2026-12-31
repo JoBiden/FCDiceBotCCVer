@@ -841,6 +841,27 @@ namespace FChatDicebot
             return form;
         }
 
+        /// <summary>
+        /// "5 hours, 12 minutes", leaving out a part that is zero. For waits of under a day, where
+        /// <see cref="GetTimeSpanPrint"/> would open with "0 days".
+        /// </summary>
+        public static string GetHoursMinutesPrint(TimeSpan t)
+        {
+            int hours = (int)t.TotalHours;
+            var parts = new List<string>();
+            if (hours > 0) parts.Add(hours + (hours == 1 ? " hour" : " hours"));
+            if (t.Minutes > 0) parts.Add(t.Minutes + (t.Minutes == 1 ? " minute" : " minutes"));
+            return parts.Count > 0 ? string.Join(", ", parts) : "less than a minute";
+        }
+
+        /// <summary>"3 days", rounded up so the wait is never understated, or hours and minutes under a day.</summary>
+        public static string GetWaitPrint(TimeSpan t)
+        {
+            if (t.TotalDays < 1) return GetHoursMinutesPrint(t);
+            int days = (int)Math.Ceiling(t.TotalDays);
+            return days + (days == 1 ? " day" : " days");
+        }
+
         public static void CopyFile(string fileName, string sourcePath, string destinationPath)
         {
             try
@@ -1224,6 +1245,11 @@ namespace FChatDicebot
 
             // No displayText yet: still a readable phrase, since callers drop this mid-sentence.
             return "in the " + location;
+        }
+
+        public static string MonsterToText(string monster, Identifier identifier = null)
+        {
+            return DisplayOverride(monster, "monster", identifier) ?? monster;
         }
 
         public static string AttireToText(string attire, Identifier identifier = null)
