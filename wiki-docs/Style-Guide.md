@@ -14,6 +14,7 @@ A first-draft style guide for any string a resident will see — consent prompts
 
 - **Always use `displayName`, never `userName`,** in any string a player sees. `userName` is the F-Chat handle and may be wrapped in `[s]old[/s] new` after a rename.
 - **No `[user]` wrap around names in narration** — they're interpolated bare. `[user]…[/user]` only appears in literal usage examples in help text.
+- **Avoid `'s` after a `displayName`.** It reads badly on names that end in *s*. Use "their" ("Alice has a used tissue still damp with their sweat") or leave it off ("two with Bob sweat").
 - **Self-target uses "themself" / "themselves"** rather than repeating the display name. (Yes, "themself" reflexive — that's the established form, e.g. `GoldenProcessor.cs`, `CorruptionProcessor.cs`.) Self-paths often deserve unique wording — see `MilkProcessor.SelfTargetText`, which says why milking yourself is refused.
 
 ## 3. The consent-prompt template

@@ -91,6 +91,9 @@ namespace FChatDicebot.InteractionProcessors
             var shedding = new SheddingProcessor();
             RegisterProcessor(shedding);
             RegisterProcessor(SheddingProcessor.GiveVerb, shedding);
+            var tissue = new TissueProcessor();
+            RegisterProcessor(tissue);
+            RegisterProcessor(TissueProcessor.GiveVerb, tissue);
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());

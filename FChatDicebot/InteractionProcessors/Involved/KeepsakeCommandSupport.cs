@@ -63,9 +63,12 @@ namespace FChatDicebot.InteractionProcessors.Involved
 
             var processor = (KeepsakeProcessor)InteractionProcessorRegistry.GetProcessor(typedVerb);
 
+            // The typed verb rides here so ProcessInteraction can pick the right holder.
+            string identifier = KeepsakeProcessor.ComposeIdentifier(typedVerb, 0, line);
+
             // Delegate validation to the processor: profile existence, self-target, status-effect
             // blockers, and the item's own limit (which side holds depends on the typed verb).
-            var validation = processor.ValidateInteraction(characterName, recipient, null, typedVerb);
+            var validation = processor.ValidateInteraction(characterName, recipient, identifier, typedVerb);
             if (!validation.IsValid)
             {
                 bot.SendPrivateMessage(validation.ErrorMessage, characterName);
@@ -78,9 +81,8 @@ namespace FChatDicebot.InteractionProcessors.Involved
             {
                 initiator = characterName,
                 recipient = recipient,
-                // The typed verb rides here so ProcessInteraction can pick the right holder.
                 type = typedVerb,
-                identifier = KeepsakeProcessor.ComposeIdentifier(typedVerb, 0, line),
+                identifier = identifier,
                 investmentLevel = "involved",
                 interactionTime = DateTime.UtcNow,
             };

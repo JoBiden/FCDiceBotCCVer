@@ -58,7 +58,7 @@ as its own app. Re-run the copy above after changing the tool in the repo.
 | startText | PMed when the duty starts, followed by the numbered choice list. BBCode ok |
 | choices | Shown in order as `!w 1`, `!w 2`, ... (`!v N` for volunteers). Choices a player doesn't qualify for are hidden and later ones renumber |
 | result text | PMed when the player picks that choice, followed by the rolled reward |
-| rewards | ONE is rolled per completion, weighted by `weight`; the amount is rolled between `min` and `max` inclusive. No rewards = pure flavor. A collectible is always one item and only goes to a player who doesn't already hold the same thing from the same job (or from the same NPC, when it names one). `shedding` is whatever that NPC's species sheds, and a portrait, autograph or `shedding` with no NPC named is a random one's. It's left out otherwise, so its choice needs a currency reward too |
+| rewards | ONE is rolled per completion, weighted by `weight`; the amount is rolled between `min` and `max` inclusive. No rewards = pure flavor. A collectible is always one item and only goes to a player who doesn't already hold the same thing from the same job (or from the same NPC, when it names one). `shedding` is whatever that NPC's species sheds, and a portrait, autograph, `shedding` or `tissue` with no NPC named is a random one's. It's left out otherwise, so its choice needs a currency reward too |
 
 Completing any choice also grants +1 job experience for the duty's job and uses up
 the player's daily work (or volunteer) slot.

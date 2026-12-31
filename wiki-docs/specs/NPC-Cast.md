@@ -3,7 +3,7 @@
 **Status:** Implemented.
 
 The Chateau's own characters. Duties and random events can hand out portraits of them, and
-autographs, sheddings and clothing from them.
+autographs, sheddings, used tissues and clothing from them.
 
 Each is a registered profile marked `Profile.isNpc`, added by `scripts/register-npcs.js`, with a real
 F-List profile created by the owner so no resident can ever take the name. Their species, outfit,
@@ -12,7 +12,8 @@ them differently. `ChateauCollectible.Find` decides who can get what from whom.
 
 Their autograph lines are in `Profile.autographLines`, written in the script with the color the NPC
 speaks in. `Autograph.DateToken` in a line becomes the day it was given. Running the script again
-leaves lines that are already there alone, so later changes are made in the database.
+leaves lines that are already there alone, so later changes are made in the database. The substances
+on their used tissues are in `Profile.tissueSubstances`, handled the same way. Rona's goo is web fluid.
 
 ## Voices
 

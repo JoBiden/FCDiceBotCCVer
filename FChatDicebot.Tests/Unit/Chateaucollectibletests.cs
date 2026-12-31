@@ -23,6 +23,7 @@ namespace FChatDicebot.Tests.Unit
                 {
                     userName = "Rona NPC", displayName = "Rona", isNpc = true,
                     characteristics = { { "monster", "drider" }, { "attire", "a silk gown" } },
+                    tissueSubstances = new List<string> { "saliva", "goo" },
                 },
                 new Profile { userName = "Gort NPC", displayName = "Gort", isNpc = true },
             };
@@ -55,10 +56,10 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void EveryKind_HasAKeyAndANoun()
         {
-            Assert.Equal(new[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding" }
+            Assert.Equal(new[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue" }
                 .Concat(SheddingPiece.All.Select(p => p.Key)), ChateauCollectible.All.Select(c => c.Key));
             Assert.Equal(
-                new[] { "a pair of panties", "a bra", "a pair of socks", "a pair of shoes", "a hat", "a portrait of Rona", "an autograph from Rona", "a strand of silk from Rona" }
+                new[] { "a pair of panties", "a bra", "a pair of socks", "a pair of shoes", "a hat", "a portrait of Rona", "an autograph from Rona", "a strand of silk from Rona", "a used tissue from Rona" }
                     .Concat(SheddingPiece.All.Select(p => p.Noun)),
                 ChateauCollectible.All.Select(c => ChateauCollectible.Find(
                     c.Key, c.AlwaysOfAnNpc ? "Rona NPC" : null, null, Resident(), Cast, new Random(1)).Noun));
@@ -349,6 +350,26 @@ namespace FChatDicebot.Tests.Unit
             }
 
             Assert.Equal(new[] { "Bob", "Gort NPC", "Rona NPC" }, alice.collectibles.Select(c => c.subjectName).OrderBy(n => n));
+        }
+
+        [Fact]
+        public void Tissues_HoldOneOfTheNpcsSubstances_AndSkipAnNpcWithNone()
+        {
+            var substances = new HashSet<string>();
+            for (int seed = 0; seed < 30; seed++)
+            {
+                Profile alice = Resident(new UsedTissue { serial = 3, subjectName = "Bob", substance = "goo" });
+                for (int i = 0; i < 3; i++)
+                {
+                    DutyRewardSupport.Grant(alice, Choice(Item("tissue")), "adventurer", new Random(seed), ClaimSerial, Cast);
+                }
+
+                // Gort has no substances, and Rona only gives one, so three tries hand out one tissue.
+                Assert.Equal(2, alice.collectibles.Count);
+                Assert.Equal("Rona NPC", alice.collectibles[1].subjectName);
+                substances.Add(((UsedTissue)alice.collectibles[1]).substance);
+            }
+            Assert.Equal(new[] { "goo", "saliva" }, substances.OrderBy(s => s));
         }
 
         [Fact]

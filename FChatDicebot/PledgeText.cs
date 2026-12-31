@@ -50,6 +50,8 @@ namespace FChatDicebot
                 case "milk":
                 case "drinkfrom":
                 case "letdrink":
+                case "tissue":
+                case "givetissue":
                     return Utils.SubstanceToText(pledge.identifier);
                 case "mark":
                 case "consume":

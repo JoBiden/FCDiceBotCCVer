@@ -19,7 +19,7 @@ namespace FChatDicebot
         public string Initiator { get; private set; }
         public string Recipient { get; private set; }
 
-        /// <summary>The interaction's identifier with any packed quantity removed.</summary>
+        /// <summary>The specifics on the interaction's identifier, without anything packed beside them.</summary>
         public string Detail { get; private set; }
 
         /// <summary>Size of a currency payment, always positive. Zero for everything else.</summary>
@@ -30,7 +30,10 @@ namespace FChatDicebot
             Type = type ?? string.Empty;
             Initiator = initiator;
             Recipient = recipient;
-            Detail = IdentifierPayload.ExtractHead(identifier);
+            // A keepsake's identifier opens with the typed verb, and its specifics come last.
+            Detail = PledgeSupport.GetProcessor(Type) is KeepsakeProcessor
+                ? KeepsakeProcessor.ParseLineFromIdentifier(identifier)
+                : IdentifierPayload.ExtractHead(identifier);
             Amount = Math.Abs(amount);
         }
 

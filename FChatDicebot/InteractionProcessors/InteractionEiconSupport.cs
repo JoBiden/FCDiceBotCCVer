@@ -116,6 +116,8 @@ namespace FChatDicebot.InteractionProcessors
             { "giveautograph", new[] { "autograph" } },
             { "shedding", new[] { "shedding" } },
             { "giveshedding", new[] { "shedding" } },
+            { "tissue", new[] { "tissue" } },
+            { "givetissue", new[] { "tissue" } },
             { "pay", new[] { "paymentGive", "paymentReceive" } },
             // Commitment
             { "birth", new[] { "birth" } },
@@ -150,7 +152,7 @@ namespace FChatDicebot.InteractionProcessors
         {
             "boobhat", "bully", "cuddle", "handhold", "kiss", "lap", "sit", "lick", "pet", "spank",
             "climax", "dressup", "drinkfrom", "feed", "golden", "milk",
-            "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "pay",
+            "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue", "pay",
             "birth", "bond", "breed", "consume", "corrupt", "purify", "employ", "entitle",
             "mark", "objectify", "petrify", "plant", "train",
             "break", "curse", "dose", "infest", "monsterize", "odorize", "rename",
@@ -298,6 +300,10 @@ namespace FChatDicebot.InteractionProcessors
             if (string.Equals(verbKey, Involved.SheddingProcessor.GiveVerb, StringComparison.OrdinalIgnoreCase))
             {
                 return Involved.SheddingProcessor.Verb;
+            }
+            if (string.Equals(verbKey, Involved.TissueProcessor.GiveVerb, StringComparison.OrdinalIgnoreCase))
+            {
+                return Involved.TissueProcessor.Verb;
             }
             return ClothingKind.ByVerb(verbKey)?.Verb ?? verbKey;
         }

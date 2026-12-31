@@ -17,7 +17,7 @@ namespace FChatDicebot
 
         /// <summary>Every kind that can be handed out. The builder pages under scripts/ mirror the keys.</summary>
         public static readonly IReadOnlyList<ChateauCollectible> All =
-            ClothingKind.All.Select(ForClothing).Concat(new[] { ForPortrait(), ForAutograph(), ForNpcShedding() })
+            ClothingKind.All.Select(ForClothing).Concat(new[] { ForPortrait(), ForAutograph(), ForNpcShedding(), ForTissue() })
                 .Concat(SheddingPiece.All.Select(ForPiece)).ToList();
 
         private readonly Func<Profile, string> _noun;
@@ -25,6 +25,7 @@ namespace FChatDicebot
         private readonly Func<Profile, Random, Collectible> _create;
 
         /// <param name="noun">What it is, given the NPC it comes from or null.</param>
+        /// <param name="create">A new one, or null when the NPC has none to give.</param>
         private ChateauCollectible(string key, bool alwaysOfAnNpc, Func<Profile, string> noun,
             Func<Profile, Random, Collectible> create, string labeled = "automagically labeled")
         {
@@ -69,6 +70,13 @@ namespace FChatDicebot
                 npc => SheddingPiece.For(npc).From(1, npc.displayName), (npc, rng) => Shedding.Of(npc));
         }
 
+        /// <summary>Used on one of the NPC's own substances. An NPC without any has none to give.</summary>
+        private static ChateauCollectible ForTissue()
+        {
+            return new ChateauCollectible("tissue", true,
+                npc => "a used tissue from " + npc.displayName, (npc, rng) => UsedTissue.FromNpc(npc, rng));
+        }
+
         /// <summary>One particular piece, whoever it comes from.</summary>
         private static ChateauCollectible ForPiece(SheddingPiece piece)
         {
@@ -109,7 +117,7 @@ namespace FChatDicebot
             List<Drop> open = (cast?.Invoke() ?? new List<Profile>())
                 .Where(n => !named || string.Equals(n.userName, npcUserName.Trim(), StringComparison.OrdinalIgnoreCase))
                 .Select(n => new Drop(kind, n, null, rng))
-                .Where(d => !Has(d))
+                .Where(d => d.Exists && !Has(d))
                 .ToList();
             return open.Count == 0 ? null : open[rng.Next(open.Count)];
         }
@@ -126,9 +134,13 @@ namespace FChatDicebot
                 _kind = kind;
                 _npc = npc;
                 _item = kind._create(npc, rng);
+                if (_item == null) return;
                 _item.subjectName = npc?.userName ?? OwnerName;
                 _item.job = job;
             }
+
+            /// <summary>False when the NPC has nothing of this kind to give.</summary>
+            internal bool Exists => _item != null;
 
             /// <summary>Whether an item is the same thing from the same source.</summary>
             internal bool IsLike(Collectible other)

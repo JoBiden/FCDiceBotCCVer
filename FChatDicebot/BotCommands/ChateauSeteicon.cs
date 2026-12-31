@@ -194,6 +194,8 @@ namespace FChatDicebot.BotCommands
             { "giveautograph", "whenever someone ends up with your autograph" },
             { "shedding", "whenever someone ends up with something you shed" },
             { "giveshedding", "whenever someone ends up with something you shed" },
+            { "tissue", "whenever someone ends up with a tissue you used" },
+            { "givetissue", "whenever someone ends up with a tissue you used" },
         };
 
         /// <summary>See <see cref="ConfirmationClauses"/>.</summary>
