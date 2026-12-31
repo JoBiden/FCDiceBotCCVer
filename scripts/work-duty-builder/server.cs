@@ -29,7 +29,7 @@ class WorkDutyBuilderServer
     static readonly string[] ConditionalKinds = new string[] { "none", "job", "trn", "cur", "mon" };
 
     // Mirrors ChateauCollectible.All - the collectibles a duty can pay out.
-    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding",
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue",
         "feather", "bead of slime", "petal", "scale", "loose fragment", "bit of shell", "strand of hair",
         "tuft of fur", "horn", "lock of hair", "antler", "bristle", "tuft of wool", "tuft of fuzz",
         "strand of silk", "pinch of wing dust", "splash of lust essence", "shed sucker", "tooth", "eyelash", "leaf",
@@ -38,7 +38,7 @@ class WorkDutyBuilderServer
     };
 
     // Mirrors ChateauCollectible.AlwaysOfAnNpc - without a named NPC, these are of a random one.
-    static readonly string[] NpcCollectibles = new string[] { "portrait", "autograph", "shedding" };
+    static readonly string[] NpcCollectibles = new string[] { "portrait", "autograph", "shedding", "tissue" };
 
     static IMongoDatabase _db;
     static string _uiPath;

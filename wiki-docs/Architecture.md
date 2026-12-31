@@ -110,14 +110,15 @@ Static registry of all interaction processors, keyed by interaction type. Every 
 - `ClothingProcessor` — one instance per `ClothingKind`, each under its asking and offering verbs (`!socks` and `!givesocks`)
 - `PortraitProcessor` — `!portrait` and `!giveportrait`
 - `AutographProcessor` — `!autograph` and `!giveautograph`, answered by `!consent` or `!sign`
-- `SheddingProcessor` — `!shedding` and `!giveshedding`; it and the three above share `KeepsakeProcessor`
+- `SheddingProcessor` — `!shedding` and `!giveshedding`
+- `TissueProcessor` — `!tissue` and `!givetissue`; it and the four above share `KeepsakeProcessor`
 
 **Processor folders** (under `FChatDicebot/InteractionProcessors/`):
 
 | Folder | Processors |
 |--------|------------|
 | `Casual/` | kiss, cuddle, handhold, spank, bully, boobhat, lick, pet, lapsit |
-| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, shedding, climaxfor, payment (give/receive) |
+| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, shedding, tissue, climaxfor, payment (give/receive) |
 | `Commitment/` | mark, entitle, petrify, plant, objectify, consume, employ, bond, breed, train, corruption |
 | `Consequence/` | monsterize, rename, odorize, break, dose, infest, curse |
 

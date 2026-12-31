@@ -32,6 +32,11 @@ namespace FChatDicebot.Model
         [BsonIgnoreIfNull]
         public List<string> autographLines { get; set; }
 
+        // The substances on an NPC's used tissues, one picked at random. None means duties and
+        // events never hand out a tissue of theirs.
+        [BsonIgnoreIfNull]
+        public List<string> tissueSubstances { get; set; }
+
         public Dictionary<string, int> counts { get; set; } = new Dictionary<string, int>();
         public Dictionary<string, string> characteristics { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, List<string>> lists { get; set; } = new Dictionary<string, List<string>>();

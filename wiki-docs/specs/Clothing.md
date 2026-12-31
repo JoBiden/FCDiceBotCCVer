@@ -60,7 +60,7 @@ The "Hat and All" title asks for every kind, so a new article makes it harder to
 |---|---|
 | `ClothingKind.cs` | each article's verbs, wording, payment words and daily limit |
 | `Model/Clothing.cs` | the stored classes |
-| `InteractionProcessors/Involved/KeepsakeProcessor.cs`, `KeepsakeCommandSupport.cs` | validation, the exchange and command wiring, shared with portraits, autographs and sheddings |
+| `InteractionProcessors/Involved/KeepsakeProcessor.cs`, `KeepsakeCommandSupport.cs` | validation, the exchange and command wiring, shared with portraits, autographs, sheddings and used tissues |
 | `InteractionProcessors/Involved/ClothingProcessor.cs` | the daily limit, prompts and completion text |
 | `InteractionProcessors/Involved/ClothingCommandSupport.cs` | shared help text |
 | `ChateauCollectible.cs` | the kinds the Chateau can hand out, and who can be given one |

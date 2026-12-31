@@ -487,6 +487,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("portrait", "whenever someone ends up with a portrait of you")]
         [InlineData("giveautograph", "whenever someone ends up with your autograph")]
         [InlineData("shedding", "whenever someone ends up with something you shed")]
+        [InlineData("givetissue", "whenever someone ends up with a tissue you used")]
         [InlineData("socks", "whenever someone ends up with a pair of your socks")]
         [InlineData("givebra", "whenever someone ends up with one of your bras")]
         public void SetConfirmation_IsPhrasedFromTheSideWhoseEiconShows(string token, string expected)

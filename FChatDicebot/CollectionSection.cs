@@ -19,9 +19,9 @@ namespace FChatDicebot
         public string TypeToken;
 
         /// <summary>
-        /// Substance identifier. Only bottles carry one, so setting this narrows the readout to
-        /// bottles by consequence rather than by rule — a section with no substance to match on
-        /// reports nothing.
+        /// Substance identifier. Only bottles and used tissues carry one, so setting this narrows
+        /// the readout to them by consequence rather than by rule — a section with no substance to
+        /// match on reports nothing.
         /// </summary>
         public string Substance;
 

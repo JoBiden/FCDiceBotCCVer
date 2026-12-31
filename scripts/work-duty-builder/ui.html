@@ -905,7 +905,7 @@ function collectibleNoun(key, npc) {
   var ofNpc = (catalogs.npcCollectibles || []).indexOf(key) >= 0, npcs = catalogs.npcs || [];
   var who = npcs.filter(function (n) { return n.userName === npc; })[0] || (ofNpc ? npcs[0] : null);
   var mane = key === 'strand of hair';
-  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : /^[aeiou]/.test(key) ? 'an ' : 'a ') + key
+  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : /^[aeiou]/.test(key) ? 'an ' : 'a ') + (key === 'tissue' ? 'used tissue' : key)
     + (who ? (key === 'portrait' ? ' of ' : ' from ') + who.name + (mane ? "'s mane" : '') : mane ? ' from a mane' : '');
 }
 

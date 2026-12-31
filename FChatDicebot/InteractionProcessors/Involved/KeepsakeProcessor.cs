@@ -35,12 +35,19 @@ namespace FChatDicebot.InteractionProcessors.Involved
 
         /// <summary>
         /// A new item from this subject, without its number, name or date. <paramref name="line"/> is
-        /// what they wrote on it, or null; only autographs have one.
+        /// the one thing decided about it in words, or null: what an autograph says, or what a tissue was
+        /// used for.
         /// </summary>
         protected abstract Collectible CreateItem(Profile subject, string line);
 
         /// <summary>Why the limit stops this exchange, worded for <paramref name="reader"/>, or null.</summary>
         protected abstract string CheckLimit(string holder, string subject, string reader);
+
+        /// <summary>
+        /// Why the subject can't part with this right now, or null. <paramref name="line"/> is what
+        /// <see cref="CreateItem"/> would be given.
+        /// </summary>
+        protected virtual string CheckSubject(string subject, string line) => null;
 
         /// <summary>Starts the limit once an item has been made.</summary>
         protected abstract void StartLimit(string holder, string subject, DateTime now);
@@ -91,9 +98,9 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 return ValidationResult.Failure(SelfTargetText);
             }
 
-            string refusal = CheckLimit(
-                Roles.ResolveActor(typedVerb, initiator, recipient),
-                Roles.ResolveCounterpart(typedVerb, initiator, recipient), reader);
+            string subject = Roles.ResolveCounterpart(typedVerb, initiator, recipient);
+            string refusal = CheckLimit(Roles.ResolveActor(typedVerb, initiator, recipient), subject, reader)
+                ?? CheckSubject(subject, ParseLineFromIdentifier(identifier));
             return refusal == null ? ValidationResult.Success() : ValidationResult.Failure(refusal);
         }
 
@@ -190,7 +197,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             return parts.Length > 1 && int.TryParse(parts[1], out int serial) ? serial : -1;
         }
 
-        /// <summary>What was written on the item, or null.</summary>
+        /// <summary>The line <see cref="CreateItem"/> is given, or null.</summary>
         public static string ParseLineFromIdentifier(string identifier)
         {
             string[] parts = Split(identifier);
