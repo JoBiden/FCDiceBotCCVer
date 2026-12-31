@@ -154,7 +154,7 @@ namespace FChatDicebot.Tests.Unit
 
         [Theory]
         [InlineData("drinkfrom", ChateauHelp.HelpSection.Involved)]
-        [InlineData("forcedrink", ChateauHelp.HelpSection.Involved)]
+        [InlineData("letdrink", ChateauHelp.HelpSection.Involved)]
         [InlineData("kiss", ChateauHelp.HelpSection.Casual)]
         [InlineData("breed", ChateauHelp.HelpSection.Commitment)]
         [InlineData("curse", ChateauHelp.HelpSection.Consequence)]
@@ -178,6 +178,8 @@ namespace FChatDicebot.Tests.Unit
         [InlineData("autograph", ChateauHelp.HelpSection.Involved)]
         [InlineData("giveautograph", ChateauHelp.HelpSection.Involved)]
         [InlineData("sign", ChateauHelp.HelpSection.Involved)]
+        [InlineData("shedding", ChateauHelp.HelpSection.Involved)]
+        [InlineData("giveshedding", ChateauHelp.HelpSection.Involved)]
         [InlineData("bank", ChateauHelp.HelpSection.General)]
         [InlineData("statistics", ChateauHelp.HelpSection.General)]
         [InlineData("drink", ChateauHelp.HelpSection.Room)]

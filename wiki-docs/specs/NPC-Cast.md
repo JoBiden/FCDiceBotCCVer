@@ -3,7 +3,7 @@
 **Status:** Implemented.
 
 The Chateau's own characters. Duties and random events can hand out portraits of them, and
-autographs and clothing from them.
+autographs, sheddings and clothing from them.
 
 Each is a registered profile marked `Profile.isNpc`, added by `scripts/register-npcs.js`, with a real
 F-List profile created by the owner so no resident can ever take the name. Their species, outfit,

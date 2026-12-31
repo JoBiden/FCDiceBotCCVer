@@ -32,6 +32,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 | [Clothing](Clothing.md) | none (passed on via `!pay`) | Collectibles, Invertible-Role-Interactions |
 | [Portraits](Portraits.md) | none (passed on via `!pay`) | Collectibles, Clothing (`KeepsakeProcessor`), Invertible-Role-Interactions |
 | [Autographs](Autographs.md) | none (passed on via `!pay`) | Collectibles, Clothing (`KeepsakeProcessor`), Invertible-Role-Interactions, NPC-Cast |
+| [Sheddings](Sheddings.md) | none (passed on via `!pay`) | Collectibles, Clothing (`KeepsakeProcessor`), Invertible-Role-Interactions, NPC-Cast |
 | [Drink-From-Source](Drink-From-Source.md) | none (consumption, not a state change) | Bottle-Consumption-And-Transfer (`!drink` effect helpers), Milk (the draw lock), Dose-and-Detox, Status-Effect-Hook |
 
 ### Commitment

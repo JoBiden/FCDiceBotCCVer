@@ -69,7 +69,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         public const string SelfTargetText =
             "You can't milk yourself for a bottle. The Chateau magic that keeps bottled substances fresh "
             + "relies on it being willingly given to another. If you would like to share with another, "
-            + "have them !milk you or !forcedrink them to skip the bottle.";
+            + "have them !milk you or !letdrink them to skip the bottle.";
 
         /// <summary>
         /// Key used for the per-direction daily lock, stamped on the milker (initiator)

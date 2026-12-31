@@ -49,7 +49,7 @@ namespace FChatDicebot
                 case "feed":
                 case "milk":
                 case "drinkfrom":
-                case "forcedrink":
+                case "letdrink":
                     return Utils.SubstanceToText(pledge.identifier);
                 case "mark":
                 case "consume":

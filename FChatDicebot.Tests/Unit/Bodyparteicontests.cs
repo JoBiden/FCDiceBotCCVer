@@ -478,12 +478,15 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("climax", "whenever you climax")]
         [InlineData("climaxfor", "whenever you climax")]
         [InlineData("drinkfrom", "whenever you drink from someone")]
-        [InlineData("forcedrink", "whenever you drink from someone")]
+        [InlineData("letdrink", "whenever you drink from someone")]
         // Collection interactions read from the source's side: the icon is on the item, so
         // it's about someone else ending up with your things.
         [InlineData("milk", "whenever someone ends up with a bottle of your milk")]
         [InlineData("panties", "whenever someone ends up with a pair of your panties")]
         [InlineData("givepanties", "whenever someone ends up with a pair of your panties")]
+        [InlineData("portrait", "whenever someone ends up with a portrait of you")]
+        [InlineData("giveautograph", "whenever someone ends up with your autograph")]
+        [InlineData("shedding", "whenever someone ends up with something you shed")]
         [InlineData("socks", "whenever someone ends up with a pair of your socks")]
         [InlineData("givebra", "whenever someone ends up with one of your bras")]
         public void SetConfirmation_IsPhrasedFromTheSideWhoseEiconShows(string token, string expected)

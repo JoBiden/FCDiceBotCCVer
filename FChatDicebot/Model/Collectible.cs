@@ -24,7 +24,7 @@ namespace FChatDicebot.Model
     /// </para>
     /// </summary>
     [BsonKnownTypes(typeof(MilkBottle), typeof(Panties), typeof(Bra), typeof(Socks), typeof(Shoes), typeof(Hat),
-        typeof(Portrait), typeof(Autograph))]
+        typeof(Portrait), typeof(Autograph), typeof(Shedding))]
     public abstract class Collectible
     {
         /// <summary>
@@ -44,6 +44,14 @@ namespace FChatDicebot.Model
         /// any player-facing string.
         /// </summary>
         public string subjectName { get; set; }
+
+        /// <summary>
+        /// The job whose duty handed it out, for an item that came from the Chateau itself. Null for
+        /// anything from a resident, an NPC or a random event. Together with
+        /// <see cref="subjectName"/> it says where an item came from.
+        /// </summary>
+        [BsonIgnoreIfNull]
+        public string job { get; set; }
 
         /// <summary>
         /// When this item came into being. Drives newest-first ordering across the whole

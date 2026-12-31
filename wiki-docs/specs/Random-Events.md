@@ -82,7 +82,7 @@ Each `EventReward.type` maps to an **existing** grant mechanism — reuse, don't
 | type | applied via |
 |------|-------------|
 | `currency` | `profile.currencies[key] += roll(min,max)` — the [ChateauWork](../../FChatDicebot/BotCommands/ChateauWork.cs) credit pattern (denominations independent, per `ChateauCurrency`). |
-| `collectible` | One item of the `ChateauCollectible` kind named by `key`, owned by Chateau Contract or by the NPC named in `npc`. A portrait or autograph with no `npc` is a random one's. Skipped for a winner who already holds one (of that NPC's, when it comes from one), who still gets the outcome's other rewards. |
+| `collectible` | One item of the `ChateauCollectible` kind named by `key`, owned by Chateau Contract or by the NPC named in `npc`. A portrait, autograph or `shedding` with no `npc` is a random one's. Skipped for a winner who already holds the same thing from there ([rules](Infrastructure/Collectibles.md#from-the-chateau)), who still gets the outcome's other rewards. |
 | `title` | award `Title` `key` into `profile.titles` — reuse the title-grant path used by the interaction processors / `!entitle`. |
 | `training` | `profile.trainings[key]` += `roll(min,max)`, clamped 0–100 ([TrainProcessor](../../FChatDicebot/InteractionProcessors)). |
 | `corruption` | apply magnitude `roll(min,max)` via the existing [CorruptionProcessor / CorruptionCommandSupport](../../FChatDicebot/InteractionProcessors/Commitment/CorruptionCommandSupport.cs) path. |

@@ -69,11 +69,11 @@ namespace FChatDicebot.InteractionProcessors
             var climaxfor = new ClimaxforProcessor();
             RegisterProcessor(climaxfor);
             RegisterProcessor(ClimaxforProcessor.ClimaxType, climaxfor);
-            // SourceDrinkProcessor backs both !drinkfrom and !forcedrink — same instance under
+            // SourceDrinkProcessor backs both !drinkfrom and !letdrink — same instance under
             // two type keys; the typed verb decides which side drinks.
             var sourceDrink = new SourceDrinkProcessor();
             RegisterProcessor(sourceDrink);
-            RegisterProcessor(SourceDrinkProcessor.ForceDrinkType, sourceDrink);
+            RegisterProcessor(SourceDrinkProcessor.LetDrinkType, sourceDrink);
             // One ClothingProcessor per article, each under its asking and offering verbs; the
             // typed verb decides which side ends up holding it.
             foreach (ClothingKind kind in ClothingKind.All)
@@ -88,6 +88,9 @@ namespace FChatDicebot.InteractionProcessors
             var autograph = new AutographProcessor();
             RegisterProcessor(autograph);
             RegisterProcessor(AutographProcessor.GiveVerb, autograph);
+            var shedding = new SheddingProcessor();
+            RegisterProcessor(shedding);
+            RegisterProcessor(SheddingProcessor.GiveVerb, shedding);
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());

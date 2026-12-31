@@ -55,11 +55,13 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void EveryKind_HasAKeyAndANoun()
         {
-            Assert.Equal(new[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph" }, ChateauCollectible.All.Select(c => c.Key));
+            Assert.Equal(new[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding" }
+                .Concat(SheddingPiece.All.Select(p => p.Key)), ChateauCollectible.All.Select(c => c.Key));
             Assert.Equal(
-                new[] { "a pair of panties", "a bra", "a pair of socks", "a pair of shoes", "a hat", "a portrait of Rona", "an autograph from Rona" },
+                new[] { "a pair of panties", "a bra", "a pair of socks", "a pair of shoes", "a hat", "a portrait of Rona", "an autograph from Rona", "a strand of silk from Rona" }
+                    .Concat(SheddingPiece.All.Select(p => p.Noun)),
                 ChateauCollectible.All.Select(c => ChateauCollectible.Find(
-                    c.Key, c.AlwaysOfAnNpc ? "Rona NPC" : null, Resident(), Cast, new Random(1)).Noun));
+                    c.Key, c.AlwaysOfAnNpc ? "Rona NPC" : null, null, Resident(), Cast, new Random(1)).Noun));
         }
 
         [Fact]
@@ -67,11 +69,12 @@ namespace FChatDicebot.Tests.Unit
         {
             Profile alice = Resident();
 
-            var payout = DutyRewardSupport.Grant(alice, Choice(Item("hat")), new Random(1), ClaimSerial, Cast);
+            var payout = DutyRewardSupport.Grant(alice, Choice(Item("hat")), "adventurer", new Random(1), ClaimSerial, Cast);
 
             Hat hat = Assert.IsType<Hat>(Assert.Single(alice.collectibles));
             Assert.Equal(91, hat.serial);
             Assert.Equal("Chateau Contract", hat.subjectName);
+            Assert.Equal("adventurer", hat.job);
             Assert.Null(hat.pastHolders);
             Assert.Equal(
                 "You received [b]a hat[/b] for your collection, automagically labeled [b]#91[/b] for the record books!\n",
@@ -81,7 +84,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void Duty_Collectible_LeavesNothingForAnEmployer()
         {
-            var payout = DutyRewardSupport.Grant(Resident(), Choice(Item("hat")), new Random(1), ClaimSerial, Cast);
+            var payout = DutyRewardSupport.Grant(Resident(), Choice(Item("hat")), "adventurer", new Random(1), ClaimSerial, Cast);
 
             Assert.Equal(0, payout.Amount);
             Assert.Null(payout.Currency);
@@ -92,8 +95,8 @@ namespace FChatDicebot.Tests.Unit
         {
             for (int seed = 0; seed < 50; seed++)
             {
-                Profile alice = Resident(new Hat { serial = 3, subjectName = "Bob" });
-                DutyRewardSupport.Grant(alice, Choice(Item("hat", 99), Coin("gems")), new Random(seed), ClaimSerial, Cast);
+                Profile alice = Resident(new Hat { serial = 3, subjectName = "Chateau Contract", job = "adventurer" });
+                DutyRewardSupport.Grant(alice, Choice(Item("hat", 99), Coin("gems")), "adventurer", new Random(seed), ClaimSerial, Cast);
 
                 Assert.Single(alice.collectibles);
                 Assert.Equal(5, alice.currencies["gems"]);
@@ -101,14 +104,55 @@ namespace FChatDicebot.Tests.Unit
             Assert.Equal(90, _lastSerial);
         }
 
-        [Fact]
-        public void Duty_HoldingAnotherKind_DoesNotBlockTheItem()
+        public static TheoryData<Collectible> NotTheSameThingFromTheSamePlace() => new TheoryData<Collectible>
         {
-            Profile alice = Resident(new Socks { serial = 3, subjectName = "Bob" });
+            new Shedding { serial = 3, piece = "feather", subjectName = "Bob" },
+            new Shedding { serial = 3, piece = "feather", subjectName = "Rona NPC" },
+            new Shedding { serial = 3, piece = "feather", subjectName = "Chateau Contract" },
+            new Shedding { serial = 3, piece = "feather", subjectName = "Chateau Contract", job = "gardener" },
+            new Shedding { serial = 3, piece = "scale", subjectName = "Chateau Contract", job = "adventurer" },
+            new Hat { serial = 3, subjectName = "Chateau Contract", job = "adventurer" },
+        };
 
-            DutyRewardSupport.Grant(alice, Choice(Item("hat")), new Random(1), ClaimSerial, Cast);
+        [Theory]
+        [MemberData(nameof(NotTheSameThingFromTheSamePlace))]
+        public void Duty_IsOnlyBlockedByTheSameThingFromTheSameJob(Collectible held)
+        {
+            Profile alice = Resident(held);
+
+            for (int i = 0; i < 2; i++)
+            {
+                DutyRewardSupport.Grant(alice, Choice(Item("feather")), "adventurer", new Random(1), ClaimSerial, Cast);
+            }
 
             Assert.Equal(2, alice.collectibles.Count);
+        }
+
+        [Fact]
+        public void GivingItAway_LetsTheJobHandOutAnother()
+        {
+            Profile alice = Resident();
+            DutyRewardSupport.Grant(alice, Choice(Item("hat")), "adventurer", new Random(1), ClaimSerial, Cast);
+            alice.collectibles.Clear();
+            DutyRewardSupport.Grant(alice, Choice(Item("hat")), "adventurer", new Random(1), ClaimSerial, Cast);
+
+            Assert.Equal(92, Assert.Single(alice.collectibles).serial);
+        }
+
+        [Fact]
+        public void Shedding_FromAnNpc_IsWhateverTheirSpeciesSheds()
+        {
+            Profile alice = Resident();
+
+            var payout = DutyRewardSupport.Grant(alice, Choice(From("shedding", "Rona NPC")), "adventurer", new Random(1), ClaimSerial, Cast);
+
+            var shedding = Assert.IsType<Shedding>(Assert.Single(alice.collectibles));
+            Assert.Equal("strand of silk", shedding.piece);
+            Assert.Equal("drider", shedding.species);
+            Assert.Null(shedding.job);
+            Assert.Equal(
+                "You received [b]a strand of silk from Rona[/b] for your collection, automagically labeled [b]#91[/b] for the record books!\n",
+                payout.Message);
         }
 
         [Fact]
@@ -117,7 +161,7 @@ namespace FChatDicebot.Tests.Unit
             Profile alice = Resident();
             CurseInstance.SaveAll(alice, new List<CurseInstance> { new CurseInstance { Curse = "poverty" } });
 
-            var payout = DutyRewardSupport.Grant(alice, Choice(Item("socks")), new Random(1), ClaimSerial, Cast);
+            var payout = DutyRewardSupport.Grant(alice, Choice(Item("socks")), "adventurer", new Random(1), ClaimSerial, Cast);
 
             Assert.Empty(alice.collectibles);
             Assert.Equal(90, _lastSerial);
@@ -132,7 +176,7 @@ namespace FChatDicebot.Tests.Unit
             Profile alice = Resident();
             alice.currencies["gems"] = 2;
 
-            var payout = DutyRewardSupport.Grant(alice, Choice(Coin("gems")), new Random(1), ClaimSerial, Cast);
+            var payout = DutyRewardSupport.Grant(alice, Choice(Coin("gems")), "adventurer", new Random(1), ClaimSerial, Cast);
 
             Assert.Equal("You received [b]5 gems[/b]!\n", payout.Message);
             Assert.Equal(7, alice.currencies["gems"]);
@@ -146,7 +190,7 @@ namespace FChatDicebot.Tests.Unit
             Profile alice = Resident();
             CurseInstance.SaveAll(alice, new List<CurseInstance> { new CurseInstance { Curse = "poverty" } });
 
-            var payout = DutyRewardSupport.Grant(alice, Choice(Coin("gems")), new Random(1), ClaimSerial, Cast);
+            var payout = DutyRewardSupport.Grant(alice, Choice(Coin("gems")), "adventurer", new Random(1), ClaimSerial, Cast);
 
             Assert.False(alice.currencies.ContainsKey("gems"));
             Assert.Equal(5, payout.Amount);
@@ -155,8 +199,8 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void Duty_NoRewards_OrAnUnknownItem_PaysNothing()
         {
-            Assert.Equal("", DutyRewardSupport.Grant(Resident(), Choice(), new Random(1), ClaimSerial, Cast).Message);
-            Assert.Equal("", DutyRewardSupport.Grant(Resident(), Choice(Item("cape")), new Random(1), ClaimSerial, Cast).Message);
+            Assert.Equal("", DutyRewardSupport.Grant(Resident(), Choice(), "adventurer", new Random(1), ClaimSerial, Cast).Message);
+            Assert.Equal("", DutyRewardSupport.Grant(Resident(), Choice(Item("cape")), "adventurer", new Random(1), ClaimSerial, Cast).Message);
         }
 
         [Fact]
@@ -166,7 +210,7 @@ namespace FChatDicebot.Tests.Unit
             Reward[] rewards = { Coin("gems", 1), Coin("rings", 1), Coin("eggs", 2) };
 
             var counts = Enumerable.Range(0, 8000)
-                .GroupBy(_ => DutyRewardSupport.Roll(Resident(), rewards, rng, Cast).currency)
+                .GroupBy(_ => DutyRewardSupport.Roll(Resident(), rewards, "adventurer", rng, Cast).currency)
                 .ToDictionary(g => g.Key, g => g.Count());
 
             Assert.InRange(counts["gems"], 1800, 2200);
@@ -194,7 +238,7 @@ namespace FChatDicebot.Tests.Unit
             var profiles = new Dictionary<string, Profile>
             {
                 { "Alice", new Profile { userName = "Alice" } },
-                { "Bob", new Profile { userName = "Bob", collectibles = new List<Collectible> { new Hat { serial = 3 } } } },
+                { "Bob", new Profile { userName = "Bob", collectibles = new List<Collectible> { new Hat { serial = 3, subjectName = "Chateau Contract" } } } },
             };
             var engine = new RandomEventEngine(
                 name => profiles[name], (name, p) => profiles[name] = p,
@@ -256,7 +300,7 @@ namespace FChatDicebot.Tests.Unit
         {
             Profile alice = Resident();
 
-            var payout = DutyRewardSupport.Grant(alice, Choice(From("portrait", "Rona NPC")), new Random(1), ClaimSerial, Cast);
+            var payout = DutyRewardSupport.Grant(alice, Choice(From("portrait", "Rona NPC")), "adventurer", new Random(1), ClaimSerial, Cast);
 
             var portrait = Assert.IsType<Portrait>(Assert.Single(alice.collectibles));
             Assert.Equal("Rona NPC", portrait.subjectName);
@@ -273,7 +317,7 @@ namespace FChatDicebot.Tests.Unit
             for (int seed = 0; seed < 30; seed++)
             {
                 Profile alice = Resident();
-                var payout = DutyRewardSupport.Grant(alice, Choice(From("autograph", "Rona NPC")), new Random(seed), () => 91,
+                var payout = DutyRewardSupport.Grant(alice, Choice(From("autograph", "Rona NPC")), "adventurer", new Random(seed), () => 91,
                     () => Cast().Select(n => { n.autographLines = new List<string> { "First", "Second" }; return n; }).ToList());
 
                 lines.Add(Assert.IsType<Autograph>(Assert.Single(alice.collectibles)).line);
@@ -301,7 +345,7 @@ namespace FChatDicebot.Tests.Unit
 
             for (int i = 0; i < 5; i++)
             {
-                DutyRewardSupport.Grant(alice, Choice(Item("portrait")), new Random(i), ClaimSerial, Cast);
+                DutyRewardSupport.Grant(alice, Choice(Item("portrait")), "adventurer", new Random(i), ClaimSerial, Cast);
             }
 
             Assert.Equal(new[] { "Bob", "Gort NPC", "Rona NPC" }, alice.collectibles.Select(c => c.subjectName).OrderBy(n => n));
@@ -323,7 +367,7 @@ namespace FChatDicebot.Tests.Unit
         {
             Profile alice = Resident();
 
-            DutyRewardSupport.Grant(alice, Choice(From("portrait", "Nobody NPC"), Coin("gems")), new Random(1), ClaimSerial, Cast);
+            DutyRewardSupport.Grant(alice, Choice(From("portrait", "Nobody NPC"), Coin("gems")), "adventurer", new Random(1), ClaimSerial, Cast);
 
             Assert.Empty(alice.collectibles);
             Assert.Equal(5, alice.currencies["gems"]);

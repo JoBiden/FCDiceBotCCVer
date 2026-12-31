@@ -106,17 +106,18 @@ Static registry of all interaction processors, keyed by interaction type. Every 
 - `LapsitProcessor` — `!sit` and `!lap`
 - `CorruptionProcessor` — `!corrupt` and `!purify`
 - `ClimaxforProcessor` — `!climaxfor` and `!climax`
-- `SourceDrinkProcessor` — `!drinkfrom` and `!forcedrink`
+- `SourceDrinkProcessor` — `!drinkfrom` and `!letdrink`
 - `ClothingProcessor` — one instance per `ClothingKind`, each under its asking and offering verbs (`!socks` and `!givesocks`)
 - `PortraitProcessor` — `!portrait` and `!giveportrait`
-- `AutographProcessor` — `!autograph` and `!giveautograph`, answered by `!consent` or `!sign`; it, `PortraitProcessor` and `ClothingProcessor` share `KeepsakeProcessor`
+- `AutographProcessor` — `!autograph` and `!giveautograph`, answered by `!consent` or `!sign`
+- `SheddingProcessor` — `!shedding` and `!giveshedding`; it and the three above share `KeepsakeProcessor`
 
 **Processor folders** (under `FChatDicebot/InteractionProcessors/`):
 
 | Folder | Processors |
 |--------|------------|
 | `Casual/` | kiss, cuddle, handhold, spank, bully, boobhat, lick, pet, lapsit |
-| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, climaxfor, payment (give/receive) |
+| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, shedding, climaxfor, payment (give/receive) |
 | `Commitment/` | mark, entitle, petrify, plant, objectify, consume, employ, bond, breed, train, corruption |
 | `Consequence/` | monsterize, rename, odorize, break, dose, infest, curse |
 
@@ -125,7 +126,7 @@ Static registry of all interaction processors, keyed by interaction type. Every 
 - **`GroupInteractionResolver` + per-processor `GroupSpec`** — casual interactions can target several residents at once; each target gets their own pending seat, and the group resolves when everyone has consented/declined or the consent window (`PendingMinutesKeep`, 10 minutes) runs out.
 - **`IStatusEffectContributor` + `StatusEffectRegistry`** — lets one interaction's lingering state (scents, corruption, parasites, curses…) contribute lines to other interactions' consent prompts, completions, and readouts.
 - **`IPostInteractionEffect` + `PostInteractionEffectRegistry`** — lets a completed interaction affect other parties (e.g. parasite spread).
-- **`RoleSpec` + per-processor `Roles`** — one processor registered under two verb keys that swap which party the interaction is about (`!climaxfor`/`!climax`, `!drinkfrom`/`!forcedrink`, and each clothing pair such as `!panties`/`!givepanties`). The base class routes the eicon and status-effect subjects through it; `RoleSpec.Fixed()` — the default — means the initiator, as before.
+- **`RoleSpec` + per-processor `Roles`** — one processor registered under two verb keys that swap which party the interaction is about (`!climaxfor`/`!climax`, `!drinkfrom`/`!letdrink`, and each clothing pair such as `!panties`/`!givepanties`). The base class routes the eicon and status-effect subjects through it; `RoleSpec.Fixed()` — the default — means the initiator, as before.
 
 ### 6. DiceBot
 

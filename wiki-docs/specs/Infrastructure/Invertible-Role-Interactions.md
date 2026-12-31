@@ -6,7 +6,7 @@ A refactor with no behavior change. It names a pattern that had been hand-copied
 third user declares it instead of copying it a third time.
 
 **Used by:** `ClimaxforProcessor` (`!climaxfor` / `!climax`), `SourceDrinkProcessor`
-(`!drinkfrom` / `!forcedrink`). Written for
+(`!drinkfrom` / `!letdrink`). Written for
 [Collectibles](Collectibles.md), whose panties verb pair (`!panties` / `!givepanties`) is the
 third and shipped on it.
 
@@ -16,7 +16,7 @@ third and shipped on it.
 
 Most interactions have one actor: whoever typed the command. A few pair two verbs onto a single
 processor and swap the roles between them — `!climaxfor` means "I climax", `!climax` means "I make
-you climax"; `!drinkfrom` means "I drink from you", `!forcedrink` means "you drink from me". In
+you climax"; `!drinkfrom` means "I drink from you", `!letdrink` means "you drink from me". In
 both pairs, the party the interaction is *about* — whose status effects surface, whose custom
 eicon renders, who the counts credit — flips with the typed verb rather than sitting on the
 initiator.
@@ -25,11 +25,11 @@ Both pairs implemented that independently, with no shared code, in six matching 
 
 | Piece | Climax | Source-drink |
 |---|---|---|
-| Two verb constants on one processor | `ClimaxforType` / `ClimaxType` | `DrinkFromType` / `ForceDrinkType` |
+| Two verb constants on one processor | `ClimaxforType` / `ClimaxType` | `DrinkFromType` / `LetDrinkType` |
 | Verb carried on `Interaction.type` | yes | yes |
 | Static resolver | `ResolveClimaxer` | `ResolveDrinker` |
 | Its mirror | `ResolvePartner` | `ResolveSource` |
-| An "is it the inverted one" predicate | inline in `ResolveClimaxer` | `IsForceDrink` |
+| An "is it the inverted one" predicate | inline in `ResolveClimaxer` | `IsLetDrink` |
 | `GetStatusEffectSubject` + `GetEiconSubject` overrides re-deriving the same answer | both | both |
 
 `GroupSpec.Directional(giveKey, takeKey)` is the nearest existing abstraction and does not cover
@@ -129,7 +129,7 @@ works out for itself.
 |---|---|
 | `InteractionProcessors/InteractionProcessorBase.cs` | `Roles`, `ResolveTypedVerb`; `GetEiconSubject` and `GetStatusEffectSubject` resolve through `Roles` |
 | `InteractionProcessors/Involved/ClimaxforProcessor.cs` | declares `ClimaxRoles`; `ResolveClimaxer`/`ResolvePartner` become wrappers; both subject overrides deleted, replaced by `ResolveTypedVerb` |
-| `InteractionProcessors/Involved/SourceDrinkProcessor.cs` | declares `DrinkRoles`; `ResolveDrinker`/`ResolveSource`/`IsForceDrink` become wrappers; both subject overrides deleted, replaced by `ResolveTypedVerb` |
+| `InteractionProcessors/Involved/SourceDrinkProcessor.cs` | declares `DrinkRoles`; `ResolveDrinker`/`ResolveSource`/`IsLetDrink` become wrappers; both subject overrides deleted, replaced by `ResolveTypedVerb` |
 
 ---
 

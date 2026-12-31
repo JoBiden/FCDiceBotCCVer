@@ -17,7 +17,7 @@ Milk a substance out of the recipient. Produces numbered bottles in the initiato
 
 - The recipient must be registered.
 - `substance` must be drinkable: an identifier in the `substance` or `vice` category, resolved by `SubstanceBodyparts.ResolveDrinkable`.
-- **Daily lock, per direction.** The milker can draw from a given resident once per day, whatever the substance. The lock is `milk_give_<source>` on the milker only, until the next day boundary, so the milked resident can still milk them back. `SourceDrawLock` owns it and shares it with `!drinkfrom` / `!forcedrink`: any of the three spends the day for that drinker and source, and the refusal names the verb that spent it. See [Drink-From-Source](Drink-From-Source.md).
+- **Daily lock, per direction.** The milker can draw from a given resident once per day, whatever the substance. The lock is `milk_give_<source>` on the milker only, until the next day boundary, so the milked resident can still milk them back. `SourceDrawLock` owns it and shares it with `!drinkfrom` / `!letdrink`: any of the three spends the day for that drinker and source, and the refusal names the verb that spent it. See [Drink-From-Source](Drink-From-Source.md).
 - **Broken parts.** `SubstanceBodyparts.CheckBreakBlock` refuses when the part that produces the substance is broken; see [Break-and-Rest](Break-and-Rest.md). Curses and other blockers arrive through the base-class status-effect check.
 - Self-target is refused, with the reason in `MilkProcessor.SelfTargetText`: the bottle only keeps what someone else was willing to give.
 

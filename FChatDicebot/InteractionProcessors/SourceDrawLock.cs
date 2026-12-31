@@ -12,7 +12,7 @@ namespace FChatDicebot.InteractionProcessors
     {
         /// <summary><c>!milk</c> — the draw that produces bottles.</summary>
         Milk,
-        /// <summary><c>!drinkfrom</c> / <c>!forcedrink</c> — the draw that produces nothing.</summary>
+        /// <summary><c>!drinkfrom</c> / <c>!letdrink</c> — the draw that produces nothing.</summary>
         DrinkFrom,
     }
 
@@ -130,7 +130,7 @@ namespace FChatDicebot.InteractionProcessors
         }
 
         /// <summary>
-        /// The same refusal worded for the source, for <c>!forcedrink</c>: there the person who
+        /// The same refusal worded for the source, for <c>!letdrink</c>: there the person who
         /// typed the command (and receives the refusal) is the one being drunk from, while the
         /// lock belongs to the drinker they offered to.
         /// </summary>

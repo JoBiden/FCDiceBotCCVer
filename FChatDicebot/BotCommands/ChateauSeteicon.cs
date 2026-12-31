@@ -21,7 +21,7 @@ namespace FChatDicebot.BotCommands
             Aliases = new string[] { };
             Category = "General";
             ShortDescription = "Set your personal eicon for an interaction or a bodypart";
-            LongDescription = "Set a special eicon to show for your interactions of the specified type. Once set, whenever you perform that interaction onlookers will see your eicon alongside the result. For mutual interactions (!kiss, !cuddle, !handhold and !bond) and group interactions, all participants' eicons will show. For !climax and !climaxfor, the eicon for the one climaxing will show. For !drinkfrom and !forcedrink, the eicon for the one drinking will show. For the collection interactions (!milk, !panties and !givepanties), the eicon belongs to whoever the item came from, so yours says what your own milk or panties look like once someone else is holding them. For !pet, the eicon for the one being petted will show (set your own 'being petted' eicon). For all other interactions, the initiator's eicon will show.\n\n"
+            LongDescription = "Set a special eicon to show for your interactions of the specified type. Once set, whenever you perform that interaction onlookers will see your eicon alongside the result. For mutual interactions (!kiss, !cuddle, !handhold and !bond) and group interactions, all participants' eicons will show. For !climax and !climaxfor, the eicon for the one climaxing will show. For !drinkfrom and !letdrink, the eicon for the one drinking will show. For the collection interactions (!milk, !panties and !givepanties), the eicon belongs to whoever the item came from, so yours says what your own milk or panties look like once someone else is holding them. For !pet, the eicon for the one being petted will show (set your own 'being petted' eicon). For all other interactions, the initiator's eicon will show.\n\n"
                 + "You can also pin an eicon to one of your own bodyparts, and it will show whenever an interaction involves that part. Use !category bodypart to see the parts you can pick from. Your part shows when someone !marks, !goldens or !breaks it, when they !spank you (your ass), !feeds you (your mouth), or !milks you (your breast); your own part shows when you !consume with it, !lick someone (your tongue) or offer a !boobhat (your breast); and both partners' hands show on a !handhold.\n\n"
                 + "Set one with !seteicon {interaction} [noparse][eicon]YourEicon[/eicon][/noparse] or !seteicon {bodypart} [noparse][eicon]YourEicon[/eicon][/noparse]. Leave the eicon off to clear it. Message !seteicon on its own to see everything you've set.";
             Usage = "!seteicon {interaction} [noparse][eicon]YourEicon[/eicon][/noparse]\nor\n!seteicon {bodypart} [noparse][eicon]YourEicon[/eicon][/noparse]\nor\n!seteicon {interaction}   (to clear it)\nor\n!seteicon   (to list what you've set)";
@@ -186,8 +186,14 @@ namespace FChatDicebot.BotCommands
             { "climax", "whenever you climax" },
             { "climaxfor", "whenever you climax" },
             { "drinkfrom", "whenever you drink from someone" },
-            { "forcedrink", "whenever you drink from someone" },
+            { "letdrink", "whenever you drink from someone" },
             { "milk", "whenever someone ends up with a bottle of your milk" },
+            { "portrait", "whenever someone ends up with a portrait of you" },
+            { "giveportrait", "whenever someone ends up with a portrait of you" },
+            { "autograph", "whenever someone ends up with your autograph" },
+            { "giveautograph", "whenever someone ends up with your autograph" },
+            { "shedding", "whenever someone ends up with something you shed" },
+            { "giveshedding", "whenever someone ends up with something you shed" },
         };
 
         /// <summary>See <see cref="ConfirmationClauses"/>.</summary>

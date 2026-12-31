@@ -38,7 +38,7 @@ Eicons live on `Profile.characteristics`, keyed by the interaction **verb actual
 | Pair | Stored slot | Whose icon shows |
 |------|-------------|------------------|
 | `!climax` / `!climaxfor` | `climax` | the one climaxing |
-| `!drinkfrom` / `!forcedrink` | `drinkfrom` | the one drinking |
+| `!drinkfrom` / `!letdrink` | `drinkfrom` | the one drinking |
 | each clothing pair, such as `!socks` / `!givesocks` | the asking verb (`socks`) | whoever it came from (see below) |
 
 `!pay` is the other odd one: it writes **both** payment directions (`paymentGive` + `paymentReceive`) so it shows whether the resident is paying or billing.

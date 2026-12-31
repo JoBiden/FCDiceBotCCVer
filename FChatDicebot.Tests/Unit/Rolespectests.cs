@@ -94,10 +94,10 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void Invertible_VerbMatchIsCaseInsensitive()
         {
-            var spec = RoleSpec.Invertible("drinkfrom", "forcedrink");
+            var spec = RoleSpec.Invertible("drinkfrom", "letdrink");
 
-            Assert.True(spec.IsInverted("FORCEDRINK"));
-            Assert.Equal("Bob", spec.ResolveActor("ForceDrink", "Alice", "Bob"));
+            Assert.True(spec.IsInverted("LETDRINK"));
+            Assert.Equal("Bob", spec.ResolveActor("LetDrink", "Alice", "Bob"));
         }
 
         [Fact]
@@ -105,7 +105,7 @@ namespace FChatDicebot.Tests.Unit
         {
             // Lenient on purpose: a pending consent record written before a verb existed
             // should still resolve to something sane at completion time rather than throw.
-            var spec = RoleSpec.Invertible("drinkfrom", "forcedrink");
+            var spec = RoleSpec.Invertible("drinkfrom", "letdrink");
 
             Assert.Equal("Alice", spec.ResolveActor("something-else", "Alice", "Bob"));
             Assert.Equal("Alice", spec.ResolveActor(null, "Alice", "Bob"));
@@ -115,9 +115,9 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void Invertible_ActorAndCounterpartAreAlwaysMirrors()
         {
-            var spec = RoleSpec.Invertible("drinkfrom", "forcedrink");
+            var spec = RoleSpec.Invertible("drinkfrom", "letdrink");
 
-            foreach (string verb in new[] { "drinkfrom", "forcedrink", "unknown", null })
+            foreach (string verb in new[] { "drinkfrom", "letdrink", "unknown", null })
             {
                 string actor = spec.ResolveActor(verb, "Alice", "Bob");
                 string counterpart = spec.ResolveCounterpart(verb, "Alice", "Bob");
@@ -197,7 +197,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void DrinkRoles_MatchResolveDrinker()
         {
-            foreach (string verb in new[] { SourceDrinkProcessor.DrinkFromType, SourceDrinkProcessor.ForceDrinkType })
+            foreach (string verb in new[] { SourceDrinkProcessor.DrinkFromType, SourceDrinkProcessor.LetDrinkType })
             {
                 Assert.Equal(
                     SourceDrinkProcessor.ResolveDrinker(verb, "Alice", "Bob"),
@@ -215,7 +215,7 @@ namespace FChatDicebot.Tests.Unit
                 new[] { ClimaxforProcessor.ClimaxforType, ClimaxforProcessor.ClimaxType },
                 ClimaxforProcessor.ClimaxRoles.Verbs.ToArray());
             Assert.Equal(
-                new[] { SourceDrinkProcessor.DrinkFromType, SourceDrinkProcessor.ForceDrinkType },
+                new[] { SourceDrinkProcessor.DrinkFromType, SourceDrinkProcessor.LetDrinkType },
                 SourceDrinkProcessor.DrinkRoles.Verbs.ToArray());
         }
     }

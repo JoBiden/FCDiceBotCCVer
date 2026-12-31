@@ -183,7 +183,7 @@ namespace FChatDicebot
             var eicons = CollectionInventory.NewEiconCache();
             // GroupBy keeps first-seen order, so newest-first items give newest-first rows.
             foreach (var group in items.GroupBy(i => new
-                { Lead = Lead(i) ?? "", Subject = i.subjectName ?? "", Detail = Detail(i) ?? "" }))
+                { Lead = Lead(i) ?? "", Source = CollectionInventory.SourceKey(i), Detail = Detail(i) ?? "" }))
             {
                 result.Rows.Add(BuildRow(database, group.First(), group.Select(i => i.serial), eicons));
             }
@@ -197,7 +197,7 @@ namespace FChatDicebot
         {
             string lead = Lead(item);
             string detail = Detail(item);
-            string subject = CollectionInventory.SubjectText(database, item.subjectName);
+            string subject = CollectionInventory.SourceText(database, item, article: false);
             // The icon belongs to the source, and sits outside the label: an eicon has no
             // business under the underline.
             string eicon = CollectionInventory.SubjectEicon(database, item.subjectName, item.EiconVerbKey, eicons);

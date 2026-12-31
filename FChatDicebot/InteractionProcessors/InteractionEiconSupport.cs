@@ -15,7 +15,7 @@ namespace FChatDicebot.InteractionProcessors
     /// keeps the storage key and the completion-time lookup in agreement, and lets most
     /// shared-processor pairs (corrupt/purify, lap/sit) carry distinct icons even though one
     /// processor backs both verbs. The exceptions are the directional pairs —
-    /// <c>climax</c>/<c>climaxfor</c>, <c>drinkfrom</c>/<c>forcedrink</c> and each
+    /// <c>climax</c>/<c>climaxfor</c>, <c>drinkfrom</c>/<c>letdrink</c> and each
     /// <see cref="ClothingKind"/>'s, such as <c>panties</c>/<c>givepanties</c>: each is one act typed from opposite ends, so both
     /// verbs deliberately share a single stored slot (see <see cref="StorageKey"/>) — a
     /// resident sets the icon once and it renders whichever direction they use.
@@ -58,10 +58,10 @@ namespace FChatDicebot.InteractionProcessors
         /// <summary>
         /// The two directional source-drink verbs. Same arrangement as climax: they fold onto
         /// <see cref="DrinkFromVerbKey"/> for storage so <c>!seteicon drinkfrom</c> and
-        /// <c>!seteicon forcedrink</c> share one icon.
+        /// <c>!seteicon letdrink</c> share one icon.
         /// </summary>
         public const string DrinkFromVerbKey = "drinkfrom";
-        public const string ForceDrinkVerbKey = "forcedrink";
+        public const string LetDrinkVerbKey = "letdrink";
 
         // Interaction command *name* -> the verb key(s) its eicon reads/writes, and the gate
         // for which commands !seteicon accepts at all. Aliases are deliberately absent: the
@@ -94,7 +94,7 @@ namespace FChatDicebot.InteractionProcessors
             // like climax/climaxfor they fold onto one stored slot: set it once, and it renders
             // whichever direction you use.
             { "drinkfrom", new[] { "drinkfrom" } },
-            { "forcedrink", new[] { "drinkfrom" } },
+            { "letdrink", new[] { "drinkfrom" } },
             { "dressup", new[] { "dressup" } },
             { "feed", new[] { "feed" } },
             { "golden", new[] { "golden" } },
@@ -114,6 +114,8 @@ namespace FChatDicebot.InteractionProcessors
             { "giveportrait", new[] { "portrait" } },
             { "autograph", new[] { "autograph" } },
             { "giveautograph", new[] { "autograph" } },
+            { "shedding", new[] { "shedding" } },
+            { "giveshedding", new[] { "shedding" } },
             { "pay", new[] { "paymentGive", "paymentReceive" } },
             // Commitment
             { "birth", new[] { "birth" } },
@@ -141,14 +143,14 @@ namespace FChatDicebot.InteractionProcessors
 
         /// <summary>
         /// The tokens to list back in display order, one per stored slot: the map's keys minus
-        /// the folded half of each directional pair, so climaxfor/forcedrink/givepanties don't
+        /// the folded half of each directional pair, so climaxfor/letdrink/givepanties don't
         /// each print a duplicate row for an icon their partner verb already showed.
         /// </summary>
         public static readonly string[] CanonicalTokensInOrder = new[]
         {
             "boobhat", "bully", "cuddle", "handhold", "kiss", "lap", "sit", "lick", "pet", "spank",
             "climax", "dressup", "drinkfrom", "feed", "golden", "milk",
-            "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "pay",
+            "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "pay",
             "birth", "bond", "breed", "consume", "corrupt", "purify", "employ", "entitle",
             "mark", "objectify", "petrify", "plant", "train",
             "break", "curse", "dose", "infest", "monsterize", "odorize", "rename",
@@ -275,13 +277,13 @@ namespace FChatDicebot.InteractionProcessors
         {
             // Every directional pair folds onto one stored slot. This has to happen here as well
             // as in TokenToVerbKeys: the completion suffix looks the eicon up by the verb on
-            // Interaction.type — the raw typed verb — so without the fold a !forcedrink would
-            // read eicon_forcedrink, a slot !seteicon never writes to.
+            // Interaction.type — the raw typed verb — so without the fold a !letdrink would
+            // read eicon_letdrink, a slot !seteicon never writes to.
             if (string.Equals(verbKey, ClimaxforVerbKey, StringComparison.OrdinalIgnoreCase))
             {
                 return ClimaxVerbKey;
             }
-            if (string.Equals(verbKey, ForceDrinkVerbKey, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(verbKey, LetDrinkVerbKey, StringComparison.OrdinalIgnoreCase))
             {
                 return DrinkFromVerbKey;
             }
@@ -292,6 +294,10 @@ namespace FChatDicebot.InteractionProcessors
             if (string.Equals(verbKey, Involved.AutographProcessor.GiveVerb, StringComparison.OrdinalIgnoreCase))
             {
                 return Involved.AutographProcessor.Verb;
+            }
+            if (string.Equals(verbKey, Involved.SheddingProcessor.GiveVerb, StringComparison.OrdinalIgnoreCase))
+            {
+                return Involved.SheddingProcessor.Verb;
             }
             return ClothingKind.ByVerb(verbKey)?.Verb ?? verbKey;
         }
