@@ -78,19 +78,39 @@ namespace FChatDicebot
         }
 
         /// <summary>
-        /// One display row's worth of items: everything sharing a subject, with their serials in
+        /// Tells one source from another: the subject, and for the Chateau's own items the job too.
+        /// </summary>
+        public static string SourceKey(Collectible item)
+        {
+            return (item.subjectName ?? "") + (string.IsNullOrEmpty(item.job) ? "" : "|" + item.job);
+        }
+
+        /// <summary>
+        /// Where an item came from, for display: "Bob", or "a Chateau Adventurer" for one a duty
+        /// handed out.
+        /// </summary>
+        public static string SourceText(IChateauDatabase database, Collectible item, bool article = true)
+        {
+            return string.IsNullOrEmpty(item.job)
+                ? SubjectText(database, item.subjectName)
+                : (article ? "a " : "") + "Chateau " + Utils.JobToText(item.job);
+        }
+
+        /// <summary>
+        /// One display row's worth of items: everything sharing a source, with their serials in
         /// the order they arrived. The counterpart of <see cref="BottleInventory.BottleGroup"/>
         /// for types that have nothing to group on but whose they are.
         /// </summary>
         public class SubjectGroup
         {
             public string SubjectName;
+            public Collectible First;
             public List<int> Serials = new List<int>();
             public int Count => Serials.Count;
         }
 
         /// <summary>
-        /// Collapse an already-ordered list into one group per subject, preserving the order the
+        /// Collapse an already-ordered list into one group per source, preserving the order the
         /// items arrived in (so a newest-first input yields newest-first groups).
         /// </summary>
         public static List<SubjectGroup> GroupBySubject(IEnumerable<Collectible> items)
@@ -102,10 +122,10 @@ namespace FChatDicebot
             foreach (var item in items)
             {
                 if (item == null) continue;
-                string key = item.subjectName ?? "";
+                string key = SourceKey(item);
                 if (!index.TryGetValue(key, out var group))
                 {
-                    group = new SubjectGroup { SubjectName = item.subjectName };
+                    group = new SubjectGroup { SubjectName = item.subjectName, First = item };
                     index[key] = group;
                     groups.Add(group);
                 }

@@ -45,9 +45,10 @@ namespace FChatDicebot
             var subjectEicons = CollectionInventory.NewEiconCache();
             foreach (var group in CollectionInventory.GroupBySubject(articles))
             {
+                string eicon = CollectionInventory.SubjectEicon(database, group.SubjectName, _kind.Verb, subjectEicons);
                 pieces.Add(CountWord(group.Count) + " originally from "
-                    + CollectionInventory.SubjectTextWithEicon(
-                        database, group.SubjectName, _kind.Verb, subjectEicons));
+                    + CollectionInventory.SourceText(database, group.First)
+                    + (string.IsNullOrEmpty(eicon) ? "" : " " + eicon));
             }
 
             return "[b]" + articles.Count + " " + _kind.CountNoun(articles.Count) + "[/b]: " + JoinWithAnd(pieces);

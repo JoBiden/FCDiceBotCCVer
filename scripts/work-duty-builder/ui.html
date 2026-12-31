@@ -839,7 +839,7 @@ function renderPreview(ed) {
       tbl.className = 'oddsTable';
       tbl.innerHTML = (c.rewards || []).map(function (r) {
         var pct = total > 0 ? Math.round(100 * Math.max(0, r.weight || 0) / total) : 0;
-        if (r.collectible) return pct + '% → <b>' + collectibleNoun(r.collectible, r.npc) + '</b> (only if they hold none)';
+        if (r.collectible) return pct + '% → <b>' + collectibleNoun(r.collectible, r.npc) + '</b> (only if they hold none from there)';
         var range = (r.min === r.max) ? String(r.max) : r.min + '–' + r.max;
         return pct + '% → <b>' + range + ' ' + (r.currency || '?') + '</b>';
       }).join(' &nbsp;·&nbsp; ');
@@ -899,12 +899,14 @@ function renderWarnings(ed) {
 
 function lc(s) { return String(s).toLowerCase(); }
 
-// Mirrors ChateauCollectible.Drop.Noun. A random NPC previews as the first one.
+// Mirrors ChateauCollectible.Drop.Noun. A random NPC previews as the first one, and "shedding"
+// stands for whatever the NPC's species sheds.
 function collectibleNoun(key, npc) {
   var ofNpc = (catalogs.npcCollectibles || []).indexOf(key) >= 0, npcs = catalogs.npcs || [];
   var who = npcs.filter(function (n) { return n.userName === npc; })[0] || (ofNpc ? npcs[0] : null);
-  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : key === 'autograph' ? 'an ' : 'a ') + key
-    + (who ? (key === 'portrait' ? ' of ' : ' from ') + who.name : '');
+  var mane = key === 'strand of hair';
+  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : /^[aeiou]/.test(key) ? 'an ' : 'a ') + key
+    + (who ? (key === 'portrait' ? ' of ' : ' from ') + who.name + (mane ? "'s mane" : '') : mane ? ' from a mane' : '');
 }
 
 // Who a collectible comes from. Sets r.npc to an F-List profile name, or '' for the default.

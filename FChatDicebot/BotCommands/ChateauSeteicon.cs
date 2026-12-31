@@ -188,6 +188,12 @@ namespace FChatDicebot.BotCommands
             { "drinkfrom", "whenever you drink from someone" },
             { "letdrink", "whenever you drink from someone" },
             { "milk", "whenever someone ends up with a bottle of your milk" },
+            { "portrait", "whenever someone ends up with a portrait of you" },
+            { "giveportrait", "whenever someone ends up with a portrait of you" },
+            { "autograph", "whenever someone ends up with your autograph" },
+            { "giveautograph", "whenever someone ends up with your autograph" },
+            { "shedding", "whenever someone ends up with something you shed" },
+            { "giveshedding", "whenever someone ends up with something you shed" },
         };
 
         /// <summary>See <see cref="ConfirmationClauses"/>.</summary>

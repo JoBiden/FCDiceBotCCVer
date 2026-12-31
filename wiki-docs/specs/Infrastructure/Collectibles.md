@@ -164,6 +164,20 @@ difference is that the counter has no migration touching it while the elements d
 
 ---
 
+## From the Chateau
+
+Duties and random events can hand out some kinds, listed by `ChateauCollectible.All`. A resident can
+hold one of each thing from each source, and is given no more until they part with it. The sources:
+
+- **A job.** An item a duty pays belongs to `ChateauCollectible.OwnerName` and keeps the duty's job
+  in `Collectible.job`, shown as "Chateau Adventurer".
+- **Random events**, all of them together. The owner is the same, with no job.
+- **An NPC**, whatever handed it out. Then `subjectName` is theirs.
+
+What a resident holds from other residents never counts. For a shedding, "thing" means the piece, so
+a feather and a scale from one job are separate. A poverty curse takes the item from a duty's pay,
+and an employer gets no cut. `ChateauCollectible.Find` decides all of this.
+
 ## Persistence and migration
 
 `Profile.milkInventory : List<MilkBottle>` becomes `Profile.collectibles : List<Collectible>`.

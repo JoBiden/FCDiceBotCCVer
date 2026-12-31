@@ -23,8 +23,8 @@ exchange itself is `KeepsakeProcessor`, shared with [Clothing](Clothing.md).
 ## From the Chateau
 
 A duty or random event reward can be a portrait. It names one [NPC](NPC-Cast.md) by their profile in `npc`, or
-leaves it out for a random one. It only goes to a resident without a portrait of that NPC, so the
-whole cast can be collected. `ChateauCollectible.Find` decides, for clothing too.
+leaves it out for a random one, so the whole cast can be collected. For who can be given one, see
+[Collectibles](Infrastructure/Collectibles.md#from-the-chateau).
 
 ## Files
 

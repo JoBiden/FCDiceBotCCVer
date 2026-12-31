@@ -31,8 +31,8 @@ The line travels on the interaction's identifier, after the number: see
 ## From the Chateau
 
 A duty or random event reward can be an autograph from one of the [NPCs](NPC-Cast.md), or from a
-random one if `npc` is left out. It carries one of that NPC's own lines, picked at random, and only
-goes to a resident without an autograph from them.
+random one if `npc` is left out. It carries one of that NPC's own lines, picked at random. For who
+can be given one, see [Collectibles](Infrastructure/Collectibles.md#from-the-chateau).
 
 ## Files
 

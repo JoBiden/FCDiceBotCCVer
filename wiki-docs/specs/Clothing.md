@@ -32,11 +32,9 @@ currency. `scripts/convert-hats-rewards.js` retires the old `hats` currency.
 
 ## From the Chateau
 
-Duties and random events can hand out an article too, one at a time and only to a resident who
-holds none of that kind. Its original owner is `ChateauCollectible.OwnerName`. A reward can name an
-[NPC](NPC-Cast.md) instead, and then only a resident who holds that kind from that NPC is
-passed over. It doesn't count as
-anyone giving theirs away, a poverty curse takes it from a duty's pay, and an employer gets no cut.
+Duties and random events can hand out an article too, from Chateau Contract or from an
+[NPC](NPC-Cast.md) the reward names. It doesn't count as anyone giving theirs away. For who can be
+given one, see [Collectibles](Infrastructure/Collectibles.md#from-the-chateau).
 
 ## Outfit titles
 
@@ -62,7 +60,7 @@ The "Hat and All" title asks for every kind, so a new article makes it harder to
 |---|---|
 | `ClothingKind.cs` | each article's verbs, wording, payment words and daily limit |
 | `Model/Clothing.cs` | the stored classes |
-| `InteractionProcessors/Involved/KeepsakeProcessor.cs`, `KeepsakeCommandSupport.cs` | validation, the exchange and command wiring, shared with portraits and autographs |
+| `InteractionProcessors/Involved/KeepsakeProcessor.cs`, `KeepsakeCommandSupport.cs` | validation, the exchange and command wiring, shared with portraits, autographs and sheddings |
 | `InteractionProcessors/Involved/ClothingProcessor.cs` | the daily limit, prompts and completion text |
 | `InteractionProcessors/Involved/ClothingCommandSupport.cs` | shared help text |
 | `ChateauCollectible.cs` | the kinds the Chateau can hand out, and who can be given one |

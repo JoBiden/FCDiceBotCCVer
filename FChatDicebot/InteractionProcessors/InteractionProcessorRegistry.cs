@@ -88,6 +88,9 @@ namespace FChatDicebot.InteractionProcessors
             var autograph = new AutographProcessor();
             RegisterProcessor(autograph);
             RegisterProcessor(AutographProcessor.GiveVerb, autograph);
+            var shedding = new SheddingProcessor();
+            RegisterProcessor(shedding);
+            RegisterProcessor(SheddingProcessor.GiveVerb, shedding);
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());

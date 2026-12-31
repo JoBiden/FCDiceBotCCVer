@@ -8,7 +8,7 @@ namespace FChatDicebot
     /// <summary>
     /// A kind of collectible the Chateau itself can hand out, as a duty or random event reward. Each
     /// is named by a key in the authored data. A reward can also name the NPC it comes from. Left out,
-    /// a portrait or autograph is a random NPC's, and anything else comes from the Chateau.
+    /// a kind that is <see cref="AlwaysOfAnNpc"/> is a random NPC's, and anything else comes from the Chateau.
     /// </summary>
     public sealed class ChateauCollectible
     {
@@ -17,21 +17,20 @@ namespace FChatDicebot
 
         /// <summary>Every kind that can be handed out. The builder pages under scripts/ mirror the keys.</summary>
         public static readonly IReadOnlyList<ChateauCollectible> All =
-            ClothingKind.All.Select(ForClothing).Concat(new[] { ForPortrait(), ForAutograph() }).ToList();
+            ClothingKind.All.Select(ForClothing).Concat(new[] { ForPortrait(), ForAutograph(), ForNpcShedding() })
+                .Concat(SheddingPiece.All.Select(ForPiece)).ToList();
 
-        private readonly string _noun;
-        private readonly string _npcJoin;
+        private readonly Func<Profile, string> _noun;
         private readonly string _labeled;
         private readonly Func<Profile, Random, Collectible> _create;
 
-        private ChateauCollectible(string key, string noun, string npcJoin, bool alwaysOfAnNpc,
-            Type itemType, Func<Profile, Random, Collectible> create, string labeled = "automagically labeled")
+        /// <param name="noun">What it is, given the NPC it comes from or null.</param>
+        private ChateauCollectible(string key, bool alwaysOfAnNpc, Func<Profile, string> noun,
+            Func<Profile, Random, Collectible> create, string labeled = "automagically labeled")
         {
             Key = key;
             _noun = noun;
-            _npcJoin = npcJoin;
             AlwaysOfAnNpc = alwaysOfAnNpc;
-            ItemType = itemType;
             _create = create;
             _labeled = labeled;
         }
@@ -42,25 +41,40 @@ namespace FChatDicebot
         /// <summary>Whether every one is about an NPC, so leaving the NPC out means a random one.</summary>
         public bool AlwaysOfAnNpc { get; }
 
-        public Type ItemType { get; }
-
         private static ChateauCollectible ForClothing(ClothingKind kind)
         {
-            return new ChateauCollectible(kind.Verb, "a " + kind.CountNoun(1), " from ", false,
-                kind.ItemType, (npc, rng) => kind.Create());
+            return new ChateauCollectible(kind.Verb, false,
+                npc => "a " + kind.CountNoun(1) + (npc == null ? "" : " from " + npc.displayName),
+                (npc, rng) => kind.Create());
         }
 
         private static ChateauCollectible ForPortrait()
         {
-            return new ChateauCollectible("portrait", "a portrait", " of ", true,
-                typeof(Portrait), (npc, rng) => Portrait.Of(npc));
+            return new ChateauCollectible("portrait", true,
+                npc => "a portrait of " + npc.displayName, (npc, rng) => Portrait.Of(npc));
         }
 
         private static ChateauCollectible ForAutograph()
         {
             // Someone is writing on it anyway, so the label is no magic.
-            return new ChateauCollectible("autograph", "an autograph", " from ", true,
-                typeof(Autograph), (npc, rng) => Autograph.FromNpc(npc, rng, DateTime.UtcNow), "labeled");
+            return new ChateauCollectible("autograph", true,
+                npc => "an autograph from " + npc.displayName,
+                (npc, rng) => Autograph.FromNpc(npc, rng, DateTime.UtcNow), "labeled");
+        }
+
+        /// <summary>Whatever the NPC's own species sheds.</summary>
+        private static ChateauCollectible ForNpcShedding()
+        {
+            return new ChateauCollectible("shedding", true,
+                npc => SheddingPiece.For(npc).From(1, npc.displayName), (npc, rng) => Shedding.Of(npc));
+        }
+
+        /// <summary>One particular piece, whoever it comes from.</summary>
+        private static ChateauCollectible ForPiece(SheddingPiece piece)
+        {
+            return new ChateauCollectible(piece.Key, false,
+                npc => npc == null ? piece.Noun : piece.From(1, npc.displayName),
+                (npc, rng) => new Shedding { piece = piece.Key });
         }
 
         /// <summary>The kind a reward names, or null if there is no such kind.</summary>
@@ -71,27 +85,33 @@ namespace FChatDicebot
         }
 
         /// <summary>
-        /// What a reward would hand this resident, or null if nothing. An item from an NPC goes to
-        /// anyone without one of that kind from that NPC; an item from the Chateau only to someone
-        /// with none of the kind at all.
+        /// What a reward would hand this resident, or null if nothing. They can hold one of each
+        /// thing from each source: an NPC, the Chateau through a particular job, or the Chateau
+        /// through random events. What they hold from anyone else doesn't matter.
         /// </summary>
         /// <param name="npcUserName">The NPC the reward names, or null.</param>
+        /// <param name="job">The job of the duty paying it, or null for a random event.</param>
         /// <param name="cast">Every NPC. Read only when the reward needs one.</param>
-        public static Drop Find(string key, string npcUserName, Profile profile, Func<List<Profile>> cast, Random rng)
+        public static Drop Find(string key, string npcUserName, string job, Profile profile, Func<List<Profile>> cast, Random rng)
         {
             ChateauCollectible kind = ByKey(key);
             if (kind == null || profile == null) return null;
 
-            List<Collectible> held = (profile.collectibles ?? new List<Collectible>())
-                .Where(c => kind.ItemType.IsInstanceOfType(c)).ToList();
-            bool named = !string.IsNullOrWhiteSpace(npcUserName);
-            if (!named && !kind.AlwaysOfAnNpc) return held.Count == 0 ? new Drop(kind, null, rng) : null;
+            bool Has(Drop drop) => (profile.collectibles ?? new List<Collectible>()).Any(drop.IsLike);
 
-            List<Profile> open = (cast?.Invoke() ?? new List<Profile>())
+            bool named = !string.IsNullOrWhiteSpace(npcUserName);
+            if (!named && !kind.AlwaysOfAnNpc)
+            {
+                var drop = new Drop(kind, null, job, rng);
+                return Has(drop) ? null : drop;
+            }
+
+            List<Drop> open = (cast?.Invoke() ?? new List<Profile>())
                 .Where(n => !named || string.Equals(n.userName, npcUserName.Trim(), StringComparison.OrdinalIgnoreCase))
-                .Where(n => !held.Any(c => CollectionInventory.MatchesSubject(c, n.userName)))
+                .Select(n => new Drop(kind, n, null, rng))
+                .Where(d => !Has(d))
                 .ToList();
-            return open.Count == 0 ? null : new Drop(kind, open[rng.Next(open.Count)], rng);
+            return open.Count == 0 ? null : open[rng.Next(open.Count)];
         }
 
         /// <summary>One item ready to hand over.</summary>
@@ -99,17 +119,28 @@ namespace FChatDicebot
         {
             private readonly ChateauCollectible _kind;
             private readonly Profile _npc;
-            private readonly Random _rng;
+            private readonly Collectible _item;
 
-            internal Drop(ChateauCollectible kind, Profile npc, Random rng)
+            internal Drop(ChateauCollectible kind, Profile npc, string job, Random rng)
             {
                 _kind = kind;
                 _npc = npc;
-                _rng = rng;
+                _item = kind._create(npc, rng);
+                _item.subjectName = npc?.userName ?? OwnerName;
+                _item.job = job;
+            }
+
+            /// <summary>Whether an item is the same thing from the same source.</summary>
+            internal bool IsLike(Collectible other)
+            {
+                return other != null && other.GetType() == _item.GetType()
+                    && (other as Shedding)?.piece == (_item as Shedding)?.piece
+                    && string.Equals(CollectionInventory.SourceKey(other), CollectionInventory.SourceKey(_item),
+                        StringComparison.OrdinalIgnoreCase);
             }
 
             /// <summary>"a hat", "a hat from Rona", "a portrait of Rona".</summary>
-            public string Noun => _kind._noun + (_npc == null ? "" : _kind._npcJoin + _npc.displayName);
+            public string Noun => _kind._noun(_npc);
 
             /// <summary>How it came by its number: "automagically labeled", or "labeled".</summary>
             public string Labeled => _kind._labeled;
@@ -117,14 +148,12 @@ namespace FChatDicebot
             /// <summary>Adds it to the profile in memory. The caller saves it.</summary>
             public Collectible AddTo(Profile profile, int serial)
             {
-                Collectible item = _kind._create(_npc, _rng);
-                item.serial = serial;
-                item.subjectName = _npc?.userName ?? OwnerName;
-                item.acquiredAt = DateTime.UtcNow;
+                _item.serial = serial;
+                _item.acquiredAt = DateTime.UtcNow;
 
                 if (profile.collectibles == null) profile.collectibles = new List<Collectible>();
-                profile.collectibles.Add(item);
-                return item;
+                profile.collectibles.Add(_item);
+                return _item;
             }
         }
     }

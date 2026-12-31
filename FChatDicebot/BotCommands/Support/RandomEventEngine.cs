@@ -771,7 +771,7 @@ namespace FChatDicebot.BotCommands.Support
                     return "the [b]" + reward.key + "[/b] curse";
 
                 case "collectible":
-                    ChateauCollectible.Drop drop = ChateauCollectible.Find(reward.key, reward.npc, profile, getCast, rng);
+                    ChateauCollectible.Drop drop = ChateauCollectible.Find(reward.key, reward.npc, null, profile, getCast, rng);
                     if (drop == null || claimCollectibleSerial == null) return "";
                     return "[b]" + drop.Noun + " (#" + drop.AddTo(profile, claimCollectibleSerial()).serial + ")[/b]";
 

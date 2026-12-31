@@ -33,6 +33,7 @@ namespace FChatDicebot
             new ClothingCollectionSection(ClothingKind.Hat),
             new PortraitCollectionSection(),
             new AutographCollectionSection(),
+            new SheddingCollectionSection(),
         };
 
         /// <summary>Every section, in print order.</summary>
