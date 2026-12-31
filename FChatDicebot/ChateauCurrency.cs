@@ -45,7 +45,7 @@ namespace FChatDicebot
 
         /// <summary>
         /// Corruption moved onto the drinker by one drink straight from the source
-        /// (<c>!drinkfrom</c> / <c>!forcedrink</c>) — double a bottle's, because nothing sat in
+        /// (<c>!drinkfrom</c> / <c>!letdrink</c>) — double a bottle's, because nothing sat in
         /// glass first. Doubling rather than some other multiplier keeps the arithmetic legible
         /// to residents: a source drink is exactly two bottles' worth of
         /// <see cref="DrinkCorruptionDailyLimit"/>.

@@ -7,7 +7,7 @@ using System.Linq;
 namespace FChatDicebot.InteractionProcessors.Involved
 {
     /// <summary>
-    /// Backs both <c>!drinkfrom</c> (the drinker asks) and <c>!forcedrink</c> (the source
+    /// Backs both <c>!drinkfrom</c> (the drinker asks) and <c>!letdrink</c> (the source
     /// offers). One act, two directions: the same instance is registered under both type keys
     /// in <see cref="InteractionProcessorRegistry"/> and every read of "who actually drank"
     /// derives from the typed verb via <see cref="ResolveDrinker"/>.
@@ -39,17 +39,17 @@ namespace FChatDicebot.InteractionProcessors.Involved
     public class SourceDrinkProcessor : InteractionProcessorBase
     {
         public const string DrinkFromType = "drinkfrom";
-        public const string ForceDrinkType = "forcedrink";
+        public const string LetDrinkType = "letdrink";
 
         /// <summary>
         /// <c>!drinkfrom</c> reads "let me drink from you" (initiator swallows);
-        /// <c>!forcedrink</c> reads "drink from me" (recipient does). Declared once here so the
+        /// <c>!letdrink</c> reads "drink from me" (recipient does). Declared once here so the
         /// base class can route the eicon and status-effect subjects to the drinker without
         /// this processor overriding either. Static so the public <see cref="ResolveDrinker"/>
         /// helpers — which callers and tests use without an instance — can read it too.
         /// </summary>
         public static readonly RoleSpec DrinkRoles = RoleSpec.Invertible(
-            primaryVerb: DrinkFromType, invertedVerb: ForceDrinkType);
+            primaryVerb: DrinkFromType, invertedVerb: LetDrinkType);
 
         public override RoleSpec Roles => DrinkRoles;
 
@@ -84,7 +84,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// Contributors see the verb that was actually typed, not the single type this processor
         /// reports everywhere else. <see cref="StatusEffectContributors.DoseStatusContributor"/>
         /// decides whose craving a drink quiets, and the drinker is the initiator on
-        /// <c>!drinkfrom</c> but the recipient on <c>!forcedrink</c> — with only
+        /// <c>!drinkfrom</c> but the recipient on <c>!letdrink</c> — with only
         /// <c>isInitiator</c> to go on, it cannot tell them apart from one shared type.
         ///
         /// Falls back to <see cref="DrinkFromType"/> outside a processed interaction (consent-time
@@ -134,7 +134,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
 
         /// <summary>
         /// Who swallows. <c>!drinkfrom</c> reads "let me drink from you", so the initiator
-        /// drinks; <c>!forcedrink</c> reads "drink from me", so the recipient does.
+        /// drinks; <c>!letdrink</c> reads "drink from me", so the recipient does.
         /// </summary>
         public static string ResolveDrinker(string interactionType, string initiator, string recipient)
         {
@@ -147,7 +147,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             return DrinkRoles.ResolveCounterpart(interactionType, initiator, recipient);
         }
 
-        private static bool IsForceDrink(string interactionType)
+        private static bool IsLetDrink(string interactionType)
         {
             return DrinkRoles.IsInverted(interactionType);
         }
@@ -198,7 +198,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// <summary>
         /// Full command-time validation: the role-agnostic checks plus the two that need to know
         /// which side is the source. Called by <see cref="BotCommands.ChateauDrinkfrom"/> and
-        /// <see cref="BotCommands.ChateauForcedrink"/>, each passing its own verb.
+        /// <see cref="BotCommands.ChateauLetdrink"/>, each passing its own verb.
         /// </summary>
         public ValidationResult ValidateInteraction(
             string initiator, string recipient, string identifier, string typeKey)
@@ -223,7 +223,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// The once-per-day draw lock, refused in the flavor of whichever verb spent it — an
         /// earlier <c>!milk</c> against the same source blocks this and says so. Always read by
         /// the initiator, who is the drinker on <c>!drinkfrom</c> and the source on
-        /// <c>!forcedrink</c>, so the wording follows the typed verb.
+        /// <c>!letdrink</c>, so the wording follows the typed verb.
         /// </summary>
         private string CheckDrawLock(string drinker, string source, string typeKey)
         {
@@ -231,7 +231,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             DrawVerb? heldBy = SourceDrawLock.ActiveLock(drinkerProfile, source);
             if (heldBy == null) return null;
 
-            if (IsForceDrink(typeKey))
+            if (IsLetDrink(typeKey))
             {
                 return SourceDrawLock.LockMessageForSource(heldBy.Value, DisplayOf(drinkerProfile, drinker));
             }
@@ -425,7 +425,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// <summary>
         /// The verb this interaction was invoked with, for the base class's status-effect
         /// redirect — status fragments belong to the drinker, who is the initiator on
-        /// <c>!drinkfrom</c> and the recipient on <c>!forcedrink</c>.
+        /// <c>!drinkfrom</c> and the recipient on <c>!letdrink</c>.
         ///
         /// Read from the per-call stash, not the <paramref name="identifier"/>: the identifier
         /// stays a bare substance so <see cref="StatusEffectContributors.DoseStatusContributor"/>
@@ -476,10 +476,9 @@ namespace FChatDicebot.InteractionProcessors.Involved
             string recName = recipientProfile?.displayName ?? "you";
             string substanceText = Utils.SubstanceToText(identifier, SubstanceBodyparts.ResolveDrinkable(Database, identifier));
 
-            if (IsForceDrink(typeKey))
+            if (IsLetDrink(typeKey))
             {
-                // Asked of the drinker. "Force" is flavor, exactly as in !breed and !corrupt —
-                // the recipient is being asked, and the wording must not suggest otherwise.
+                // Asked of the drinker, and the wording must not suggest they have no say.
                 // Named rather than pronouns: both parties appear in the sentence, so "them"
                 // would not say which one is being drunk from.
                 return initName + " is offering a taste of " + substanceText

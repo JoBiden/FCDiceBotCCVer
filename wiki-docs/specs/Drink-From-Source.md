@@ -1,4 +1,4 @@
-# Drink From Source (`!drinkfrom` / `!forcedrink`)
+# Drink From Source (`!drinkfrom` / `!letdrink`)
 
 **Status:** Implemented.
 
@@ -33,7 +33,7 @@ path.
 Answered during the 2026-08-02 feedback review. These are settled — the rest of the spec follows
 from them.
 
-1. **`!forcedrink` is a new command. `!feed` is untouched.** `!feed` keeps being generic-substance
+1. **`!letdrink` is a new command. `!feed` is untouched.** `!feed` keeps being generic-substance
    flavor for food and energy, with no mechanical effects; the from-the-body path is separate and
    carries effects. No migration of `feedgive` / `feedtake`.
 2. **`!drinkfrom` shares `!milk`'s per-direction cooldown lock.** A resident can be drawn from at
@@ -59,7 +59,7 @@ Both are **Involved** interactions using the standard two-phase consent flow. Th
 act with the roles swapped, so they share one processor and one set of counts; the difference is
 who types the command and therefore who is asked to consent.
 
-| | `!drinkfrom` | `!forcedrink` |
+| | `!drinkfrom` | `!letdrink` |
 |---|---|---|
 | Initiator | the drinker | the source |
 | Recipient (consents) | the source | the drinker |
@@ -67,22 +67,22 @@ who types the command and therefore who is asked to consent.
 | Role → `drinker` | initiator | recipient |
 | Role → `source` | recipient | initiator |
 
-`!forcedrink` is consent-gated like everything else in the Chateau; "force" is flavor in the same
-way `!breed` and `!corrupt` are. Worth keeping in mind when the consent prompt is worded — the
-prompt must not imply the recipient has no say, because they do.
+`!letdrink` shipped as `!forcedrink`. The owner renamed it because the old name didn't fit a place
+where everyone consents; `scripts/rename-forcedrink.js` updates the stored records. The consent
+prompt must not imply the recipient has no say either.
 
 ### Syntax
 
 ```
 !drinkfrom [user]Name[/user] {substance}
-!forcedrink [user]Name[/user] {substance}
+!letdrink [user]Name[/user] {substance}
 ```
 
 The substance is required, the same as `!milk` and `!feed`. Bare-name targeting works for free —
 both usages carry `[user]`, so `ChatBotCommand.AcceptsRecipient` derives.
 
 `RelatedCommands` for both: `drink`, `milk`, `bottles`, `dose`, `detox`. Add `drinkfrom` and
-`forcedrink` to `ChateauDrink`'s and `ChateauMilk`'s `RelatedCommands` in the same PR.
+`letdrink` to `ChateauDrink`'s and `ChateauMilk`'s `RelatedCommands` in the same PR.
 
 ### Aliases
 
@@ -132,11 +132,11 @@ names what actually happened.
 Consequences, stated plainly because they are the balance decision:
 
 - Alice can draw from Bob **once per Chateau day**, by any of `!milk`, `!drinkfrom`, or Bob's
-  `!forcedrink` — whichever happens first consumes the day.
+  `!letdrink` — whichever happens first consumes the day.
 - Bob drawing from Alice is unaffected, in either direction.
 - Carol drawing from Bob is unaffected.
 
-The refusal always goes to whoever typed the command. On `!forcedrink` that is the source, not the
+The refusal always goes to whoever typed the command. On `!letdrink` that is the source, not the
 drinker holding the lock, so it uses `SourceDrawLock.LockMessageForSource` instead of `LockMessage`.
 
 `MilkProcessor.HasActiveDirectionLock` and `DirectionTimerKey` survive as thin delegates to
@@ -179,7 +179,7 @@ is exactly when a craving line should fire. See
 `!dose` are unchanged.
 
 That forced a small base-class seam. The consumer is the initiator on `!drinkfrom` and the
-recipient on `!forcedrink`, and the contributor has only `isInitiator` to tell the two parties
+recipient on `!letdrink`, and the contributor has only `isInitiator` to tell the two parties
 apart — so one shared interaction type cannot express the rule.
 `InteractionProcessorBase.ContributorInteractionType` (default: `InteractionType`, so no existing
 processor changes) lets this processor report the verb that was actually typed. It is the one place
@@ -291,7 +291,7 @@ Two new counts, **assigned by role, not by who typed the command** — the trap 
 sets. This is the `!climax` / `!climaxfor` precedent: `climaxgive` and `climaxtake` follow the
 partner and climaxer roles regardless of which command was used.
 
-| Count | Goes to | `!drinkfrom` | `!forcedrink` |
+| Count | Goes to | `!drinkfrom` | `!letdrink` |
 |---|---|---|---|
 | `drinkfromgive` | the drinker | initiator | recipient |
 | `drinkfromtake` | the source | recipient | initiator |
@@ -327,9 +327,9 @@ off that path forgets one).
   class resolves it from `SourceDrinkProcessor.DrinkRoles` and this processor no longer overrides
   the hook at all.
 - `InteractionEiconSupport.TokenToVerbKeys` gets both command names, and — the part that is easy to
-  miss — `NormalizeVerbKey` folds `forcedrink` onto `drinkfrom` as well. The completion suffix looks
-  the eicon up by the raw verb on `Interaction.type`, so without the fold a `!forcedrink` would read
-  an `eicon_forcedrink` slot that `!seteicon` never writes. Same arrangement as
+  miss — `NormalizeVerbKey` folds `letdrink` onto `drinkfrom` as well. The completion suffix looks
+  the eicon up by the raw verb on `Interaction.type`, so without the fold a `!letdrink` would read
+  an `eicon_letdrink` slot that `!seteicon` never writes. Same arrangement as
   `climaxfor` → `climax`: one stored icon, set it once with either name.
 - `EiconAppliesToBothParties`: **no**. One party drinks, the other is drunk from; they are not
   symmetric.
@@ -380,7 +380,7 @@ of its own. No `IPostInteractionEffect` either.
 | `InteractionProcessors/SourceDrawLock.cs` | `DrawVerb`, the two key prefixes, `ActiveLock` / `IsLocked` / `Stamp` / `LockMessage` |
 | `InteractionProcessors/SubstanceBodyparts.cs` | the substance→bodypart map + the break gate, lifted out of `MilkProcessor` |
 | `BotCommands/ChateauDrinkfrom.cs` | `!drinkfrom` |
-| `BotCommands/ChateauForcedrink.cs` | `!forcedrink` |
+| `BotCommands/ChateauLetdrink.cs` | `!letdrink` |
 | `FChatDicebot.Tests/Unit/Sourcedrinkprocessortests.cs` | see Tests |
 
 The two shared helpers sit directly in `InteractionProcessors/` alongside `IdentifierPayload.cs`
@@ -426,16 +426,16 @@ DB-touching tests use `TestDatabaseFixture` and join the `Database` collection.
 - `!drinkfrom` twice → refused
 - reversed direction same day → allowed
 - a third resident drawing from the same source → allowed
-- `!forcedrink` checks the lock against the drinker, not whoever typed it
+- `!letdrink` checks the lock against the drinker, not whoever typed it
 - the stamp lands on the drink verb's own key, on the drinker's profile, expiring at the next
   day-boundary — and still blocks a milking through the shared lookup
 - TOCTOU: lock lands between command and consent → no effects, no counts, no channel message, and
   a private note to the initiator
 
 **Roles**
-- `!drinkfrom` gives the initiator `drinkfromgive`; `!forcedrink` gives the initiator
+- `!drinkfrom` gives the initiator `drinkfromgive`; `!letdrink` gives the initiator
   `drinkfromtake`
-- `!forcedrink` applies the corruption to the recipient, and reads the tag off the initiator
+- `!letdrink` applies the corruption to the recipient, and reads the tag off the initiator
 - both report one interaction type, `drinkfrom`, to history — the sole exception being the
   contributor call, which sees the typed verb
 - with both parties hooked on the substance, only the drinker is satisfied, in each direction;
@@ -459,7 +459,7 @@ ladders live in `ChateauSystemTitles`.
 
 | Where | Owner |
 |---|---|
-| `!drinkfrom` / `!forcedrink` consent prompts | `SourceDrinkProcessor.BuildConsentWarning(…, typeKey)`. Both carry the corrupt/pure projection the way `MilkProcessor` does, and both close with the standing "(or !no)" reminder via `ConsentWarningText.WithDeclineHint` |
+| `!drinkfrom` / `!letdrink` consent prompts | `SourceDrinkProcessor.BuildConsentWarning(…, typeKey)`. Both carry the corrupt/pure projection the way `MilkProcessor` does, and both close with the standing "(or !no)" reminder via `ConsentWarningText.WithDeclineHint` |
 | completion message | `SourceDrinkProcessor.BuildChannelMessage`, role-aware; corruption fragment then addiction line, with contributor fragments appended by the base wrapper |
 | lock refusals (both verbs, both self and other) | `SourceDrawLock.LockMessage` |
 | broken-part refusals | `SubstanceBodyparts.CheckBreakBlock`, with the verb-specific tail from `MilkProcessor.MilkBreakBlockTail` / `SourceDrinkProcessor.DrinkBreakBlockTail` |
@@ -511,7 +511,7 @@ claims about the codebase turned out to be wrong.
    is against a vice name, so the composite payload pattern `!milk` and `!climax` use would have
    broken satisfaction silently. The typed verb travels by other routes instead; see the class
    comment on `SourceDrinkProcessor`.
-9. **`InteractionEiconSupport.NormalizeVerbKey` needed the `forcedrink` → `drinkfrom` fold**, not
+9. **`InteractionEiconSupport.NormalizeVerbKey` needed the `letdrink` → `drinkfrom` fold**, not
    just a `TokenToVerbKeys` entry.
 
 **Found after shipping**

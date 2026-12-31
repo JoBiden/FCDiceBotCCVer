@@ -62,7 +62,7 @@ namespace FChatDicebot.Tests.Integration
         [InlineData("[user]Bob[/user] pay gold", "Alice has pledged to pay Bob (gold) when the time is right.")]
         [InlineData("[user]Bob[/user] pay", "Alice has pledged to pay Bob when the time is right.")]
         [InlineData("[user]Bob[/user] climax", "Alice has pledged to make Bob climax when the time is right.")]
-        [InlineData("[user]Bob[/user] forcedrink", "Alice has pledged to let Bob drink from them when the time is right.")]
+        [InlineData("[user]Bob[/user] letdrink", "Alice has pledged to let Bob drink from them when the time is right.")]
         public void Pledge_Announces(string input, string expected)
         {
             var reply = Pledge("Alice", input);
@@ -117,7 +117,7 @@ namespace FChatDicebot.Tests.Integration
             Assert.NotNull(Pledge("Alice", "[user]Carol[/user] feed").ChannelMessage);
             Assert.NotNull(Pledge("Alice", "[user]Bob[/user] mark neck").ChannelMessage);
             Assert.NotNull(Pledge("Alice", "[user]Bob[/user] drinkfrom").ChannelMessage);
-            Assert.NotNull(Pledge("Alice", "[user]Bob[/user] forcedrink").ChannelMessage);
+            Assert.NotNull(Pledge("Alice", "[user]Bob[/user] letdrink").ChannelMessage);
             Assert.NotNull(Pledge("Bob", "[user]Alice[/user] feed").ChannelMessage);
         }
 
@@ -241,9 +241,9 @@ namespace FChatDicebot.Tests.Integration
         [InlineData("climaxfor", "climax", "Bob", true)]
         [InlineData("climaxfor", "climaxfor", "Bob", false)]
         [InlineData("climaxfor", "climax", "Alice", false)]
-        [InlineData("drinkfrom", "forcedrink", "Bob", true)]
-        [InlineData("forcedrink", "drinkfrom", "Bob", true)]
-        [InlineData("forcedrink", "drinkfrom", "Alice", false)]
+        [InlineData("drinkfrom", "letdrink", "Bob", true)]
+        [InlineData("letdrink", "drinkfrom", "Bob", true)]
+        [InlineData("letdrink", "drinkfrom", "Alice", false)]
         [InlineData("panties", "givepanties", "Bob", true)]
         [InlineData("givesocks", "socks", "Bob", true)]
         [InlineData("corrupt", "purify", "Alice", false)]

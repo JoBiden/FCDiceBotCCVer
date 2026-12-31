@@ -112,7 +112,7 @@ namespace FChatDicebot.InteractionProcessors
         /// <summary>
         /// Which party this interaction is about. Default: the initiator, always — right for
         /// every processor backing a single verb. A processor registered under two type keys
-        /// that swap the roles between them (climaxfor/climax, drinkfrom/forcedrink) returns
+        /// that swap the roles between them (climaxfor/climax, drinkfrom/letdrink) returns
         /// <see cref="RoleSpec.Invertible"/> instead, and the eicon and status-effect redirects
         /// follow it without further overrides. See <see cref="RoleSpec"/>.
         /// </summary>
@@ -467,7 +467,7 @@ namespace FChatDicebot.InteractionProcessors
         /// depends on <b>which</b> verb was typed rather than which act it was. The case that
         /// forced it: <see cref="Involved.SourceDrinkProcessor"/> reports one type everywhere
         /// else, but who actually swallowed flips between <c>!drinkfrom</c> and
-        /// <c>!forcedrink</c>, and <see cref="StatusEffectContributors.DoseStatusContributor"/>
+        /// <c>!letdrink</c>, and <see cref="StatusEffectContributors.DoseStatusContributor"/>
         /// has only <c>isInitiator</c> to tell the two parties apart.
         /// </summary>
         protected virtual string ContributorInteractionType => InteractionType;

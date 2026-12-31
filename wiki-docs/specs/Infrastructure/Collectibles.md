@@ -396,7 +396,7 @@ invertible two-phase consent interaction.
 | `!givepanties [user]` | the recipient | the initiator | the recipient |
 
 One processor, two verbs, the typed verb deciding which side is the subject — structurally the
-same shape as `!climaxfor`/`!climax` and `!drinkfrom`/`!forcedrink`. That shape currently exists as
+same shape as `!climaxfor`/`!climax` and `!drinkfrom`/`!letdrink`. That shape currently exists as
 a hand-copied convention rather than shared code, which is why it gets extracted first (see
 [Sequencing](#sequencing)); panties then declares onto it instead of becoming the third copy.
 

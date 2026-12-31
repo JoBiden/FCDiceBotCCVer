@@ -27,8 +27,8 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("FEED", "MUSK", "musk", false, true)]    // case-insensitive
         [InlineData("drinkfrom", "musk", "musk", true, true)]    // initiator asked to drink
         [InlineData("drinkfrom", "musk", "musk", false, false)]  // the source was drunk from
-        [InlineData("forcedrink", "musk", "musk", false, true)]  // recipient was offered the drink
-        [InlineData("forcedrink", "musk", "musk", true, false)]  // the source offered it
+        [InlineData("letdrink", "musk", "musk", false, true)]  // recipient was offered the drink
+        [InlineData("letdrink", "musk", "musk", true, false)]  // the source offered it
         [InlineData("drink", "musk", "musk", true, true)]     // self-command, one party
         // Applied rather than fed: no single consumer, so either side is satisfied.
         [InlineData("odorize", "musk", "musk", true, true)]

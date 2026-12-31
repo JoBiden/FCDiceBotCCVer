@@ -11,7 +11,7 @@ namespace FChatDicebot.InteractionProcessors
     /// parts are currently broken.
     ///
     /// Shared by every verb that takes fluid out of a resident's body (<c>!milk</c>,
-    /// <c>!drinkfrom</c> / <c>!forcedrink</c>). It lives here rather than on one processor
+    /// <c>!drinkfrom</c> / <c>!letdrink</c>). It lives here rather than on one processor
     /// because the substance→part map is the thing that must not diverge: a substance added to
     /// one copy and not the other silently ungates the other verb.
     ///

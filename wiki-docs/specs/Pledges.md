@@ -24,7 +24,7 @@ Pledges never expire. An interaction that is declined, or that fails its checks 
 `PledgeActions.Make` holds the rules:
 
 - Casual interactions can't be pledged, and neither can anything with yourself.
-- A resident can have one outstanding pledge of each kind to the same person, whatever the specifics. Paired commands (`!drinkfrom` / `!forcedrink`) are different promises. Records older than this rule may overlap; those settle oldest first.
+- A resident can have one outstanding pledge of each kind to the same person, whatever the specifics. Paired commands (`!drinkfrom` / `!letdrink`) are different promises. Records older than this rule may overlap; those settle oldest first.
 - Specifics are optional, and accepted where the interaction's own command picks from an identifier category (`ChatBotCommand.IdentifierCategory`). Free text, day counts, amounts and the `!breed` mystery keywords can't be promised ahead. Source drinks and milking accept only drinkable substances.
 - Payments are pledged as `pay`, with an optional currency and an optional amount. Nothing is reserved or checked against the pledger's balance. Collectibles can't be named. Billing (`paymentReceive`) can't be pledged.
 

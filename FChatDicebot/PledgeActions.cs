@@ -164,7 +164,7 @@ namespace FChatDicebot
         // could never be kept.
         private static bool NeedsDrinkable(string type)
         {
-            return type == "milk" || type == "drinkfrom" || type == "forcedrink";
+            return type == "milk" || type == "drinkfrom" || type == "letdrink";
         }
 
         // ---- !fulfill ----

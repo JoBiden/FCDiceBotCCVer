@@ -5,7 +5,7 @@ using System;
 namespace FChatDicebot.InteractionProcessors.Involved
 {
     /// <summary>
-    /// Shared command-side wiring for <c>!drinkfrom</c> and <c>!forcedrink</c>. Both parse
+    /// Shared command-side wiring for <c>!drinkfrom</c> and <c>!letdrink</c>. Both parse
     /// identically (<c>[user]Bob[/user] {substance}</c>) and differ only in the verb typed, which
     /// decides which side drinks and therefore which side is asked to consent — so the parse,
     /// validation and consent dispatch all live here.
@@ -64,7 +64,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 initiator = characterName,
                 recipient = recipient,
                 // Type carries the typed verb so ProcessInteraction can tell who drinks
-                // (the initiator on !drinkfrom, the recipient on !forcedrink).
+                // (the initiator on !drinkfrom, the recipient on !letdrink).
                 type = typedVerb,
                 identifier = substance,
                 investmentLevel = "involved",
@@ -75,7 +75,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             {
                 pendingInteraction = interaction,
                 // Always the other party: on !drinkfrom that's the source being asked to be
-                // drunk from, on !forcedrink it's the drinker being offered the drink.
+                // drunk from, on !letdrink it's the drinker being offered the drink.
                 awaitingConsentFrom = recipient,
             };
             MonDB.addPendingCommand(pending);

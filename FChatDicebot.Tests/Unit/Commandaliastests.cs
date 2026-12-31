@@ -154,7 +154,7 @@ namespace FChatDicebot.Tests.Unit
 
         [Theory]
         [InlineData("drinkfrom", ChateauHelp.HelpSection.Involved)]
-        [InlineData("forcedrink", ChateauHelp.HelpSection.Involved)]
+        [InlineData("letdrink", ChateauHelp.HelpSection.Involved)]
         [InlineData("kiss", ChateauHelp.HelpSection.Casual)]
         [InlineData("breed", ChateauHelp.HelpSection.Commitment)]
         [InlineData("curse", ChateauHelp.HelpSection.Consequence)]

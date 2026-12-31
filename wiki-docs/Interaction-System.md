@@ -27,7 +27,7 @@ Interactions are organized into investment levels. The level names the *weight* 
 
 ### 2. Involved Interactions
 
-**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/forcedrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, autograph/giveautograph, payment (`!pay` give/receive)
+**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/letdrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, autograph/giveautograph, payment (`!pay` give/receive)
 
 - More roleplay investment; several take an identifier (substance to feed, attire to wear)
 - Milk produces serial-numbered bottles (`!collection`, `!drink`, transfer via `!pay`) and refuses a self-target; the source-drink verbs deliberately produce nothing, trading the keepsake for double-strength effects
@@ -104,7 +104,7 @@ Implementation: timers live in the profile's `timers` dictionary as `CoolDown { 
 
 ## Processor Architecture
 
-One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`; source drink: `!drinkfrom`/`!forcedrink`; clothing: `!panties`/`!givepanties` and so on, one processor instance per article; portraits: `!portrait`/`!giveportrait`; autographs: `!autograph`/`!giveautograph`).
+One `IInteractionProcessor` per interaction, registered explicitly in `InteractionProcessorRegistry.Initialize()`. A few processors register under two keys (lapsit: `!sit`/`!lap`; corruption: `!corrupt`/`!purify`; climax: `!climaxfor`/`!climax`; source drink: `!drinkfrom`/`!letdrink`; clothing: `!panties`/`!givepanties` and so on, one processor instance per article; portraits: `!portrait`/`!giveportrait`; autographs: `!autograph`/`!giveautograph`).
 
 Read the interfaces rather than trusting any summary here — both files are heavily commented:
 

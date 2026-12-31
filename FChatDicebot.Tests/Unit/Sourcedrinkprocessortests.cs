@@ -16,10 +16,10 @@ using Xunit;
 namespace FChatDicebot.Tests.Unit.InteractionProcessors
 {
     /// <summary>
-    /// Tests for SourceDrinkProcessor — the processor behind !drinkfrom and !forcedrink.
+    /// Tests for SourceDrinkProcessor — the processor behind !drinkfrom and !letdrink.
     ///
     /// The two behaviours worth pinning hardest: roles follow the typed verb rather than who
-    /// typed it (so !forcedrink credits its initiator as the source), and a source drink leaves
+    /// typed it (so !letdrink credits its initiator as the source), and a source drink leaves
     /// nothing behind — no bottle, no serial — which is the trade-off it is paid for in strength.
     /// </summary>
     [Collection("Database")]
@@ -72,7 +72,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Assert.Equal("Alice", SourceDrinkProcessor.ResolveDrinker(
                 SourceDrinkProcessor.DrinkFromType, "Alice", "Bob"));
             Assert.Equal("Bob", SourceDrinkProcessor.ResolveDrinker(
-                SourceDrinkProcessor.ForceDrinkType, "Alice", "Bob"));
+                SourceDrinkProcessor.LetDrinkType, "Alice", "Bob"));
         }
 
         [Fact]
@@ -81,7 +81,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Assert.Equal("Bob", SourceDrinkProcessor.ResolveSource(
                 SourceDrinkProcessor.DrinkFromType, "Alice", "Bob"));
             Assert.Equal("Alice", SourceDrinkProcessor.ResolveSource(
-                SourceDrinkProcessor.ForceDrinkType, "Alice", "Bob"));
+                SourceDrinkProcessor.LetDrinkType, "Alice", "Bob"));
         }
 
         [Fact]
@@ -96,28 +96,28 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         }
 
         [Fact]
-        public void ProcessInteraction_Forcedrink_CreditsInitiatorAsTheSource()
+        public void ProcessInteraction_Letdrink_CreditsInitiatorAsTheSource()
         {
-            // The trap this whole feature sets: !forcedrink's initiator is the one being drunk
+            // The trap this whole feature sets: !letdrink's initiator is the one being drunk
             // from, so they take the *take* count even though they typed the command.
             SeedPair();
 
-            _processor.ProcessInteraction(Pending("Alice", "Bob", "cum", SourceDrinkProcessor.ForceDrinkType));
+            _processor.ProcessInteraction(Pending("Alice", "Bob", "cum", SourceDrinkProcessor.LetDrinkType));
 
             Assert.Equal(1, CountOf("Alice", "drinkfromtake"));
             Assert.Equal(1, CountOf("Bob", "drinkfromgive"));
         }
 
         [Fact]
-        public void ProcessInteraction_Forcedrink_AppliesEffectsToTheRecipient()
+        public void ProcessInteraction_Letdrink_AppliesEffectsToTheRecipient()
         {
-            // Corruption lands on whoever drank, not whoever typed. On !forcedrink the
+            // Corruption lands on whoever drank, not whoever typed. On !letdrink the
             // initiator (Alice) is the source and the recipient (Bob) is the drinker, so it is
             // Alice's corruption that flavors the drink and Bob's that moves.
             SeedPair();
             SetCorruption("Alice", -15);
 
-            _processor.ProcessInteraction(Pending("Alice", "Bob", "cum", SourceDrinkProcessor.ForceDrinkType));
+            _processor.ProcessInteraction(Pending("Alice", "Bob", "cum", SourceDrinkProcessor.LetDrinkType));
 
             Assert.Equal(-15, CorruptionProcessor.ReadCorruption(_database.GetProfile("Alice")));
             Assert.Equal(-ChateauCurrency.SourceDrinkCorruptionShift,
@@ -349,14 +349,14 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [Theory]
         [InlineData(DrawVerb.DrinkFrom, "has already drunk from you today. They can drink from you again in")]
         [InlineData(DrawVerb.Milk, "has already milked you today. They can bottle from you again in")]
-        public void Validate_ForceDrinkOnALockedDrinker_IsWordedForTheSource(DrawVerb heldBy, string expected)
+        public void Validate_LetDrinkOnALockedDrinker_IsWordedForTheSource(DrawVerb heldBy, string expected)
         {
             // Bob offers; Alice drinks and holds the lock. Bob is the one who reads the refusal.
             SeedPair();
             StampLock("Alice", heldBy, "Bob");
 
             var result = _processor.ValidateInteraction(
-                "Bob", "Alice", "cum", SourceDrinkProcessor.ForceDrinkType);
+                "Bob", "Alice", "cum", SourceDrinkProcessor.LetDrinkType);
 
             Assert.False(result.IsValid);
             Assert.Contains("Alice " + expected, result.ErrorMessage);
@@ -389,19 +389,19 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         }
 
         [Fact]
-        public void Validate_Forcedrink_ChecksTheLockAgainstTheDrinkerNotTheTyper()
+        public void Validate_Letdrink_ChecksTheLockAgainstTheDrinkerNotTheTyper()
         {
             // Alice offers Bob a drink. It's Bob's draw allowance against Alice that matters.
             SeedPair();
             StampLock("Bob", DrawVerb.DrinkFrom, "Alice");
 
             var refused = _processor.ValidateInteraction(
-                "Alice", "Bob", "cum", SourceDrinkProcessor.ForceDrinkType);
+                "Alice", "Bob", "cum", SourceDrinkProcessor.LetDrinkType);
             Assert.False(refused.IsValid);
 
             // Alice's own allowance against Bob is untouched and irrelevant here.
             var allowed = _processor.ValidateInteraction(
-                "Bob", "Alice", "cum", SourceDrinkProcessor.ForceDrinkType);
+                "Bob", "Alice", "cum", SourceDrinkProcessor.LetDrinkType);
             Assert.True(allowed.IsValid);
         }
 
@@ -423,11 +423,11 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         }
 
         [Fact]
-        public void ProcessInteraction_Forcedrink_StampsTheLockOnTheDrinker()
+        public void ProcessInteraction_Letdrink_StampsTheLockOnTheDrinker()
         {
             SeedPair();
 
-            _processor.ProcessInteraction(Pending("Alice", "Bob", "cum", SourceDrinkProcessor.ForceDrinkType));
+            _processor.ProcessInteraction(Pending("Alice", "Bob", "cum", SourceDrinkProcessor.LetDrinkType));
 
             var bob = _database.GetProfile("Bob");
             Assert.True(bob.timers.ContainsKey(SourceDrawLock.TimerKey(DrawVerb.DrinkFrom, "Alice")));
@@ -537,7 +537,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             var alice = _database.GetProfile("Alice");
             var bob = _database.GetProfile("Bob");
 
-            foreach (var verb in new[] { SourceDrinkProcessor.DrinkFromType, SourceDrinkProcessor.ForceDrinkType })
+            foreach (var verb in new[] { SourceDrinkProcessor.DrinkFromType, SourceDrinkProcessor.LetDrinkType })
             {
                 string warning = _processor.GetConsentWarning(alice, bob, "cum", verb);
                 Assert.Contains("!no", warning);
@@ -558,13 +558,13 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         }
 
         [Fact]
-        public void ConsentWarning_Forcedrink_AsksTheDrinkerToDrink()
+        public void ConsentWarning_Letdrink_AsksTheDrinkerToDrink()
         {
             SeedPair();
 
             string warning = _processor.GetConsentWarning(
                 _database.GetProfile("Alice"), _database.GetProfile("Bob"),
-                "cum", SourceDrinkProcessor.ForceDrinkType);
+                "cum", SourceDrinkProcessor.LetDrinkType);
 
             // Names, not pronouns: both parties appear in every sentence of these prompts.
             Assert.Contains("drinking from Alice", warning);
@@ -636,7 +636,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         }
 
         [Fact]
-        public void CompletionWithStatusEffects_SatisfiesTheDrinkerOnly_Forcedrink()
+        public void CompletionWithStatusEffects_SatisfiesTheDrinkerOnly_Letdrink()
         {
             // The mirror, and the reason the contributor has to see the typed verb: the drinker
             // is the recipient here, and one shared interaction type could not tell the two
@@ -645,7 +645,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             GiveVice("Alice", "cum", level: CertainCravingLevel);
             GiveVice("Bob", "cum", level: CertainCravingLevel);
 
-            string message = ProcessAndRenderFully("Alice", "Bob", SourceDrinkProcessor.ForceDrinkType);
+            string message = ProcessAndRenderFully("Alice", "Bob", SourceDrinkProcessor.LetDrinkType);
 
             Assert.Contains("Bob gets the", message);
             Assert.DoesNotContain("Alice gets the", message);

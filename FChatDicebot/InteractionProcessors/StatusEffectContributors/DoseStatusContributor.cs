@@ -114,7 +114,7 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
         /// <item><description><c>!feed</c> — the fed party only. The one doing the feeding is
         /// handling the substance, not swallowing it.</description></item>
         /// <item><description><c>!drinkfrom</c> — the initiator, who asked to drink.</description></item>
-        /// <item><description><c>!forcedrink</c> — the recipient, who was offered the drink.</description></item>
+        /// <item><description><c>!letdrink</c> — the recipient, who was offered the drink.</description></item>
         /// <item><description><c>!drink</c> — the drinker. A self-command with one party, so it
         /// arrives as the initiator; the only satisfaction route needing no second
         /// resident.</description></item>
@@ -138,7 +138,7 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
         /// <para>
         /// <paramref name="parentInteractionType"/> is the <b>typed verb</b>, not the processor's
         /// registered type — <see cref="Involved.SourceDrinkProcessor"/> overrides
-        /// <c>ContributorInteractionType</c> so <c>forcedrink</c> arrives distinct from
+        /// <c>ContributorInteractionType</c> so <c>letdrink</c> arrives distinct from
         /// <c>drinkfrom</c>. Their consumer sits on opposite sides.
         /// </para>
         /// </summary>
@@ -157,7 +157,7 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
             {
                 return isInitiator;
             }
-            if (string.Equals(parentInteractionType, ForceDrinkType, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(parentInteractionType, LetDrinkType, StringComparison.OrdinalIgnoreCase))
             {
                 return !isInitiator;
             }
@@ -185,6 +185,6 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
         /// the other, and this is the rule that has to tell them apart.
         /// </summary>
         public const string DrinkFromType = "drinkfrom";
-        public const string ForceDrinkType = "forcedrink";
+        public const string LetDrinkType = "letdrink";
     }
 }

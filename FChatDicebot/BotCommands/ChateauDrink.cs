@@ -39,7 +39,7 @@ namespace FChatDicebot.BotCommands
             ShortDescription = "Drink down one of the bottles you're holding.";
             LongDescription = "Uncork and drink a bottle from your collection, keeping the empty. Whatever was inside affects you: a corrupt or pure bottle shifts you the same way, up to 3 bottles per day, and a substance you're addicted to will quiet the craving. There's always a small chance you find yourself wanting more. Name a bottle by its number, or leave it off to drink your newest.";
             Usage = "!drink\nor\n!drink {substance}\nor\n!drink #{number}";
-            RelatedCommands = new string[] { "collection", "milk", "dose", "detox", "drinkfrom", "forcedrink" };
+            RelatedCommands = new string[] { "collection", "milk", "dose", "detox", "drinkfrom", "letdrink" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = "substance";
@@ -223,7 +223,7 @@ namespace FChatDicebot.BotCommands
         /// <c>!pay</c>.
         ///
         /// Shared by the bottled path (<c>!drink</c>, magnitude 1) and the source path
-        /// (<c>!drinkfrom</c> / <c>!forcedrink</c>, magnitude 2) so there is exactly one
+        /// (<c>!drinkfrom</c> / <c>!letdrink</c>, magnitude 2) so there is exactly one
         /// implementation of what a drink does to you and the two can't drift when either is
         /// tuned. Mutates the profile in place; the caller persists.
         ///

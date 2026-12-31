@@ -60,7 +60,7 @@ Stored JSON-encoded inside `Profile.lists["vices"]` (mirrors the [`ScentLayer`](
    |---|---|
    | `!feed` | the fed party (recipient) only |
    | `!drinkfrom` | the initiator, who asked to drink |
-   | `!forcedrink` | the recipient, who was offered the drink |
+   | `!letdrink` | the recipient, who was offered the drink |
    | `!drink` | the drinker (a self-command, so it arrives as the initiator) |
    | `!odorize`, `!dose` | either party |
 
@@ -75,7 +75,7 @@ Stored JSON-encoded inside `Profile.lists["vices"]` (mirrors the [`ScentLayer`](
    The non-consuming party falls through to the craving roll below, which is the point —
    watching someone else get what you crave is exactly when a craving line should fire.
 
-   Because the consumer sits on opposite sides of `!drinkfrom` and `!forcedrink`, the contributor
+   Because the consumer sits on opposite sides of `!drinkfrom` and `!letdrink`, the contributor
    has to see the *typed verb* rather than the single interaction type that pair reports
    everywhere else. `InteractionProcessorBase.ContributorInteractionType` is the seam — see
    [Status-Effect-Hook](Infrastructure/Status-Effect-Hook.md).
@@ -211,7 +211,7 @@ The `RandomCurse` branch logs a "couldn't apply RandomCurse — Curse-and-Cleans
 - `DoseStatusContributorTests.cs`:
   - Craving probability scales linearly with `AddictionLevel` (statistical test across many trials).
   - `!feed` of matching substance → satisfaction fragment for the **fed party only**, no craving roll, no `AddictionLevel` change; the feeder falls through to the craving roll.
-  - `!drinkfrom` satisfies the initiator, `!forcedrink` the recipient — the two directions of one act, resolved by the typed verb.
+  - `!drinkfrom` satisfies the initiator, `!letdrink` the recipient — the two directions of one act, resolved by the typed verb.
   - `!odorize` of matching scent → satisfaction, either party.
   - `!dose` of same vice (parentIdentifier matches) → satisfaction, either party.
   - `!dose` of *different* vice → other vices still craving-roll.

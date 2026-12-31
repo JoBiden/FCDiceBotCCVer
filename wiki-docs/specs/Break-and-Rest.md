@@ -61,7 +61,7 @@ A self-command with no consent flow (`ChateauRest.ExecuteRest`). It needs at lea
 **Blocked by what was typed**
 
 - `!golden {part}` — the named part, on the recipient.
-- `!milk`, `!drinkfrom`, `!forcedrink` — the source's part that produces the substance: milk needs breast; saliva needs mouth and tongue; golden, pre and cum need dick, ball and pussy. Any broken member blocks. Other substances aren't gated.
+- `!milk`, `!drinkfrom`, `!letdrink` — the source's part that produces the substance: milk needs breast; saliva needs mouth and tongue; golden, pre and cum need dick, ball and pussy. Any broken member blocks. Other substances aren't gated.
 - `!train {training}` — the parts that training uses, on **either** party. Obedience has none.
 
 `!mark` takes a bodypart but is not gated.
@@ -79,7 +79,7 @@ A self-command with no consent flow (`ChateauRest.ExecuteRest`). It needs at lea
 - Block reasons are private. The original design posted them in the channel.
 - `!rest` reuses the ordinary `work` timer in place of separate `work_used_today` / `work_blocked` keys.
 - `!breed` flavor and the "still sore" line cover the recipient only, not both parties.
-- `!mark` was left ungated, and `!drinkfrom` / `!forcedrink` joined the substance rule when they shipped.
+- `!mark` was left ungated, and `!drinkfrom` / `!letdrink` joined the substance rule when they shipped.
 
 ## Files
 

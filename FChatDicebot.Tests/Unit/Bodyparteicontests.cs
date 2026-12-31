@@ -478,7 +478,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("climax", "whenever you climax")]
         [InlineData("climaxfor", "whenever you climax")]
         [InlineData("drinkfrom", "whenever you drink from someone")]
-        [InlineData("forcedrink", "whenever you drink from someone")]
+        [InlineData("letdrink", "whenever you drink from someone")]
         // Collection interactions read from the source's side: the icon is on the item, so
         // it's about someone else ending up with your things.
         [InlineData("milk", "whenever someone ends up with a bottle of your milk")]

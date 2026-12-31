@@ -37,7 +37,7 @@ namespace FChatDicebot.Tests.Unit
         [InlineData("corrupt")]
         [InlineData("lap")]
         [InlineData("drinkfrom")]
-        [InlineData("forcedrink")]
+        [InlineData("letdrink")]
         // Explicit, because Usage documents "{name}" or nothing at all
         [InlineData("consent")]
         [InlineData("no")]

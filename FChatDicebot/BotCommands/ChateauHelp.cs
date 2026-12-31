@@ -30,7 +30,7 @@ namespace FChatDicebot.BotCommands
         /// This is the only place membership is decided: the listing is read off the loaded
         /// command table, so a new command appears the moment it declares a <c>Category</c>,
         /// with no second list to remember. There used to be one — eight hand-maintained name
-        /// arrays — and <c>!drinkfrom</c> / <c>!forcedrink</c> shipped missing from the listing
+        /// arrays — and <c>!drinkfrom</c> / <c>!letdrink</c> shipped missing from the listing
         /// because adding a command and listing it were two separate steps.
         ///
         /// A command goes unlisted when it has no <c>Category</c> (the legacy dicebot commands

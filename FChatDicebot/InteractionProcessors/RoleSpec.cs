@@ -11,7 +11,7 @@ namespace FChatDicebot.InteractionProcessors
     /// Most interactions are <see cref="Fixed"/>: the initiator performs the act, so the
     /// initiator is the actor. A handful pair two verbs onto one processor and swap the roles
     /// between them — <c>!climaxfor</c>/<c>!climax</c> (who climaxed) and
-    /// <c>!drinkfrom</c>/<c>!forcedrink</c> (who swallowed). Before this type existed, each of
+    /// <c>!drinkfrom</c>/<c>!letdrink</c> (who swallowed). Before this type existed, each of
     /// those pairs hand-wrote the same six pieces: two verb constants, a static resolver, its
     /// mirror, an <c>IsInverted</c>-style predicate, and overrides of
     /// <see cref="InteractionProcessorBase.GetEiconSubject"/> and
