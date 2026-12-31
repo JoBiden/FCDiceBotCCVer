@@ -76,6 +76,7 @@ namespace FChatDicebot.BotCommands.Support
         private readonly Func<string, Profile> _getProfile;
         private readonly Action<string, Profile> _setProfile;
         private readonly Func<int> _claimCollectibleSerial;
+        private readonly Func<List<Profile>> _getCast;
         private readonly Action<string, string, int> _changeCurrency;
         private readonly Func<string, IEnumerable<string>> _getWordsInCategory;
         // Optional diagnostic sink (prod: Console + Utils.AddToLog; tests: capture list; may be
@@ -102,9 +103,11 @@ namespace FChatDicebot.BotCommands.Support
         /// Only called when a keyword event is actually firing.</param>
         /// <param name="claimCollectibleSerial">Claims the next collectible number. Without it,
         /// collectible rewards grant nothing.</param>
+        /// <param name="getCast">Every NPC, for collectible rewards that come from one.</param>
         public RandomEventEngine(Func<string, Profile> getProfile, Action<string, Profile> setProfile,
             Action<string, string, int> changeCurrency, Func<string, IEnumerable<string>> getWordsInCategory,
-            Random rng = null, Action<string> log = null, Func<int> claimCollectibleSerial = null)
+            Random rng = null, Action<string> log = null, Func<int> claimCollectibleSerial = null,
+            Func<List<Profile>> getCast = null)
         {
             _getProfile = getProfile;
             _setProfile = setProfile;
@@ -113,6 +116,7 @@ namespace FChatDicebot.BotCommands.Support
             _rng = rng ?? new Random();
             _log = log;
             _claimCollectibleSerial = claimCollectibleSerial;
+            _getCast = getCast;
         }
 
         // ============================ Public entry points ============================
@@ -340,7 +344,7 @@ namespace FChatDicebot.BotCommands.Support
                     foreach (EventReward reward in outcome.rewards)
                     {
                         int grantsBefore = currencyGrants.Count;
-                        string frag = ApplyEventReward(p, reward, _rng, creditCurrency, _claimCollectibleSerial);
+                        string frag = ApplyEventReward(p, reward, _rng, creditCurrency, _claimCollectibleSerial, _getCast);
                         if (string.IsNullOrEmpty(frag))
                             continue;
                         if (IsSelfVerbedReward(reward.type))
@@ -681,7 +685,8 @@ namespace FChatDicebot.BotCommands.Support
         /// whole-profile save. A null sink falls back to the in-place mutation.
         /// </summary>
         public static string ApplyEventReward(Profile profile, EventReward reward, Random rng,
-            Action<string, int> creditCurrency = null, Func<int> claimCollectibleSerial = null)
+            Action<string, int> creditCurrency = null, Func<int> claimCollectibleSerial = null,
+            Func<List<Profile>> getCast = null)
         {
             if (profile == null || reward == null) return "";
             string type = (reward.type ?? ResponseTypeNone).ToLowerInvariant();
@@ -766,9 +771,9 @@ namespace FChatDicebot.BotCommands.Support
                     return "the [b]" + reward.key + "[/b] curse";
 
                 case "collectible":
-                    ChateauCollectible kind = ChateauCollectible.ByKey(reward.key);
-                    if (kind == null || claimCollectibleSerial == null || !kind.CanGoTo(profile)) return "";
-                    return "[b]" + kind.Noun + " (#" + kind.AddTo(profile, claimCollectibleSerial()).serial + ")[/b]";
+                    ChateauCollectible.Drop drop = ChateauCollectible.Find(reward.key, reward.npc, profile, getCast, rng);
+                    if (drop == null || claimCollectibleSerial == null) return "";
+                    return "[b]" + drop.Noun + " (#" + drop.AddTo(profile, claimCollectibleSerial()).serial + ")[/b]";
 
                 default: // "none" and anything unrecognized: flavor only, no write.
                     return "";

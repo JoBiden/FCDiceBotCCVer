@@ -173,6 +173,8 @@ namespace FChatDicebot.Tests.Unit
         [InlineData("givebra", ChateauHelp.HelpSection.Involved)]
         [InlineData("hat", ChateauHelp.HelpSection.Involved)]
         [InlineData("givehat", ChateauHelp.HelpSection.Involved)]
+        [InlineData("portrait", ChateauHelp.HelpSection.Involved)]
+        [InlineData("giveportrait", ChateauHelp.HelpSection.Involved)]
         [InlineData("bank", ChateauHelp.HelpSection.General)]
         [InlineData("statistics", ChateauHelp.HelpSection.General)]
         [InlineData("drink", ChateauHelp.HelpSection.Room)]

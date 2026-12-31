@@ -29,7 +29,10 @@ class WorkDutyBuilderServer
     static readonly string[] ConditionalKinds = new string[] { "none", "job", "trn", "cur", "mon" };
 
     // Mirrors ChateauCollectible.All - the collectibles a duty can pay out.
-    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat" };
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait" };
+
+    // Mirrors ChateauCollectible.AlwaysOfAnNpc - without a named NPC, these are of a random one.
+    static readonly string[] NpcCollectibles = new string[] { "portrait" };
 
     static IMongoDatabase _db;
     static string _uiPath;
@@ -130,6 +133,8 @@ class WorkDutyBuilderServer
                 { "jobs", new BsonArray(IdentifierTypes("job")) },
                 { "currencies", new BsonArray(IdentifierTypes("currency")) },
                 { "collectibles", new BsonArray(Collectibles) },
+                { "npcCollectibles", new BsonArray(NpcCollectibles) },
+                { "npcs", new BsonArray(Npcs()) },
                 { "trainings", new BsonArray(IdentifierTypes("training")) },
                 { "monsterCategories", new BsonArray(MonsterCategories()) },
                 { "conditionalKinds", new BsonArray(ConditionalKinds) },
@@ -281,15 +286,19 @@ class WorkDutyBuilderServer
                     {
                         if (!ContainsIgnoreCase(Collectibles, collectible)) { error = where + ": collectible must be one of: " + string.Join(", ", Collectibles); return null; }
                         collectible = Canonical(Collectibles, collectible);
+                        string npc = CanonicalNpc(Trimmed(r, "npc"), where, out error);
+                        if (error != null) return null;
                         hasCollectible = true;
                         // Always a single item; the bot ignores min and max here.
-                        rewardList[UniqueKey(rewardList, collectible)] = new BsonDocument
+                        BsonDocument item = new BsonDocument
                         {
                             { "collectible", collectible },
                             { "weight", weight },
                             { "min", 1 },
                             { "max", 1 },
                         };
+                        if (npc.Length > 0) item.Add("npc", npc);
+                        rewardList[UniqueKey(rewardList, collectible)] = item;
                         continue;
                     }
 
@@ -382,6 +391,28 @@ class WorkDutyBuilderServer
         if (found == null) return false;
         if (excludeId != null && found["_id"].Equals(excludeId)) return false;
         return true;
+    }
+
+    static List<BsonDocument> Npcs()
+    {
+        List<BsonDocument> npcs = new List<BsonDocument>();
+        foreach (BsonDocument d in _db.GetCollection<BsonDocument>("RegisteredProfiles").Find(new BsonDocument("isNpc", true)).ToList())
+            npcs.Add(new BsonDocument { { "userName", Str(d, "userName") ?? "" }, { "name", Str(d, "displayName") ?? "" } });
+        npcs.Sort(delegate(BsonDocument a, BsonDocument b) { return string.Compare(Str(a, "name"), Str(b, "name"), StringComparison.OrdinalIgnoreCase); });
+        return npcs;
+    }
+
+    // The NPC a collectible comes from, spelled as stored. Null with an error when there is no such
+    // NPC, "" when none is named.
+    static string CanonicalNpc(string npc, string where, out string error)
+    {
+        error = null;
+        if (string.IsNullOrEmpty(npc)) return "";
+        List<string> names = new List<string>();
+        foreach (BsonDocument d in Npcs()) names.Add(Str(d, "userName"));
+        if (ContainsIgnoreCase(names.ToArray(), npc)) return Canonical(names.ToArray(), npc);
+        error = where + ": there is no NPC with the profile \"" + npc + "\".";
+        return null;
     }
 
     static List<string> IdentifierTypes(string category)

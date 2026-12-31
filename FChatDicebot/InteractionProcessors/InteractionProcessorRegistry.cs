@@ -82,6 +82,9 @@ namespace FChatDicebot.InteractionProcessors
                 RegisterProcessor(clothing);
                 RegisterProcessor(kind.GiveVerb, clothing);
             }
+            var portrait = new PortraitProcessor();
+            RegisterProcessor(portrait);
+            RegisterProcessor(PortraitProcessor.GiveVerb, portrait);
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());

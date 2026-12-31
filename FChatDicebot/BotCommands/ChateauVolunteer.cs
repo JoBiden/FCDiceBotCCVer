@@ -66,7 +66,8 @@ namespace FChatDicebot.BotCommands
                         message += chosenResult.resultText + "\n\n";
 
                         DutyRewardSupport.Payout payout = DutyRewardSupport.Grant(
-                            userProfile, chosenResult, random, () => MonDB.GetDatabase().ClaimCollectibleSerials(1));
+                            userProfile, chosenResult, random, () => MonDB.GetDatabase().ClaimCollectibleSerials(1),
+                            MonDB.getNpcs);
                         message += payout.Message;
 
                         CoolDown volunteerTimer = new CoolDown();

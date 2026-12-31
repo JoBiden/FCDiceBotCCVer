@@ -717,6 +717,11 @@ namespace FChatDicebot.Database
             collection.DeleteOne(filter);
         }
 
+        public List<Profile> GetNpcs()
+        {
+            return Database.GetCollection<Profile>("RegisteredProfiles").Find(p => p.isNpc).ToList();
+        }
+
         // Random Event Operations (read-only in-bot; seeded externally like Duties)
         public List<RandomEvent> GetRandomEvents()
         {

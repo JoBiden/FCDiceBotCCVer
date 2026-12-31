@@ -86,12 +86,18 @@ All casual interactions are group-capable (name several residents) and share a 3
 | `!givepanties` | `!givepanties [user]Name[/user]` | Offer a pair of your own panties; the other resident consents and is the one who keeps them |
 | `!bra`, `!socks`, `!shoes`, `!hat` | `!socks [user]Name[/user]` | The same as `!panties`, for each other article of clothing |
 | `!givebra`, `!givesocks`, `!giveshoes`, `!givehat` | `!givesocks [user]Name[/user]` | The same as `!givepanties`, for each other article of clothing |
+| `!portrait` | `!portrait [user]Name[/user]` | Ask another resident to pose for a portrait you keep, painted as they are that day |
+| `!giveportrait` | `!giveportrait [user]Name[/user]` | Offer a portrait of yourself; the other resident consents and is the one who keeps it |
 | `!climaxfor` (`!cumfor`) | `!climaxfor [user]Name[/user]` | Bring yourself to orgasm, solo or for another resident |
 | `!pay` | see below | Transfer currency, or items from your collection |
 
 ### Clothing
 
 Each resident has one of each article to give away per Chateau day, whether asked for it or offering it and whoever receives it. There is no limit on collecting. Giving away certain combinations in one day earns a title. See [Clothing](specs/Clothing.md).
+
+### Portraits
+
+A portrait keeps the species and outfit its sitter had when it was painted. You can collect one of each resident every seven days, whichever command was used. See [Portraits](specs/Portraits.md).
 
 ### !pay
 
@@ -182,14 +188,14 @@ Self-targeted reversals, each with its own cost or time gate.
 
 ### The Collection
 
-A collection holds every individually-numbered thing a resident owns. Bottles come from `!milk`; clothing comes from its asking and offering commands (`!panties` / `!givepanties` and so on). Every item carries a permanent number and the resident it came from, and bottles additionally carry a corrupt/pure tag if the donor was far enough one way or the other. Numbers are drawn from one shared counter across all types, so item #1 is the oldest thing anyone holds rather than the oldest bottle.
+A collection holds every individually-numbered thing a resident owns. Bottles come from `!milk`; clothing comes from its asking and offering commands (`!panties` / `!givepanties` and so on), and portraits from `!portrait` / `!giveportrait`. Every item carries a permanent number and the resident it came from, and bottles additionally carry a corrupt/pure tag if the donor was far enough one way or the other. Numbers are drawn from one shared counter across all types, so item #1 is the oldest thing anyone holds rather than the oldest bottle.
 
 | Command | Usage | What it does |
 |---------|-------|--------------|
 | `!collection` (`!bottles`) | `!collection` / `!collection {kind}` / `!collection {substance}` / `!collection {substance} [user]Name[/user]` | Look over everything you're holding, one section per kind of item (private reply) |
 | `!drink` | `!drink` / `!drink {substance}` / `!drink #{number}` | Drink one bottle (channel-only). Drinking moves the bottle to your empties, number and all. Corrupt/pure bottles shift you (up to 3/day); an addicting substance quiets the craving |
 
-`{kind}` is `bottles` (full ones), `empties` or an article of clothing (`panties`, `bras`, `socks`, `shoes`, `hats`), and narrows the readout to that section. `{substance}` is a bottle question, so it narrows to bottles and empties by consequence. A `[user]` tag narrows every section to the items that came from that resident.
+`{kind}` is `bottles` (full ones), `empties`, `portraits` or an article of clothing (`panties`, `bras`, `socks`, `shoes`, `hats`), and narrows the readout to that section. `{substance}` is a bottle question, so it narrows to bottles and empties by consequence. A `[user]` tag narrows every section to the items that came from that resident.
 
 `!drinkfrom` / `!forcedrink` (Involved Interactions, above) skip the bottle entirely: stronger effects, drawn from the same daily corruption budget as `!drink`, but nothing lands in the collection and there is no number to keep.
 
@@ -215,7 +221,7 @@ Pin one of your own eicons to an interaction, or to one of your bodyparts.
 **Usage:** `!seteicon {interaction} [eicon]YourEicon[/eicon]` or `!seteicon {bodypart} [eicon]YourEicon[/eicon]`
 Leave the eicon off to clear it (`!seteicon ass`), or send `!seteicon` alone to list everything you've set.
 
-**Interaction eicons** show on that interaction's completion message. Mutual interactions (`!kiss`, `!cuddle`, `!handhold`, `!bond`) and group interactions show every participant's; `!climax`/`!climaxfor` show the one climaxing; `!drinkfrom`/`!forcedrink` show the one drinking; `!pet` shows the one being petted; everything else shows the initiator's. The collection interactions (`!milk` and the clothing commands) are the other way round: the icon belongs to whoever the item came *from*, so yours says what your own milk or panties look like once someone else is holding them. Those icons follow the item everywhere it's named: every row of `!collection`, the `!drink` line, and the parcel description in a `!pay` — always beside the resident it came from. Each directional pair shares one stored icon — set it once with either name.
+**Interaction eicons** show on that interaction's completion message. Mutual interactions (`!kiss`, `!cuddle`, `!handhold`, `!bond`) and group interactions show every participant's; `!climax`/`!climaxfor` show the one climaxing; `!drinkfrom`/`!forcedrink` show the one drinking; `!pet` shows the one being petted; everything else shows the initiator's. The collection interactions (`!milk`, the clothing commands and the portrait commands) are the other way round: the icon belongs to whoever the item came *from*, so yours says what your own milk or panties look like once someone else is holding them. Those icons follow the item everywhere it's named: every row of `!collection`, the `!drink` line, and the parcel description in a `!pay` — always beside the resident it came from. Each directional pair shares one stored icon — set it once with either name.
 
 **Bodypart eicons** show whenever an interaction involves that part of your body. Any identifier in the `bodypart` category works — `!category bodypart` lists them.
 

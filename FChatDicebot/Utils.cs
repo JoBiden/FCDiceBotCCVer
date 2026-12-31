@@ -854,6 +854,14 @@ namespace FChatDicebot
             return parts.Count > 0 ? string.Join(", ", parts) : "less than a minute";
         }
 
+        /// <summary>"3 days", rounded up so the wait is never understated, or hours and minutes under a day.</summary>
+        public static string GetWaitPrint(TimeSpan t)
+        {
+            if (t.TotalDays < 1) return GetHoursMinutesPrint(t);
+            int days = (int)Math.Ceiling(t.TotalDays);
+            return days + (days == 1 ? " day" : " days");
+        }
+
         public static void CopyFile(string fileName, string sourcePath, string destinationPath)
         {
             try
@@ -1237,6 +1245,11 @@ namespace FChatDicebot
 
             // No displayText yet: still a readable phrase, since callers drop this mid-sentence.
             return "in the " + location;
+        }
+
+        public static string MonsterToText(string monster, Identifier identifier = null)
+        {
+            return DisplayOverride(monster, "monster", identifier) ?? monster;
         }
 
         public static string AttireToText(string attire, Identifier identifier = null)

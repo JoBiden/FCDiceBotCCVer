@@ -25,10 +25,11 @@ namespace FChatDicebot.BotCommands.Support
             public int Amount;
         }
 
-        public static Payout Grant(Profile profile, DutyResult result, Random rng, Func<int> claimSerial)
+        public static Payout Grant(Profile profile, DutyResult result, Random rng, Func<int> claimSerial,
+            Func<List<Profile>> cast)
         {
             var payout = new Payout();
-            Reward reward = Roll(profile, result?.rewardList?.Values, rng);
+            Reward reward = Roll(profile, result?.rewardList?.Values, rng, cast);
             if (reward == null) return payout;
 
             bool hasPovertyCurse = CurseInstance.LoadAll(profile)
@@ -36,11 +37,11 @@ namespace FChatDicebot.BotCommands.Support
 
             if (!string.IsNullOrEmpty(reward.collectible))
             {
-                ChateauCollectible kind = ChateauCollectible.ByKey(reward.collectible);
+                ChateauCollectible.Drop drop = FindDrop(profile, reward, rng, cast);
                 payout.Message = hasPovertyCurse
-                    ? LostToPoverty(kind.Noun)
-                    : "You received [b]" + kind.Noun + "[/b] for your collection, automagically labeled [b]#"
-                        + kind.AddTo(profile, claimSerial()).serial + "[/b] for the record books!\n";
+                    ? LostToPoverty(drop.Noun)
+                    : "You received [b]" + drop.Noun + "[/b] for your collection, automagically labeled [b]#"
+                        + drop.AddTo(profile, claimSerial()).serial + "[/b] for the record books!\n";
                 return payout;
             }
 
@@ -63,10 +64,10 @@ namespace FChatDicebot.BotCommands.Support
         /// Picks one reward by weight. Collectibles this resident can't be given are left out, so
         /// the remaining rewards share the roll. Null when nothing is left to pay.
         /// </summary>
-        public static Reward Roll(Profile profile, IEnumerable<Reward> rewards, Random rng)
+        public static Reward Roll(Profile profile, IEnumerable<Reward> rewards, Random rng, Func<List<Profile>> cast)
         {
             List<Reward> open = (rewards ?? Enumerable.Empty<Reward>())
-                .Where(r => r != null && r.weight > 0 && CanPay(profile, r))
+                .Where(r => r != null && r.weight > 0 && CanPay(profile, r, rng, cast))
                 .ToList();
 
             int pick = rng.Next(0, open.Sum(r => r.weight));
@@ -78,11 +79,16 @@ namespace FChatDicebot.BotCommands.Support
             return null;
         }
 
-        private static bool CanPay(Profile profile, Reward reward)
+        private static bool CanPay(Profile profile, Reward reward, Random rng, Func<List<Profile>> cast)
         {
-            if (string.IsNullOrEmpty(reward.collectible)) return !string.IsNullOrEmpty(reward.currency);
-            ChateauCollectible kind = ChateauCollectible.ByKey(reward.collectible);
-            return kind != null && kind.CanGoTo(profile);
+            return string.IsNullOrEmpty(reward.collectible)
+                ? !string.IsNullOrEmpty(reward.currency)
+                : FindDrop(profile, reward, rng, cast) != null;
+        }
+
+        private static ChateauCollectible.Drop FindDrop(Profile profile, Reward reward, Random rng, Func<List<Profile>> cast)
+        {
+            return ChateauCollectible.Find(reward.collectible, reward.npc, profile, cast, rng);
         }
 
         private static string LostToPoverty(string what)

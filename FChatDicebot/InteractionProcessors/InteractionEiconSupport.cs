@@ -110,6 +110,8 @@ namespace FChatDicebot.InteractionProcessors
             { "giveshoes", new[] { "shoes" } },
             { "hat", new[] { "hat" } },
             { "givehat", new[] { "hat" } },
+            { "portrait", new[] { "portrait" } },
+            { "giveportrait", new[] { "portrait" } },
             { "pay", new[] { "paymentGive", "paymentReceive" } },
             // Commitment
             { "birth", new[] { "birth" } },
@@ -144,7 +146,7 @@ namespace FChatDicebot.InteractionProcessors
         {
             "boobhat", "bully", "cuddle", "handhold", "kiss", "lap", "sit", "lick", "pet", "spank",
             "climax", "dressup", "drinkfrom", "feed", "golden", "milk",
-            "panties", "bra", "socks", "shoes", "hat", "pay",
+            "panties", "bra", "socks", "shoes", "hat", "portrait", "pay",
             "birth", "bond", "breed", "consume", "corrupt", "purify", "employ", "entitle",
             "mark", "objectify", "petrify", "plant", "train",
             "break", "curse", "dose", "infest", "monsterize", "odorize", "rename",
@@ -280,6 +282,10 @@ namespace FChatDicebot.InteractionProcessors
             if (string.Equals(verbKey, ForceDrinkVerbKey, StringComparison.OrdinalIgnoreCase))
             {
                 return DrinkFromVerbKey;
+            }
+            if (string.Equals(verbKey, Involved.PortraitProcessor.GiveVerb, StringComparison.OrdinalIgnoreCase))
+            {
+                return Involved.PortraitProcessor.Verb;
             }
             return ClothingKind.ByVerb(verbKey)?.Verb ?? verbKey;
         }

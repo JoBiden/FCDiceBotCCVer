@@ -35,7 +35,10 @@ class RandomEventBuilderServer
     static readonly string[] RewardTypes = new string[] { "currency", "title", "training", "corruption", "purity", "invert", "curse", "collectible", "none" };
 
     // Mirrors ChateauCollectible.All - the collectibles an event can hand out.
-    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat" };
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait" };
+
+    // Mirrors ChateauCollectible.AlwaysOfAnNpc - without a named NPC, these are of a random one.
+    static readonly string[] NpcCollectibles = new string[] { "portrait" };
 
     // Mirrors EventConditionSupport.Stats - the stat vocabulary an outcome condition can gate on.
     // Every one of these projects a winner's profile to a single integer; the condition is an
@@ -148,6 +151,8 @@ class RandomEventBuilderServer
                 { "trainings", new BsonArray(IdentifierTypes("training")) },
                 { "curses", new BsonArray(CurseKeys) },
                 { "collectibles", new BsonArray(Collectibles) },
+                { "npcCollectibles", new BsonArray(NpcCollectibles) },
+                { "npcs", new BsonArray(Npcs()) },
                 { "wordsByCategory", WordsByCategory() },
                 { "defaultWordCategory", DefaultWordCategory },
                 { "responseTypes", new BsonArray(ResponseTypes) },
@@ -361,10 +366,13 @@ class RandomEventBuilderServer
                         error = where + ": \"" + key + "\" is not in the engine's curse catalog (valid: " + string.Join(", ", CurseKeys) + ").";
                         return null;
                     }
+                    string npc = "";
                     if (type == "collectible")
                     {
                         if (!ContainsIgnoreCase(Collectibles, key)) { error = where + ": collectible must be one of: " + string.Join(", ", Collectibles); return null; }
                         key = Canonical(Collectibles, key);
+                        npc = CanonicalNpc(Trimmed(r, "npc"), where, out error);
+                        if (error != null) return null;
                     }
                     // "invert" is deliberately absent from both needsKey and needsAmount: it always
                     // mirrors the winner's whole signed corruption value, so there is nothing to
@@ -376,13 +384,15 @@ class RandomEventBuilderServer
                         return null;
                     }
 
-                    rewards.Add(new BsonDocument
+                    BsonDocument reward = new BsonDocument
                     {
                         { "type", type },
                         { "key", key },
                         { "min", min },
                         { "max", max },
-                    });
+                    };
+                    if (npc.Length > 0) reward.Add("npc", npc);
+                    rewards.Add(reward);
                 }
             }
 
@@ -441,6 +451,28 @@ class RandomEventBuilderServer
         if (found == null) return false;
         if (excludeId != null && found["_id"].Equals(excludeId)) return false;
         return true;
+    }
+
+    static List<BsonDocument> Npcs()
+    {
+        List<BsonDocument> npcs = new List<BsonDocument>();
+        foreach (BsonDocument d in _db.GetCollection<BsonDocument>("RegisteredProfiles").Find(new BsonDocument("isNpc", true)).ToList())
+            npcs.Add(new BsonDocument { { "userName", Str(d, "userName") ?? "" }, { "name", Str(d, "displayName") ?? "" } });
+        npcs.Sort(delegate(BsonDocument a, BsonDocument b) { return string.Compare(Str(a, "name"), Str(b, "name"), StringComparison.OrdinalIgnoreCase); });
+        return npcs;
+    }
+
+    // The NPC a collectible comes from, spelled as stored. Null with an error when there is no such
+    // NPC, "" when none is named.
+    static string CanonicalNpc(string npc, string where, out string error)
+    {
+        error = null;
+        if (string.IsNullOrEmpty(npc)) return "";
+        List<string> names = new List<string>();
+        foreach (BsonDocument d in Npcs()) names.Add(Str(d, "userName"));
+        if (ContainsIgnoreCase(names.ToArray(), npc)) return Canonical(names.ToArray(), npc);
+        error = where + ": there is no NPC with the profile \"" + npc + "\".";
+        return null;
     }
 
     static List<string> IdentifierTypes(string category)

@@ -243,7 +243,7 @@
 
 // ============================ state ============================
 
-var catalogs = { jobs: [], currencies: [], collectibles: [], trainings: [], monsterCategories: [], conditionalKinds: [] };
+var catalogs = { jobs: [], currencies: [], collectibles: [], npcCollectibles: [], npcs: [], trainings: [], monsterCategories: [], conditionalKinds: [] };
 var duties = [];
 var current = null;        // working copy being edited (editor shape: choices array)
 var originalLabel = null;  // label the doc had when loaded (null = brand new)
@@ -322,6 +322,7 @@ function toEditor(doc) {
       rewards.push({
         currency: rw.collectible ? '' : (rw.currency || rk),
         collectible: rw.collectible || '',
+        npc: rw.npc || '',
         weight: rw.weight == null ? 1 : rw.weight,
         min: rw.min == null ? 0 : rw.min,
         max: rw.max == null ? 0 : rw.max
@@ -362,6 +363,7 @@ function toDbShape(ed) {
       rewardList[key] = r.collectible
         ? { collectible: r.collectible, weight: r.weight, min: 1, max: 1 }
         : { currency: r.currency, weight: r.weight, min: r.min, max: r.max };
+      if (r.collectible && r.npc) rewardList[key].npc = r.npc;
     });
     var key = uniqueKey(dutyResults, c.choiceName || 'entry');
     dutyResults[key] = {
@@ -660,7 +662,7 @@ function choiceCard(c, ci) {
   addR.className = 'small'; addR.textContent = '+ Add reward';
   addR.onclick = function () {
     if (!c.rewards) c.rewards = [];
-    c.rewards.push({ currency: '', collectible: '', weight: 1, min: 1, max: 1 });
+    c.rewards.push({ currency: '', collectible: '', npc: '', weight: 1, min: 1, max: 1 });
     renderChoices(); refresh();
   };
   card.appendChild(addR);
@@ -709,10 +711,13 @@ function rewardRow(choice, r, ri, totalWeight) {
     var kind = sel.value.slice(0, at), name = sel.value.slice(at + 1);
     r.currency = kind === 'currency' ? name : '';
     r.collectible = kind === 'collectible' ? name : '';
+    if (!r.collectible) r.npc = '';
     renderChoices(); refresh();
   };
   curField.appendChild(sel);
   row.appendChild(curField);
+
+  if (r.collectible) row.appendChild(npcPicker(r.collectible, r, refresh));
 
   // A collectible is always a single item.
   (r.collectible ? [['weight', 'weight']] : [['weight', 'weight'], ['min', 'min'], ['max', 'max']]).forEach(function (pair) {
@@ -818,7 +823,7 @@ function renderPreview(ed) {
     var lines = [c.resultText || '(no result text)'];
     if (top && top.collectible) {
       lines.push('');
-      lines.push('You received [b]' + collectibleNoun(top.collectible) + '[/b] for your collection, automagically labeled [b]#91[/b] for the record books!');
+      lines.push('You received [b]' + collectibleNoun(top.collectible, top.npc) + '[/b] for your collection, automagically labeled [b]#91[/b] for the record books!');
     } else if (top && top.currency) {
       var sample = Math.floor(((top.min || 0) + (top.max || 0)) / 2);
       lines.push('');
@@ -834,7 +839,7 @@ function renderPreview(ed) {
       tbl.className = 'oddsTable';
       tbl.innerHTML = (c.rewards || []).map(function (r) {
         var pct = total > 0 ? Math.round(100 * Math.max(0, r.weight || 0) / total) : 0;
-        if (r.collectible) return pct + '% → <b>' + collectibleNoun(r.collectible) + '</b> (only if they hold none)';
+        if (r.collectible) return pct + '% → <b>' + collectibleNoun(r.collectible, r.npc) + '</b> (only if they hold none)';
         var range = (r.min === r.max) ? String(r.max) : r.min + '–' + r.max;
         return pct + '% → <b>' + range + ' ' + (r.currency || '?') + '</b>';
       }).join(' &nbsp;·&nbsp; ');
@@ -894,9 +899,33 @@ function renderWarnings(ed) {
 
 function lc(s) { return String(s).toLowerCase(); }
 
-// Mirrors ChateauCollectible.Noun.
-function collectibleNoun(key) {
-  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : 'a ') + key;
+// Mirrors ChateauCollectible.Drop.Noun. A random NPC previews as the first one.
+function collectibleNoun(key, npc) {
+  var ofNpc = (catalogs.npcCollectibles || []).indexOf(key) >= 0, npcs = catalogs.npcs || [];
+  var who = npcs.filter(function (n) { return n.userName === npc; })[0] || (ofNpc ? npcs[0] : null);
+  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : 'a ') + key
+    + (who ? (ofNpc ? ' of ' : ' from ') + who.name : '');
+}
+
+// Who a collectible comes from. Sets r.npc to an F-List profile name, or '' for the default.
+function npcPicker(key, r, onchange) {
+  var field = document.createElement('div');
+  field.className = 'field';
+  field.innerHTML = '<label>Whose</label>';
+  var sel = document.createElement('select');
+  var options = [{ userName: '', name: (catalogs.npcCollectibles || []).indexOf(key) >= 0 ? 'a random NPC' : 'Chateau Contract' }]
+    .concat(catalogs.npcs || []);
+  if (r.npc && !options.some(function (n) { return n.userName === r.npc; }))
+    options.push({ userName: r.npc, name: r.npc + ' (not in catalog)' });
+  options.forEach(function (n) {
+    var op = document.createElement('option');
+    op.value = n.userName; op.textContent = n.name;
+    if ((r.npc || '') === n.userName) op.selected = true;
+    sel.appendChild(op);
+  });
+  sel.onchange = function () { r.npc = sel.value; onchange(); };
+  field.appendChild(sel);
+  return field;
 }
 
 function renderExport(ed) {

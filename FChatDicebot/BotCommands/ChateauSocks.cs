@@ -15,7 +15,7 @@ namespace FChatDicebot.BotCommands
 
         public override void Run(BotMain bot, BotCommandController commandController, string[] rawTerms, string[] terms, MessageAddress address, UserGeneratedCommand command)
         {
-            ClothingCommandSupport.Run(bot, commandController, rawTerms, address, Name);
+            KeepsakeCommandSupport.Run(bot, commandController, rawTerms, address, Name);
         }
     }
 }
