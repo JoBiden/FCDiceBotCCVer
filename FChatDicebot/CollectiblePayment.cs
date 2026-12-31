@@ -40,13 +40,11 @@ namespace FChatDicebot
     {
         /// <summary>
         /// The section a request names, or null when it is a currency payment. The typed keyword
-        /// is what decides — see <see cref="CollectionSection.Keywords"/>. Naming an item number
-        /// rules a currency out, so "hats #43" means the hat while "3 hats" is money.
+        /// is what decides — see <see cref="CollectionSection.Keywords"/>.
         /// </summary>
         public static CollectionSection SectionFor(string[] rawTerms)
         {
-            return CollectionSections.ByKeywordIn(rawTerms)
-                ?? (ParseSerials(rawTerms).Count > 0 ? CollectionSections.ByListingKeywordIn(rawTerms) : null);
+            return CollectionSections.ByKeywordIn(rawTerms);
         }
 
         /// <summary>

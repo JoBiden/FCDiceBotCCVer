@@ -23,7 +23,6 @@ namespace FChatDicebot
         public override string Header => Utils.Capitalize(_kind.Plural);
         public override string FilterToken => _kind.PayWords[0];
         public override string[] Keywords => _kind.PayWords;
-        public override string[] ListingKeywords => _kind.PayWords.Union(new[] { _kind.Plural }).ToArray();
 
         public override string EmptyText =>
             "No " + _kind.Plural + " in your collection yet. Ask a willing resident for "

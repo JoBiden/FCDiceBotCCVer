@@ -42,14 +42,10 @@ namespace FChatDicebot
             TakeFlavor = "Are they also available in XXXXXS, asking for a tiny friend...",
         };
 
-        /// <summary>
-        /// "hats" is a currency, so on its own it can't also mean this in <c>!pay</c>. The
-        /// singular is the payment word, and "hats" works wherever a currency isn't possible.
-        /// </summary>
         public static readonly ClothingKind Hat = new ClothingKind(
             "hat", "hat", "hats", isPair: false, itemType: typeof(Hat), create: () => new Hat())
         {
-            PayWords = new[] { "hat" },
+            PayWords = new[] { "hats", "hat" },
             GiveFlavor = "Is that enough for a whole trick, yet?",
             TakeFlavor = "You don't [i]have[/i] to shout 'give me your hat' when asking, but it is encouraged.",
         };

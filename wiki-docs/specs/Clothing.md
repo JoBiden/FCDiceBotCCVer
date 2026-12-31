@@ -25,11 +25,10 @@ didn't type the command consents either way.
 - Passing on someone else's article with `!pay` doesn't count as giving away your own.
 - The `!seteicon` icon shown is the giver's, and both verbs of a pair share one slot.
 
-## "hats" is also a currency
+## Payment words
 
-A bare `3 hats` in `!pay` stays a currency payment, so `hat` is the payment word for the article.
-`CollectionSection.ListingKeywords` lets `hats` mean the article where a currency isn't possible:
-`!collection hats`, and a `!pay` that names an item number.
+`!pay` looks for a collection word before a currency, so an article's words must not also name a
+currency. `hats` used to be one; `scripts/remove-hats-currency.js` retires it.
 
 ## Outfit titles
 

@@ -99,7 +99,7 @@ Transfer currency, or pass along items from your collection. A negative amount b
 
 **Usage:** `!pay [user]Name[/user] {amount} {currency}` or `!pay [user]Name[/user] {amount} bottles {substance}` or `!pay [user]Name[/user] bottles #12 #13` or `!pay [user]Name[/user] panties #43`
 
-Naming the kind of item (`bottles`, `empties`, `panties`, `bras`, `socks`, `shoes`, `hat`) is what tells `!pay` this isn't a currency. `hats` is a currency, so `3 hats` pays money and `3 hat` passes along three from your collection; `hats #43` can only mean the item. One kind per payment: naming numbers of two different kinds is refused, with a message pointing at the right word.
+Naming the kind of item (`bottles`, `empties`, `panties`, `bras`, `socks`, `shoes`, `hats`) is what tells `!pay` this isn't a currency. One kind per payment: naming numbers of two different kinds is refused, with a message pointing at the right word.
 
 Items keep their number and the resident they came from when they change hands — a bottle keeps its corrupt/pure tag too. `3 bottles` always means full ones and `3 empties` means empty ones; a bottle named by number can be either under the word `bottles`.
 

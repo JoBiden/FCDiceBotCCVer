@@ -63,26 +63,13 @@ namespace FChatDicebot
         }
 
         /// <summary>
-        /// <see cref="ByKeywordIn"/> for a request that can only mean an item, never a currency,
-        /// so it also takes <see cref="CollectionSection.ListingKeywords"/>.
-        /// </summary>
-        public static CollectionSection ByListingKeywordIn(IEnumerable<string> terms)
-        {
-            if (terms == null) return null;
-            return terms
-                .Select(term => Sections.FirstOrDefault(
-                    s => s.ListingKeywords.Contains(term, StringComparer.OrdinalIgnoreCase)))
-                .FirstOrDefault(s => s != null);
-        }
-
-        /// <summary>
         /// Every word that means a type, across all of them. Handed to <c>!collection</c> and
         /// <c>!pay</c> as argument keywords so bare-name resolution accounts for them instead of
         /// reporting an unrecognized resident.
         /// </summary>
         public static string[] AllKeywords()
         {
-            return Sections.SelectMany(s => s.ListingKeywords).ToArray();
+            return Sections.SelectMany(s => s.Keywords).ToArray();
         }
 
         /// <summary>The section that renders a given item, or null if its type has none.</summary>

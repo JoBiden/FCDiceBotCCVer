@@ -85,7 +85,7 @@ namespace FChatDicebot.BotCommands
         /// </summary>
         public static string ParseTypeToken(string[] terms)
         {
-            CollectionSection section = CollectionSections.ByListingKeywordIn(terms);
+            CollectionSection section = CollectionSections.ByKeywordIn(terms);
             return section?.FilterToken;
         }
 

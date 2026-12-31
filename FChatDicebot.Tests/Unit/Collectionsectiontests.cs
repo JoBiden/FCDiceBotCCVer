@@ -229,16 +229,13 @@ namespace FChatDicebot.Tests.Unit
             return item;
         }
 
-        /// <summary>"hats" is a currency, so it only means the collection where money can't be meant.</summary>
-        [Fact]
-        public void Hats_MeansTheCurrencyInAPayment_UnlessAnItemIsNumbered()
+        [Theory]
+        [InlineData("3", "hats")]
+        [InlineData("3", "hat")]
+        [InlineData("hats", "#43")]
+        public void Hats_AreAnItemInAPayment_HoweverTheyAreNamed(params string[] terms)
         {
-            Assert.Null(CollectiblePayment.SectionFor(new[] { "[user]Bob[/user]", "3", "hats" }));
-            Assert.False(CollectiblePayment.IsCollectiblePayment("hats"));
-
-            Assert.Equal("hat", CollectiblePayment.SectionFor(new[] { "3", "hat" }).FilterToken);
-            Assert.Equal("hat", CollectiblePayment.SectionFor(new[] { "hats", "#43" }).FilterToken);
-            Assert.Equal("hat", FChatDicebot.BotCommands.ChateauCollection.ParseTypeToken(new[] { "hats" }));
+            Assert.Equal("hats", CollectiblePayment.SectionFor(terms).FilterToken);
         }
 
         [Fact]
