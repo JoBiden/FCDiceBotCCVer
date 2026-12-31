@@ -73,6 +73,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("givesocks", new[] { "socks" })]
         [InlineData("givehat", new[] { "hat" })]
         [InlineData("giveportrait", new[] { "portrait" })]
+        [InlineData("giveautograph", new[] { "autograph" })]
         public void TryResolveTokenToVerbKeys_MapsTokens(string token, string[] expected)
         {
             Assert.True(InteractionEiconSupport.TryResolveTokenToVerbKeys(token, out var keys));

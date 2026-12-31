@@ -50,7 +50,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             }
         }
 
-        protected override Collectible CreateItem(Profile subject) => Portrait.Of(subject);
+        protected override Collectible CreateItem(Profile subject, string line) => Portrait.Of(subject);
 
         protected override string CheckLimit(string holder, string subject, string reader)
         {
@@ -83,7 +83,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             "You already have a mirror for that! Name another resident to ask, or use !" + GiveVerb
             + " to offer one of yourself to someone else.";
 
-        protected override string CompletionText(Profile holder, Profile subject, int serial)
+        protected override string CompletionText(Profile holder, Profile subject, int serial, string line)
         {
             Portrait painted = Portrait.Of(subject);
             string sitter = string.IsNullOrEmpty(painted.species) ? "them" : "the " + painted.species;

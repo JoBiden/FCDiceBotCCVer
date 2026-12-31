@@ -33,8 +33,11 @@ namespace FChatDicebot.InteractionProcessors.Involved
         // No CooldownRule: CooldownSpec can't say "whichever side is giving", so the commands write
         // their own help and the refusal states the limit where it applies.
 
-        /// <summary>A new item from this subject, without its number, name or date.</summary>
-        protected abstract Collectible CreateItem(Profile subject);
+        /// <summary>
+        /// A new item from this subject, without its number, name or date. <paramref name="line"/> is
+        /// what they wrote on it, or null; only autographs have one.
+        /// </summary>
+        protected abstract Collectible CreateItem(Profile subject, string line);
 
         /// <summary>Why the limit stops this exchange, worded for <paramref name="reader"/>, or null.</summary>
         protected abstract string CheckLimit(string holder, string subject, string reader);
@@ -45,7 +48,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// <summary>Refusal for a self-target. There is no one to ask.</summary>
         public abstract string SelfTargetText { get; }
 
-        protected abstract string CompletionText(Profile holder, Profile subject, int serial);
+        protected abstract string CompletionText(Profile holder, Profile subject, int serial, string line);
 
         /// <summary>
         /// The typed verb, stashed for the base class's status-effect redirect. Null before
@@ -103,6 +106,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             Interaction interaction = command.pendingInteraction;
             string typedVerb = interaction.type;
             _lastTypedVerb = typedVerb;
+            string line = ParseLineFromIdentifier(interaction.identifier);
 
             string holder = Roles.ResolveActor(typedVerb, interaction.initiator, interaction.recipient);
             string subject = Roles.ResolveCounterpart(typedVerb, interaction.initiator, interaction.recipient);
@@ -113,14 +117,14 @@ namespace FChatDicebot.InteractionProcessors.Involved
             if (refusal != null)
             {
                 _lastInitiatorPrivateMessage = refusal;
-                interaction.identifier = ComposeIdentifier(typedVerb, 0);
+                interaction.identifier = ComposeIdentifier(typedVerb, 0, line);
                 Database.AddInteraction(interaction);
                 Database.DeletePendingCommand(command.Id);
                 return InteractionType;
             }
 
             DateTime now = DateTime.UtcNow;
-            Collectible item = CreateItem(Database.GetProfile(subject));
+            Collectible item = CreateItem(Database.GetProfile(subject), line);
             item.serial = Database.ClaimCollectibleSerials(1);
             item.subjectName = subject;
             item.acquiredAt = now;
@@ -132,7 +136,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             StartLimit(holder, subject, now);
 
             // The serial reaches GetCompletionMessage on the identifier, as in MilkProcessor.
-            interaction.identifier = ComposeIdentifier(typedVerb, item.serial);
+            interaction.identifier = ComposeIdentifier(typedVerb, item.serial, line);
             Database.AddInteraction(interaction);
 
             // Like milkgive/milktake: whoever collects takes "give", whoever parts with it "take".
@@ -157,18 +161,20 @@ namespace FChatDicebot.InteractionProcessors.Involved
             bool initiatorHolds = !Roles.IsInverted(ParseTypeFromIdentifier(identifier));
             return CompletionText(
                 initiatorHolds ? initiatorProfile : recipientProfile,
-                initiatorHolds ? recipientProfile : initiatorProfile, serial);
+                initiatorHolds ? recipientProfile : initiatorProfile, serial,
+                ParseLineFromIdentifier(identifier));
         }
 
         protected override string ConsentVerb(string identifier) => ParseTypeFromIdentifier(identifier);
 
         // -------------------------------------------------------------------
-        // Identifier payload: "{typedVerb}|{serial}"
+        // Identifier payload: "{typedVerb}|{serial}", then "|{line}" if there is one
         // -------------------------------------------------------------------
 
-        public static string ComposeIdentifier(string typedVerb, int serial)
+        public static string ComposeIdentifier(string typedVerb, int serial, string line = null)
         {
-            return IdentifierPayload.Compose(typedVerb, serial);
+            string payload = IdentifierPayload.Compose(typedVerb, serial);
+            return string.IsNullOrEmpty(line) ? payload : payload + IdentifierPayload.Separator + line;
         }
 
         public string ParseTypeFromIdentifier(string identifier)
@@ -180,7 +186,21 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// <summary>-1 when no serial was recorded, as opposed to the deliberate 0 of a lost race.</summary>
         public static int ParseSerialFromIdentifier(string identifier)
         {
-            return IdentifierPayload.ExtractTailOr(identifier, -1);
+            string[] parts = Split(identifier);
+            return parts.Length > 1 && int.TryParse(parts[1], out int serial) ? serial : -1;
+        }
+
+        /// <summary>What was written on the item, or null.</summary>
+        public static string ParseLineFromIdentifier(string identifier)
+        {
+            string[] parts = Split(identifier);
+            return parts.Length > 2 ? parts[2] : null;
+        }
+
+        // At most three parts, so a line can contain the separator.
+        private static string[] Split(string identifier)
+        {
+            return (identifier ?? "").Split(new[] { IdentifierPayload.Separator }, 3);
         }
     }
 }

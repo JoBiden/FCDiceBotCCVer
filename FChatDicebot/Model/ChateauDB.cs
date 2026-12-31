@@ -27,6 +27,11 @@ namespace FChatDicebot.Model
         [BsonIgnoreIfDefault]
         public bool isNpc { get; set; }
 
+        // What an NPC writes on the autographs that duties and events hand out, one picked at
+        // random. Autograph.DateToken in a line becomes the day it was given.
+        [BsonIgnoreIfNull]
+        public List<string> autographLines { get; set; }
+
         public Dictionary<string, int> counts { get; set; } = new Dictionary<string, int>();
         public Dictionary<string, string> characteristics { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, List<string>> lists { get; set; } = new Dictionary<string, List<string>>();

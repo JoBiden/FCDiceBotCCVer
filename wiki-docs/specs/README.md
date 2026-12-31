@@ -31,6 +31,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 | [Milk](Milk.md) | none (drunk via `!drink`, passed on via `!pay`) | Currency-and-Milk-Inventory, Status-Effect-Hook |
 | [Clothing](Clothing.md) | none (passed on via `!pay`) | Collectibles, Invertible-Role-Interactions |
 | [Portraits](Portraits.md) | none (passed on via `!pay`) | Collectibles, Clothing (`KeepsakeProcessor`), Invertible-Role-Interactions |
+| [Autographs](Autographs.md) | none (passed on via `!pay`) | Collectibles, Clothing (`KeepsakeProcessor`), Invertible-Role-Interactions, NPC-Cast |
 | [Drink-From-Source](Drink-From-Source.md) | none (consumption, not a state change) | Bottle-Consumption-And-Transfer (`!drink` effect helpers), Milk (the draw lock), Dose-and-Detox, Status-Effect-Hook |
 
 ### Commitment
@@ -92,7 +93,7 @@ Designed but unshipped:
 | Spec | Status |
 |------|--------|
 | [Achievement-Titles](Future-Social/Achievement-Titles.md) | Planned. Title shapes beyond "one number crosses one threshold". |
-| [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) | **Shelved.** Covers named offspring; the authored cast shipped separately, see [Portraits](Portraits.md). Breed-and-Birth shipped without it and degrades gracefully. |
+| [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) | **Shelved.** Covers named offspring; the authored cast shipped separately, see [NPC-Cast](NPC-Cast.md). Breed-and-Birth shipped without it and degrades gracefully. |
 
 See [`Future-Interactions/README.md`](Future-Interactions/README.md) and [`Future-Social/README.md`](Future-Social/README.md) for the full designs, organized by tier and dependency.
 

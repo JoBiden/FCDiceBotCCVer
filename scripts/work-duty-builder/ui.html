@@ -823,7 +823,7 @@ function renderPreview(ed) {
     var lines = [c.resultText || '(no result text)'];
     if (top && top.collectible) {
       lines.push('');
-      lines.push('You received [b]' + collectibleNoun(top.collectible, top.npc) + '[/b] for your collection, automagically labeled [b]#91[/b] for the record books!');
+      lines.push('You received [b]' + collectibleNoun(top.collectible, top.npc) + '[/b] for your collection, ' + (top.collectible === 'autograph' ? '' : 'automagically ') + 'labeled [b]#91[/b] for the record books!');
     } else if (top && top.currency) {
       var sample = Math.floor(((top.min || 0) + (top.max || 0)) / 2);
       lines.push('');
@@ -903,8 +903,8 @@ function lc(s) { return String(s).toLowerCase(); }
 function collectibleNoun(key, npc) {
   var ofNpc = (catalogs.npcCollectibles || []).indexOf(key) >= 0, npcs = catalogs.npcs || [];
   var who = npcs.filter(function (n) { return n.userName === npc; })[0] || (ofNpc ? npcs[0] : null);
-  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : 'a ') + key
-    + (who ? (ofNpc ? ' of ' : ' from ') + who.name : '');
+  return (['panties', 'socks', 'shoes'].indexOf(key) >= 0 ? 'a pair of ' : key === 'autograph' ? 'an ' : 'a ') + key
+    + (who ? (key === 'portrait' ? ' of ' : ' from ') + who.name : '');
 }
 
 // Who a collectible comes from. Sets r.npc to an F-List profile name, or '' for the default.

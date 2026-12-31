@@ -35,10 +35,10 @@ class RandomEventBuilderServer
     static readonly string[] RewardTypes = new string[] { "currency", "title", "training", "corruption", "purity", "invert", "curse", "collectible", "none" };
 
     // Mirrors ChateauCollectible.All - the collectibles an event can hand out.
-    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait" };
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph" };
 
     // Mirrors ChateauCollectible.AlwaysOfAnNpc - without a named NPC, these are of a random one.
-    static readonly string[] NpcCollectibles = new string[] { "portrait" };
+    static readonly string[] NpcCollectibles = new string[] { "portrait", "autograph" };
 
     // Mirrors EventConditionSupport.Stats - the stat vocabulary an outcome condition can gate on.
     // Every one of these projects a winner's profile to a single integer; the condition is an

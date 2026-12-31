@@ -41,7 +41,8 @@ namespace FChatDicebot.InteractionProcessors.Involved
             BotCommandController commandController,
             string[] rawTerms,
             MessageAddress address,
-            string typedVerb)
+            string typedVerb,
+            string line = null)
         {
             string characterName = address.character;
             string channel = address.channel;
@@ -79,7 +80,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 recipient = recipient,
                 // The typed verb rides here so ProcessInteraction can pick the right holder.
                 type = typedVerb,
-                identifier = KeepsakeProcessor.ComposeIdentifier(typedVerb, 0),
+                identifier = KeepsakeProcessor.ComposeIdentifier(typedVerb, 0, line),
                 investmentLevel = "involved",
                 interactionTime = DateTime.UtcNow,
             };

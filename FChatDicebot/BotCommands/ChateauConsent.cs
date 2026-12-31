@@ -191,7 +191,7 @@ namespace FChatDicebot.BotCommands
         }
 
         /// <summary>Resolve one 1:1 seat, deliver its private notes, and return the channel fragment.</summary>
-        private static string ProcessOneToOneSeat(BotMain bot, PendingCommand toConsent)
+        internal static string ProcessOneToOneSeat(BotMain bot, PendingCommand toConsent)
         {
             SeatOutcome outcome = ResolveOneToOneSeat(toConsent);
             if (!string.IsNullOrEmpty(outcome.ConsenterNote))

@@ -24,7 +24,7 @@ namespace FChatDicebot.Model
     /// </para>
     /// </summary>
     [BsonKnownTypes(typeof(MilkBottle), typeof(Panties), typeof(Bra), typeof(Socks), typeof(Shoes), typeof(Hat),
-        typeof(Portrait))]
+        typeof(Portrait), typeof(Autograph))]
     public abstract class Collectible
     {
         /// <summary>
