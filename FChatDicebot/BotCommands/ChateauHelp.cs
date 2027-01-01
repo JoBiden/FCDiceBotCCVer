@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using FChatDicebot.BotCommands.Base;
 using FChatDicebot.Model;
+using FChatDicebot.SavedData;
 
 namespace FChatDicebot.BotCommands
 {
@@ -173,6 +174,8 @@ namespace FChatDicebot.BotCommands
                 + (rows.Count == 0 ? "None yet :)" : string.Join("\n", rows)) + "\n";
         }
 
+        public const string ChateauChannelId = "adh-ac1885cd73f31adfaefb";
+
         public ChateauHelp()
         {
             Name = "help";
@@ -218,6 +221,7 @@ namespace FChatDicebot.BotCommands
 
             string messageText = BuildListing(commandController)
                 + BuildRestrictedListing(commandController,
+                    IsChateauOp(bot, command.characterName),
                     Utils.IsCharacterAdmin(bot.AccountSettings.AdminCharacters, command.characterName));
 
             if (commandController.MessageCameFromChannel(address))
@@ -225,13 +229,28 @@ namespace FChatDicebot.BotCommands
                 bot.SendMessageInChannel("We've messaged the requested help directly to you, " + command.characterName + ". In the future you can message this profile directly to avoid cluttering the public channel. Thank you~", channel);
                 
             }
-            bot.SendPrivateMessage(messageText + "\nMost of [user]Chateau Contract[/user]'s functions are designed for use in the [session=Château Contract]adh-ac1885cd73f31adfaefb[/session] channel. Be sure to !joinchateau if you plan to stick around ♥", characterName);
+            bot.SendPrivateMessage(messageText + "\nMost of [user]Chateau Contract[/user]'s functions are designed for use in the [session=Château Contract]" + ChateauChannelId + "[/session] channel. Be sure to !joinchateau if you plan to stick around ♥", characterName);
         }
 
-        /// <summary>The restricted blocks. The bot-admin one prints only when asked for.</summary>
-        public static string BuildRestrictedListing(BotCommandController commandController, bool includeAdminCommands)
+        /// <summary>
+        /// Whether this character is an op of the Chateau channel. Ops of other rooms don't
+        /// count: !help is mostly read in direct messages, where there is no room to go by.
+        /// </summary>
+        private static bool IsChateauOp(BotMain bot, string characterName)
         {
-            string text = RestrictedBlockText(commandController, RestrictedBlock.ChannelAdmin, "Channel Op only Commands:");
+            ChannelSettings chateau = bot.GetChannelSettings(new MessageAddress() { channel = ChateauChannelId }, false);
+            return chateau != null && chateau.WasLastSeenAsOp(characterName);
+        }
+
+        /// <summary>
+        /// The restricted blocks this reader can use. An admin can run channel op commands too,
+        /// so they always get both.
+        /// </summary>
+        public static string BuildRestrictedListing(BotCommandController commandController, bool includeOpCommands, bool includeAdminCommands)
+        {
+            string text = "";
+            if (includeOpCommands || includeAdminCommands)
+                text += RestrictedBlockText(commandController, RestrictedBlock.ChannelAdmin, "Channel Op only Commands:");
             if (includeAdminCommands)
                 text += RestrictedBlockText(commandController, RestrictedBlock.BotAdmin, "Admin only Commands:");
             return text;

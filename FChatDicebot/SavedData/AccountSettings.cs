@@ -15,7 +15,6 @@ namespace FChatDicebot.SavedData
         public string CharacterName;
         public string CName;
         public string DiscordBotToken;
-        public string MonsterGeneratorPresharedKey;
         public List<string> AdminCharacters;
         public List<ChannelCharacter> TrustedCharacters;
         public List<string> AllowedChessEiconChannels;

@@ -20,7 +20,7 @@ Schemas below are illustrative; the model classes in `FChatDicebot/Model/Chateau
                 ▼                     ▼
       Profiles, interactions,   Account + channel settings,
       pendings, duties,         chip piles, roll tables,
-      identifiers, pledges,     decks, slots, potions,
+      identifiers, pledges,     decks, slots,
       feedback, events, ...     coupons, VC orders
 ```
 
@@ -296,7 +296,7 @@ Births that predate this change were reconstructed from their log lines by `scri
 C:\BotData\DiceBot\
 ```
 
-JSON files loaded by `BotMain` at startup for the legacy dicebot: `account_settings.txt` (see [Installation-and-Setup](Installation-and-Setup.md) for the fields), `channel_settings.txt` (per-channel prefix + feature toggles), plus saved chip piles, roll tables, decks, slots settings, potions, coupons, and VelvetCuff chip-order state. The classes in `FChatDicebot/SavedData/` are the authoritative shapes.
+JSON files loaded by `BotMain` at startup for the legacy dicebot: `account_settings.txt` (see [Installation-and-Setup](Installation-and-Setup.md) for the fields), `channel_settings.txt` (per-channel prefix + feature toggles), plus saved chip piles, roll tables, decks, slots settings, coupons, and VelvetCuff chip-order state. The classes in `FChatDicebot/SavedData/` are the authoritative shapes.
 
 ### Backup
 

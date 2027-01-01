@@ -65,13 +65,6 @@ namespace FChatDicebot.BotCommands.Base
                             }
                         }
                         break;
-                    case "Mafia":
-                        {
-                            Mafia sessionOfMafia = (Mafia)relevantSession.CurrentGame;
-                            bool secondaryTarget = originCommandName == "usepower2" || originCommandName == "usepowersecondary";
-                            responseMessage +=  sessionOfMafia.ActivatePowerAtNight(bot, rawTerms, address.character, relevantSession, secondaryTarget);
-                        }
-                        break;
                 }
 
             }

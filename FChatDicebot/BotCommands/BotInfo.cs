@@ -47,7 +47,7 @@ namespace FChatDicebot.BotCommands
                 + "\n" + Model.ReadoutText.RowIndent + Model.ReadoutText.Row("Online For", Model.ReadoutText.Num(DoubleTime.PrintTimeFromSeconds(onlineTime)))
                 + "\n" + Model.ReadoutText.RowIndent + Model.ReadoutText.Row("Game Sessions Active", Model.ReadoutText.Num(bot.DiceBot.GameSessions != null ? bot.DiceBot.GameSessions.Count() : 0))
                 + "\n" + Model.ReadoutText.RowIndent + Model.ReadoutText.Row("Tables Recorded", Model.ReadoutText.Num(bot.SavedTables != null ? bot.SavedTables.Count() : 0))
-                + "\n" + Model.ReadoutText.Footer("For a list of dice commands, use !dicehelp. See the profiles [user]Chateau Contract[/user] and [user]Dice Bot[/user] for more detailed information (this bot may not be up to date with Dice Bot)");
+                + "\n" + Model.ReadoutText.Footer("For a list of commands, use !help. See the profiles [user]Chateau Contract[/user] and [user]Dice Bot[/user] for more detailed information (this bot may not be up to date with Dice Bot)");
 
             if (!commandController.MessageCameFromChannel(address))
             {

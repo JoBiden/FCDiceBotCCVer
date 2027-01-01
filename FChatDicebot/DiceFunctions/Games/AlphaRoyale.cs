@@ -318,7 +318,6 @@ namespace FChatDicebot.DiceFunctions
             double currentTime = DoubleTime.GetCurrentTimestampSeconds();
             session.AlphaRoyaleData.RoundNumber = roundNumber;//.CurrentGamePhase = newPhase;
 
-            List<MafiaPlayer> livingPlayers = session.MafiaData.GetLivingPlayers();
 
             string allActions = "";
             switch (roundNumber)
@@ -570,14 +569,12 @@ namespace FChatDicebot.DiceFunctions
         public int RoundNumber;
         public List<int> PotSplits = new List<int>() { 100 };
 
-        public MafiaSetupRules SetupRules = MafiaSetupRules.Basic;
         public bool RevealRolesOnDeath = false;
         public bool UseCaptureElimination = true;
         public bool HideEliminations = false;
 
         public List<AlphaRoyalePlayer> AlphaRoyalePlayers = new List<AlphaRoyalePlayer>();
 
-        public List<MafiaRole> ThisSessionAvailableRoles = new List<MafiaRole>();
 
         public List<AlphaRoyalePlayer> GetRemainingPlayers()
         {
@@ -611,7 +608,7 @@ namespace FChatDicebot.DiceFunctions
         {
             string roleStr = revealRole ? " ()" : "";
             string voteStr = "";
-            return PlayerName + roleStr + (Eliminated ? " (" + Mafia.GetDeadString(showChastitydeaths) + ")" : "") + voteStr;
+            return PlayerName + roleStr + (Eliminated ? " (" + (showChastitydeaths ? "[color=red]Captured[/color]" : "[color=red]Dead[/color]") + ")" : "") + voteStr;
         }
     }
 

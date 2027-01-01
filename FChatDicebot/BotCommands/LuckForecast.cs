@@ -26,10 +26,6 @@ namespace FChatDicebot.BotCommands
         {
             ChannelSettings thisChannel = bot.GetChannelSettings(address);
 
-            int forecastCost =  thisChannel.LuckForecastChipsCost;
-
-            ChipPile chipPile = bot.DiceBot.GetChipPile(address, true);
-
             string messageString = "";
 
             CharacterData thisCharacterData = bot.DiceBot.GetCharacterData(address);
@@ -39,14 +35,6 @@ namespace FChatDicebot.BotCommands
             if (timeSinceForecast < thisChannel.LuckForecastCooldownSeconds && !thisChannel.RemoveLuckForecastCooldown)
             {
                 messageString = "Failed: You must wait another " + (thisChannel.LuckForecastCooldownSeconds - timeSinceForecast) + " seconds to have another luck forecast.";
-            }
-            else if (thisChannel.AllowChips && chipPile == null)
-            {
-                messageString = "Error: " + BotMain.CurrencyPlaceholderCapital + "s pile not found for " + TextFormat.GetCharacterUserTags(address.character);
-            }
-            else if (thisChannel.AllowChips && chipPile.Chips < forecastCost)
-            {
-                messageString = "Failed: You do not have enough " + BotMain.CurrencyPlaceholder + "s to hear the luck forecast. Held:(" + chipPile.Chips + ") Required(" + forecastCost + ")";
             }
             else
             {
@@ -204,19 +192,7 @@ namespace FChatDicebot.BotCommands
                 thisCharacterData.TimesLuckForecast += 1;
                 commandController.SaveCharacterDataToDisk();
                 
-                if(thisChannel.AllowChips)
-                {
-                    //deduct chips
-                    chipPile.Chips -= forecastCost;
-
-                    commandController.SaveChipsToDisk("LuckForecast");
-
-                    messageString = "Deducted " + forecastCost + " " + BotMain.CurrencyPlaceholder + "s from " + TextFormat.GetCharacterUserTags(address.character) + " to read their [b]Luck Forecast[/b]:\n" + buildMeter;
-                }
-                else
-                {
-                    messageString = TextFormat.GetCharacterUserTags(address.character) + "'s [b]Luck Forecast[/b]:\n" + buildMeter;
-                }
+                messageString = TextFormat.GetCharacterUserTags(address.character) + "'s [b]Luck Forecast[/b]:\n" + buildMeter;
             }
 
             bot.SendMessageInChannel(messageString, address);

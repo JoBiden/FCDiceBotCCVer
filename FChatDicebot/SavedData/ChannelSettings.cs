@@ -27,28 +27,16 @@ namespace FChatDicebot.SavedData
         public bool AllowChessEicons;
         public bool AllowNsfw;
         public bool AllowRPG;
-        public ChipsClearanceLevel ChipsClearance;
         public int SlotsMultiplierLimit;
-        public bool StartWith500Chips; //now defunct : not used anywhere (except update setting)
         public int StartingChips;
         public bool RemoveSlotsCooldown;
         public bool RemoveLuckForecastCooldown;
-        public bool DefaultSlotsFruit;
         public SlotsType DefaultSlotsType;
-        public bool UseVcAccountForChips;
         public bool StartupChannel;
-        public bool AllowWork;
         // Opt-in for ambient random events (B12). Default false; the scheduler only fires into
         // joined channels that have this enabled.
         public bool AllowRandomEvents;
-        public int WorkMultiplier;
-        public int WorkTierRange;
-        public int WorkBaseAmount;
-        public bool OnlyOpViewOthersChips;
         public PrintSetting CardPrintSetting;
-        public bool UseDefaultPotions;
-        public int PotionChipsCost;
-        public int WorkCooldownSeconds;
         public int SlotsCooldownSeconds;
         public int DungeonDelveCooldownSeconds;
         public bool ShowSpoilerSlots;
@@ -56,22 +44,12 @@ namespace FChatDicebot.SavedData
         public string CurrencyName;
         public string CurrencyNamePlural;
 
-        public int LuckForecastChipsCost;
         public int SinglePlayerGameCooldownSeconds;
         public int LuckForecastCooldownSeconds;
 
-        public bool ShowInDirectory;
-        public string ChannelDisplayName;
-        public string DirectoryListing;
 
-        public string WorkCommandAlias;
-        public string PotionCommandsAlias;
         public bool SpoilerAllOutputs;
 
-        //todo: these settings are currently inactive
-        public bool OnlyChannelOpsCanUseAnyBotCommands;
-        public bool OnlyChannelOpsCanUseDeckControls;
-        public bool OnlyChannelOpsCanUseTableCommands;
 
         public bool Essential;
 
@@ -114,6 +92,15 @@ namespace FChatDicebot.SavedData
                 return ChannelOps;
         }
 
+        /// <summary>
+        /// Whether the last op list we saw names this character. Unlike GetChannelOps this
+        /// accepts an old list, so use it for what to display, never to authorize a command.
+        /// </summary>
+        public bool WasLastSeenAsOp(string character)
+        {
+            return ChannelOps != null && ChannelOps.Contains(character, StringComparer.OrdinalIgnoreCase);
+        }
+
         public bool NeedNewChannelOps()
         {
             return ChannelOpsDirty || LastChannelOpsRequestTime + BotMain.ChannelOpsRefreshSeconds < DoubleTime.GetCurrentTimestampSeconds();
@@ -125,13 +112,6 @@ namespace FChatDicebot.SavedData
             ChannelOps = channelOps;
             LastChannelOpsRequestTime = DoubleTime.GetCurrentTimestampSeconds();
         }
-    }
-
-    public enum ChipsClearanceLevel
-    {
-        NONE,
-        ChannelOp,
-        DicebotAdmin
     }
 
     public enum SlotsMultiplierLimit

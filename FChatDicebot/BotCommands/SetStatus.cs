@@ -14,6 +14,9 @@ namespace FChatDicebot.BotCommands
         public SetStatus()
         {
             Name = "setstatus";
+            Category = "Admin";
+            ShortDescription = "Change the bot's F-Chat status message";
+            Usage = "!setstatus {message}";
             RequireBotAdmin = true;
             RequireChannelAdmin = false;
             RequireChannel = false;

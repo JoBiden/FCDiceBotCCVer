@@ -25,7 +25,7 @@ FCDiceBot is a feature-rich chatbot designed for F-List chat that provides:
 - **Dice Rolling System** - Advanced dice rolling with complex expressions, up to 200 dice
 - **Card Deck Management** - Playing cards, Tarot, Uno, and custom decks
 - **Currency Wagers** - Games and slots played for Chateau currencies
-- **Game Sessions** - 15 games including poker, blackjack, roulette, chess, mafia, and more
+- **Game Sessions** - Poker, blackjack, roulette, chess, and more
 - **Roll Tables** - User-created weighted random tables
 - **Slot Machines** - Customizable slot games with payout multipliers
 

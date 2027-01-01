@@ -15,6 +15,11 @@ namespace FChatDicebot.BotCommands
         public UpdateSetting()
         {
             Name = "updatesetting";
+            Category = "Admin";
+            ShortDescription = "Change one of this channel's bot settings";
+            LongDescription = "Use !viewsettings to see every setting and its current value.\n\nMost settings take true or false. Cooldowns and limits take a number, and names and messages take text.";
+            Usage = "!updatesetting {setting} {value}";
+            RelatedCommands = new string[] { "viewsettings" };
             RequireBotAdmin = false;
             RequireChannelAdmin = true;
             RequireChannel = true;
@@ -63,56 +68,26 @@ namespace FChatDicebot.BotCommands
                     changed = SettingType.AllowChessEicons;
                 if (terms.Contains("allowchess"))
                     changed = SettingType.AllowChess;
-                if (terms.Contains("usevcaccount"))
-                    changed = SettingType.UseVcAccountForChips;
                 if (terms.Contains("startupchannel"))
                     changed = SettingType.StartupChannel;
-                if (terms.Contains("startwith500chips"))
-                    changed = SettingType.StartWith500Chips;
-                if (terms.Contains("startingchips"))
-                    changed = SettingType.StartingChips;
                 if (terms.Contains("removeslotscooldown"))
                     changed = SettingType.RemoveSlotsCooldown;
                 if (terms.Contains("removeluckforecastcooldown"))
                     changed = SettingType.RemoveLuckForecastCooldown;
                 if (terms.Contains("defaultslotstype"))
                     changed = SettingType.DefaultSlotsType;
-                if (terms.Contains("onlyopaddchips"))
-                    changed = SettingType.OnlyOpAddChips;
                 if (terms.Contains("slotsmultiplierlimit"))
                     changed = SettingType.SlotsMultiplierLimit;
-                if (terms.Contains("onlyopbotcommands"))
-                    changed = SettingType.OnlyOpBotCommands;
-                if (terms.Contains("onlyopdeckcontrols"))
-                    changed = SettingType.OnlyOpDeckControls;
-                if (terms.Contains("onlyoptablecommands"))
-                    changed = SettingType.OnlyOpTableCommands;
                 if (terms.Contains("commandprefix"))
                     changed = SettingType.CommandPrefix;
-                if (terms.Contains("allowwork"))
-                    changed = SettingType.AllowWork;
                 if (terms.Contains("allowrandomevents"))
                     changed = SettingType.AllowRandomEvents;
-                if (terms.Contains("workmultiplier"))
-                    changed = SettingType.WorkMultiplier;
-                if (terms.Contains("worktierrange"))
-                    changed = SettingType.WorkTierRange;
-                if (terms.Contains("workbaseamount"))
-                    changed = SettingType.WorkBaseAmount;
                 if (terms.Contains("usefourcolortradingcards"))
                     changed = SettingType.UseFourColorTradingCards;
                 if (terms.Contains("usetaroticons"))
                     changed = SettingType.UseTarotIcons;
                 if (terms.Contains("sortcards"))
                     changed = SettingType.SortCards;
-                if (terms.Contains("usedefaultpotions"))
-                    changed = SettingType.UseDefaultPotions;
-                if (terms.Contains("potionchipscost"))
-                    changed = SettingType.PotionChipsCost;
-                if (terms.Contains("onlyopviewotherschips"))
-                    changed = SettingType.OnlyOpViewOthersChips;
-                if (terms.Contains("workcooldownseconds"))
-                    changed = SettingType.WorkCooldownSeconds;
                 if (terms.Contains("slotscooldownseconds"))
                     changed = SettingType.SlotsCooldownSeconds;
                 if (terms.Contains("showspoilerslots"))
@@ -130,42 +105,20 @@ namespace FChatDicebot.BotCommands
                     changed = SettingType.GreetingMessage;
                 if (terms.Contains("greetusersonlyonceever"))
                     changed = SettingType.GreetUsersOnlyOnceEver;
-                if (terms.Contains("luckforecastchipscost"))
-                    changed = SettingType.LuckForecastChipsCost;
                 if (terms.Contains("singleplayergamecooldownseconds"))
                     changed = SettingType.SinglePlayerGameCooldownSeconds;
                 if (terms.Contains("luckforecastcooldownseconds"))
                     changed = SettingType.LuckForecastCooldownSeconds;
                 if (terms.Contains("dungeondelvecooldownseconds"))
                     changed = SettingType.DungeonDelveCooldownSeconds;
-                if (terms.Contains("workcommandalias"))
-                    changed = SettingType.WorkCommandAlias;
                 if (terms.Contains("useplayingcardemotes"))
                     changed = SettingType.UsePlayingCardEmotes;
 
-                if (terms.Contains("showindirectory"))
-                    changed = SettingType.ShowInDirectory;
-                if (terms.Contains("channeldisplayname"))
-                {
-                    changed = SettingType.ChannelDisplayName;
-                    remainingStrings = Utils.GetRemainingTermsAfterRemovingOneTerm(remainingStrings, "channeldisplayname");
-                }
-                if (terms.Contains("directorylisting"))
-                {
-                    changed = SettingType.DirectoryListing;
-                    remainingStrings = Utils.GetRemainingTermsAfterRemovingOneTerm(remainingStrings, "directorylisting");
-                }
-                if (terms.Contains("potioncommandsalias"))
-                {
-                    changed = SettingType.PotionCommandsAlias;
-                    remainingStrings = Utils.GetRemainingTermsAfterRemovingOneTerm(remainingStrings, "potioncommandsalias");
-                }
                 if (terms.Contains("spoileralloutputs"))
                     changed = SettingType.SpoilerAllOutputs;
 
                 remainingStrings = Utils.GetRemainingTermsAfterRemovingOneTerm(remainingStrings, "currencynameplural");
                 remainingStrings = Utils.GetRemainingTermsAfterRemovingOneTerm(remainingStrings, "greetingmessage");
-                remainingStrings = Utils.GetRemainingTermsAfterRemovingOneTerm(remainingStrings, "workcommandalias");
 
                 setString = string.Join(" ", remainingStrings);
                 setString = Utils.SanitizeInput(setString);
@@ -232,9 +185,6 @@ namespace FChatDicebot.BotCommands
                 case SettingType.AllowRPG:
                     thisChannel.AllowRPG = setValue;
                     break;
-                case SettingType.UseVcAccountForChips:
-                    thisChannel.UseVcAccountForChips = setValue;
-                    break;
                 case SettingType.StartupChannel:
                     thisChannel.StartupChannel = setValue;
                     break;
@@ -267,73 +217,14 @@ namespace FChatDicebot.BotCommands
                         thisChannel.DefaultSlotsType = slotTypeFound;
                     }
                     break;
-                case SettingType.StartWith500Chips:
-                    thisChannel.StartWith500Chips = setValue;
-                    break;
-                case SettingType.StartingChips:
-                    thisChannel.StartingChips = setNumber;
-                    break;
-                case SettingType.OnlyOpAddChips:
-                    {
-                        if(thisChannel.ChipsClearance != ChipsClearanceLevel.DicebotAdmin)
-                        {
-                            if(setValue)
-                            {
-                                thisChannel.ChipsClearance = ChipsClearanceLevel.ChannelOp;
-                            }
-                            else
-                            {
-                                thisChannel.ChipsClearance = ChipsClearanceLevel.NONE;
-                            }
-                        }
-                    }
-                    break;
                 case SettingType.SlotsMultiplierLimit:
                     thisChannel.SlotsMultiplierLimit = setNumber;
-                    break;
-                case SettingType.OnlyOpBotCommands:
-                    thisChannel.OnlyChannelOpsCanUseAnyBotCommands = setValue;
-                    break;
-                case SettingType.OnlyOpDeckControls:
-                    thisChannel.OnlyChannelOpsCanUseDeckControls = setValue;
-                    break;
-                case SettingType.OnlyOpTableCommands:
-                    thisChannel.OnlyChannelOpsCanUseTableCommands = setValue;
                     break;
                 case SettingType.CommandPrefix:
                     thisChannel.CommandPrefix = setChar;
                     break;
-                case SettingType.AllowWork:
-                    {
-                        if (thisChannel.ChipsClearance != ChipsClearanceLevel.DicebotAdmin)
-                        {
-                            thisChannel.AllowWork = setValue;
-                        }
-                    }
-                    break;
                 case SettingType.AllowRandomEvents:
                     thisChannel.AllowRandomEvents = setValue;
-                    break;
-                case SettingType.WorkMultiplier:
-                    if (setNumber < 0)
-                        setNumber = 0;
-                    if (setNumber > BotMain.MaximumWorkMultiplier)
-                        setNumber = BotMain.MaximumWorkMultiplier;
-                    thisChannel.WorkMultiplier = setNumber;
-                    break;
-                case SettingType.WorkTierRange:
-                    if (setNumber < 0)
-                        setNumber = 0;
-                    if (setNumber > BotMain.MaximumWorkTierRange)
-                        setNumber = BotMain.MaximumWorkTierRange;
-                    thisChannel.WorkTierRange = setNumber;
-                    break;
-                case SettingType.WorkBaseAmount:
-                    if (setNumber < 0)
-                        setNumber = 0;
-                    if (setNumber > BotMain.MaximumWorkBaseAmount)
-                        setNumber = BotMain.MaximumWorkBaseAmount;
-                    thisChannel.WorkBaseAmount = setNumber;
                     break;
                 case SettingType.UseFourColorTradingCards:
                     if(thisChannel.CardPrintSetting == null)
@@ -367,22 +258,6 @@ namespace FChatDicebot.BotCommands
                     else
                         thisChannel.CardPrintSetting.UsePlayingCardEmotes = setValue;
                     break;
-                case SettingType.UseDefaultPotions:
-                    thisChannel.UseDefaultPotions = setValue;
-                    break;
-                case SettingType.PotionChipsCost:
-                    if (setNumber < 0)
-                        setNumber = 0;
-                    if (setNumber > BotMain.MaximumPotionCost)
-                        setNumber = BotMain.MaximumPotionCost;
-                    thisChannel.PotionChipsCost = setNumber;
-                    break;
-                case SettingType.OnlyOpViewOthersChips:
-                    thisChannel.OnlyOpViewOthersChips = setValue;
-                    break;
-                case SettingType.WorkCooldownSeconds:
-                    thisChannel.WorkCooldownSeconds = setNumber;
-                    break;
                 case SettingType.SlotsCooldownSeconds:
                     thisChannel.SlotsCooldownSeconds = setNumber;
                     break;
@@ -405,9 +280,6 @@ namespace FChatDicebot.BotCommands
                 case SettingType.GreetUsersOnlyOnceEver:
                     thisChannel.GreetUsersOnlyOnceEver = setValue;
                     break;
-                case SettingType.LuckForecastChipsCost:
-                    thisChannel.LuckForecastChipsCost = setNumber;
-                    break;
                 case SettingType.SinglePlayerGameCooldownSeconds:
                     thisChannel.SinglePlayerGameCooldownSeconds = setNumber;
                     break;
@@ -416,23 +288,6 @@ namespace FChatDicebot.BotCommands
                     break;
                 case SettingType.DungeonDelveCooldownSeconds:
                     thisChannel.DungeonDelveCooldownSeconds = setNumber;
-                    break;
-                case SettingType.WorkCommandAlias:
-                    if(bot.BotCommandController.BotCommands.Count(a => a.Name.ToLower() == setString.ToLower()) == 0) //no commands exist with this name yet
-                        thisChannel.WorkCommandAlias = setString.ToLower().Replace(" ", "");
-                    break;
-                case SettingType.ShowInDirectory:
-                    thisChannel.ShowInDirectory = setValue;
-                    break;
-                case SettingType.ChannelDisplayName:
-                    thisChannel.ChannelDisplayName = setString;
-                    break;
-                case SettingType.DirectoryListing:
-                    thisChannel.DirectoryListing = setString;
-                    break;
-                case SettingType.PotionCommandsAlias:
-                    if (bot.BotCommandController.BotCommands.Count(a => a.Name.ToLower() == setString.ToLower()) == 0) //no commands exist with this name yet
-                        thisChannel.PotionCommandsAlias = setString.ToLower().Replace(" ", "");
                     break;
                 case SettingType.SpoilerAllOutputs:
                     thisChannel.SpoilerAllOutputs = setValue;
@@ -443,12 +298,6 @@ namespace FChatDicebot.BotCommands
             if (changed == SettingType.NONE)
             {
                 string output = "Failed: Setting not found. Be sure to specify which setting to change, followed by 'true' or 'false'. Settings use the same name displayed in the !viewsettings command.";
-
-                bot.SendMessageInChannel(output, address);
-            }
-            else if (changed == SettingType.WorkCommandAlias && bot.BotCommandController.BotCommands.Count(a => a.Name.ToLower() == setString.ToLower().Replace(" ", "")) > 0)
-            {
-                string output = "Failed: WorkCommandAlias cannot be set to " + setString.ToLower().Replace(" ", "") + " because another command exists with this name.";
 
                 bot.SendMessageInChannel(output, address);
             }
@@ -463,18 +312,14 @@ namespace FChatDicebot.BotCommands
                 {
                     output += setString + " (also set CurrencyNamePlural to '" + setString + "s')";
                 }
-                else if (changed == SettingType.CurrencyNamePlural || changed == SettingType.GreetingMessage || changed == SettingType.WorkCommandAlias
-                    || changed == SettingType.PotionCommandsAlias
-                     || changed == SettingType.DirectoryListing || changed == SettingType.ChannelDisplayName)
+                else if (changed == SettingType.CurrencyNamePlural || changed == SettingType.GreetingMessage)
                 {
                     output += setString;
                 }
                 else if (changed == SettingType.CommandPrefix)
                     output += setChar.ToString();
-                else if (changed == SettingType.SlotsMultiplierLimit || changed == SettingType.StartingChips
-                    || changed == SettingType.WorkMultiplier || changed == SettingType.WorkTierRange || changed == SettingType.WorkBaseAmount
-                    || changed == SettingType.PotionChipsCost || changed == SettingType.WorkCooldownSeconds || changed == SettingType.SlotsCooldownSeconds
-                    || changed == SettingType.LuckForecastCooldownSeconds || changed == SettingType.LuckForecastChipsCost || changed == SettingType.SinglePlayerGameCooldownSeconds
+                else if (changed == SettingType.SlotsMultiplierLimit || changed == SettingType.SlotsCooldownSeconds
+                    || changed == SettingType.LuckForecastCooldownSeconds || changed == SettingType.SinglePlayerGameCooldownSeconds
                     || changed == SettingType.DungeonDelveCooldownSeconds)
                     output += setNumber.ToString();
                 else
@@ -482,11 +327,6 @@ namespace FChatDicebot.BotCommands
 
                 if (changed == SettingType.AllowChessEicons)
                     output += "(Note: This setting requires contact with the bot admin to work and display the chess eicons in your channel)";
-
-                if ((changed == SettingType.OnlyOpAddChips || changed == SettingType.AllowWork) && thisChannel.ChipsClearance == ChipsClearanceLevel.DicebotAdmin)
-                {
-                    output = "(" + changed + " Channel setting cannot be updated for this channel) ";
-                }
 
                 bot.SendMessageInChannel(output, address);
             }
@@ -507,13 +347,7 @@ namespace FChatDicebot.BotCommands
         AllowSettingChannelDescription,
         AllowNsfw,
         AllowRPG,
-        UseVcAccountForChips,
         StartupChannel,
-        OnlyOpAddChips,
-        OnlyOpBotCommands,
-        OnlyOpDeckControls,
-        OnlyOpTableCommands,
-        StartWith500Chips,
         RemoveSlotsCooldown,
         RemoveLuckForecastCooldown,
         DefaultSlotsType,
@@ -521,19 +355,10 @@ namespace FChatDicebot.BotCommands
         AllowChessEicons,
         AllowChess,
         SlotsMultiplierLimit,
-        StartingChips,
-        AllowWork,
         AllowRandomEvents,
-        WorkMultiplier,
-        WorkTierRange,
-        WorkBaseAmount,
         UseFourColorTradingCards,
         UseTarotIcons,
-        UseDefaultPotions,
-        PotionChipsCost,
         SortCards,
-        OnlyOpViewOthersChips,
-        WorkCooldownSeconds,
         SlotsCooldownSeconds,
         ShowSpoilerSlots,
         ShowCommasInNumbers,
@@ -542,14 +367,8 @@ namespace FChatDicebot.BotCommands
         GreetingMessage,
         GreetUsersOnlyOnceEver,
         SinglePlayerGameCooldownSeconds,
-        LuckForecastChipsCost,
         LuckForecastCooldownSeconds,
-        WorkCommandAlias,
         UsePlayingCardEmotes,
-        ShowInDirectory,
-        ChannelDisplayName,
-        DirectoryListing,
-        PotionCommandsAlias,
         SpoilerAllOutputs,
         DungeonDelveCooldownSeconds
     }

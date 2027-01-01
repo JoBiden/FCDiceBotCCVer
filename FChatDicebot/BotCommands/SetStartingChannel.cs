@@ -14,6 +14,9 @@ namespace FChatDicebot.BotCommands
         public SetStartingChannel()
         {
             Name = "setstartingchannel";
+            Category = "Admin";
+            ShortDescription = "Add or remove this channel from the ones the bot joins on startup";
+            Usage = "!setstartingchannel";
             RequireBotAdmin = false;
             RequireChannelAdmin = true;
             RequireChannel = true;

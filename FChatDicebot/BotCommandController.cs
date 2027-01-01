@@ -166,72 +166,6 @@ namespace FChatDicebot
 
             ChatBotCommand c = FindCommandByName(command.commandName);
 
-            if (c == null && settings != null)
-            {
-                string currencyName = settings.CurrencyName;
-                string currencyNamePlural = settings.CurrencyNamePlural;
-
-                // Map altered command names to original command objects
-                var alteredCommandMap = BotCommands
-                    .Where(a => a.Name.Contains("chip"))
-                    .ToDictionary(
-                        a => a.Name.Replace("chip", currencyName), // Altered command name
-                        a => a // Original command object
-                    );
-
-                if (!string.IsNullOrEmpty(settings.WorkCommandAlias))
-                {
-                    // Indexer assignment (last-wins), not Dictionary.Add: a channel admin's
-                    // configured alias (currency name, work alias, potion alias) can collide
-                    // with another alias in this same map (e.g. a currency named "potion"
-                    // colliding with the derived "showpotions" alias). Add() throws
-                    // ArgumentException on a colliding key, which previously disabled all
-                    // alias dispatch in that channel until the config was fixed.
-                    if (alteredCommandMap.ContainsKey(settings.WorkCommandAlias))
-                    {
-                        Console.WriteLine("Alias collision: WorkCommandAlias '" + settings.WorkCommandAlias + "' already maps to another command in channel " + address.channel + ".");
-                    }
-                    alteredCommandMap[settings.WorkCommandAlias] = BotCommands.FirstOrDefault(a => a.Name == ("work"));
-                }
-
-                if (!string.IsNullOrEmpty(settings.PotionCommandsAlias))
-                {
-                    string potionName = settings.PotionCommandsAlias;
-                    var alteredCommandMapPotions = BotCommands
-                        .Where(a => a.Name.Contains("potion"))
-                        .ToDictionary(
-                            a => a.Name.Replace("potion", potionName), // Altered command name
-                            a => a // Original command object
-                        );
-                    foreach (var pot in alteredCommandMapPotions)
-                    {
-                        if (alteredCommandMap.ContainsKey(pot.Key))
-                        {
-                            Console.WriteLine("Alias collision: PotionCommandsAlias '" + pot.Key + "' already maps to another command in channel " + address.channel + ".");
-                        }
-                        alteredCommandMap[pot.Key] = pot.Value;
-                    }
-                }
-
-                // Map altered command names to original command objects
-                var alteredCommandMapPlural = BotCommands
-                    .Where(a => a.Name.Contains("chips"))
-                    .ToDictionary(
-                        a => a.Name.Replace("chips", currencyNamePlural), // Altered command name
-                        a => a // Original command object
-                    );
-
-                // Check if the altered command name matches the user's command name
-                if (c == null && alteredCommandMapPlural.TryGetValue(command.commandName, out var matchedCommand2))
-                {
-                    c = matchedCommand2;
-                }
-                if (alteredCommandMap.TryGetValue(command.commandName, out var matchedCommand))
-                {
-                    c = matchedCommand;
-                }
-            }
-
             if (c == null)
             {
                 if(string.IsNullOrEmpty(command.channel))
@@ -632,17 +566,6 @@ namespace FChatDicebot
             return characterDrawName;
         }
 
-        public string GetChannelPotionName(ChannelSettings settings, bool capitalize)
-        {
-            string potionAlias = "potion";
-            if (settings != null)
-                potionAlias = settings.PotionCommandsAlias;
-            if (capitalize)
-                potionAlias = TextFormat.CapitalizeFirst(potionAlias);
-
-            return potionAlias;
-        }
-
         /// <summary>
         /// Lets a resident type a bare name where a <c>[user]</c> tag is expected
         /// ("!cuddle bob smith", "!dose queen contract lust") by rewriting
@@ -1011,16 +934,6 @@ namespace FChatDicebot
             Utils.WriteToFileAsData(Bot.DiceBot.CharacterDatas, Utils.GetTotalFileName(BotMain.FileFolder, BotMain.CharacterDataFileName));
         }
 
-        public void SavePotionDataToDisk()
-        {
-            Utils.WriteToFileAsData(Bot.SavedPotions, Utils.GetTotalFileName(BotMain.FileFolder, BotMain.SavedPotionsFileName));
-        }
-
-        public void SaveJobsListDataToDisk()
-        {
-            Utils.WriteToFileAsData(Bot.SavedJobsLists, Utils.GetTotalFileName(BotMain.FileFolder, BotMain.SavedJobsListFileName));
-        }
-
         public void SaveChipsToDisk(string source)
         {
             if(BotMain._debug)
@@ -1069,7 +982,6 @@ namespace FChatDicebot
         ChannelDecks,
         ChannelScores,
         CharacterInventories,
-        RPGData,
         ChannelOpsRequest
     }
 

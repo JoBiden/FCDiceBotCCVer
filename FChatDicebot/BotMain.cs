@@ -41,17 +41,13 @@ namespace FChatDicebot
         public const string SavedTablesFileName = "saved_tables.txt";
         public const string SavedSlotsFileName = "saved_slots.txt";
         public const string SavedDecksFileName = "saved_decks.txt";
-        public const string SavedPotionsFileName = "saved_potions.txt";
-        public const string SavedJobsListFileName = "saved_jobslists.txt";
         public const string ChannelSettingsFileName = "channel_settings.txt";
         public const string CharacterDataFileName = "character_data.txt";
         public const string VcChipOrdersFileName = "vc_chiporder_data.txt";
         public const string LogFileName = "outputlog.txt";
-        public const string ChannelAuditLogFileName = "channelauditlog.txt";
         public const string SavedChipsFileName = "saved_chipPiles.txt";
         public const string ChipsCouponsFileName = "coupons_active.txt";
         public const string ChipsCouponsInactiveFileName = "coupons_inactive.txt";
-        public const string PotionGenerationFileName = "potionGeneration_data.txt";
 
         public const string BotTestingStatus = "Chateau Contract is currently undergoing [color=orange]testing[/color]. Please excuse the growing pains!";
         public const string BotOnlineStatus = "[color=purple]Chateau Contract Bot v" + Version + " Online![/color] Use '!help' and check the [user]Chateau Contract[/user] profile for commands.\n[session=Château Contract]adh-ac1885cd73f31adfaefb[/session]";
@@ -94,12 +90,9 @@ namespace FChatDicebot
         public List<SavedRollTable> SavedTables;
         public List<SavedSlotsSetting> SavedSlots;
         public List<SavedDeck> SavedDecks;
-        public List<SavedPotion> SavedPotions;
-        public List<SavedJobsList> SavedJobsLists;
         public List<ChannelSettings> SavedChannelSettings;
         public List<ChipsCoupon> ChipsCoupons;
 
-        public const int StartingChipsInPile = 500;
 
         public const int MinimumCharactersTableId = 2;
         public const int MaximumCharactersTableName = 80; //30; 1.42c
@@ -107,12 +100,7 @@ namespace FChatDicebot
         public const int MaximumCharactersTableEntryDescription = 500; //200; 1.42c
         public const int MaximumRollTriggersPerEntry = 4;
         public const int MaximumSavedTablesPerCharacter = 4;
-        public const int MaximumSavedPotionsPerCharacter = 40;//6;
-        public const int MaximumSavedJobListsPerCharacter = 3;//6;
         public const int MaximumJobTiers = 10;
-        public const int MaximumSavedJobEntries = 100;
-        public const int MaximumCharactersPotionDescription = 1000; //500 1.42c
-        public const int MaximumCharactersPotionName = 100; //50 1.42c
         public const int MaximumCharactersEiconName = 50; //50 1.42c
         public const int MaximumSavedEntriesPerTable = 50;
         public const int MaximumCardsInDeck = 200;
@@ -120,12 +108,7 @@ namespace FChatDicebot
         public const int InitialWaitTime = 5000;
         public const int SlotsSpinCooldownSeconds = 300; //5 minutes
         public const int LuckForecastCooldownSeconds = 3600; //60 minutes
-        public const int WorkCooldownSeconds = 3600 * 20; //20 hours
         public const int DungeonDelveCooldownSeconds = 60 * 30; //30 minutes
-        public const int MaximumWorkMultiplier = 100000;
-        public const int MaximumPotionCost = 100000000;
-        public const int MaximumWorkTierRange = 1000;
-        public const int MaximumWorkBaseAmount = 1000;
         public const int MaximumSettingStringCharacters = 1000;
 
         public const int GreetCharacterCooldownSeconds = 7200;// 60 * 60 * 2;// Minutes = 120;
@@ -156,7 +139,6 @@ namespace FChatDicebot
 
         public string LastMessageRecieved1 = "";
         public string LastMessageRecieved2 = "";
-        ChannelsAuditSession CurrentChannelsAuditSession;
 
         public delegate void BotCommandDelegate();
 
@@ -187,7 +169,6 @@ namespace FChatDicebot
 
             LoadSavedTables();
 
-            LoadSavedPotions();
 
             LoadSavedSlots();
 
@@ -195,7 +176,6 @@ namespace FChatDicebot
 
             LoadSavedDecks();
 
-            LoadJobsLists();
 
             MessageQueue = new BotMessageQueue();
             FutureMessages = new List<BotFutureMessage>();
@@ -346,68 +326,6 @@ namespace FChatDicebot
             }
         }
 
-        private void LoadJobsLists()
-        {
-            SavedJobsLists = new List<SavedJobsList>();
-            string path = Utils.GetTotalFileName(FileFolder, SavedJobsListFileName);
-            try
-            {
-                VerifyDirectoryExists();
-
-                if (File.Exists(path))
-                {
-                    string fileText = File.ReadAllText(path, Encoding.ASCII);
-
-                    if (_debug)
-                        Console.WriteLine("read " + path);
-
-                    SavedJobsLists = JsonConvert.DeserializeObject<List<SavedJobsList>>(fileText);
-
-                    if (_debug)
-                        Console.WriteLine("loaded JobsLists successfully.");
-                }
-                else
-                {
-                    Console.WriteLine("LoadJobsLists file does not exist.");
-                }
-            }
-            catch (System.Exception exc)
-            {
-                Console.WriteLine("Exception: Failed to load LoadJobsLists for " + path + "\n" + exc.ToString());
-            }
-        }
-
-        private void LoadSavedPotions()
-        {
-            SavedPotions = new List<SavedPotion>();
-            string path = Utils.GetTotalFileName(FileFolder, SavedPotionsFileName);
-            try
-            {
-                VerifyDirectoryExists();
-
-                if (File.Exists(path))
-                {
-                    string fileText = File.ReadAllText(path, Encoding.ASCII);
-
-                    if (_debug)
-                        Console.WriteLine("read " + path);
-
-                    SavedPotions = JsonConvert.DeserializeObject<List<SavedPotion>>(fileText);
-
-                    if (_debug)
-                        Console.WriteLine("loaded SavedPotions successfully.");
-                }
-                else
-                {
-                    Console.WriteLine("LoadSavedPotions file does not exist.");
-                }
-            }
-            catch (System.Exception exc)
-            {
-                Console.WriteLine("Exception: Failed to load LoadSavedPotions for " + path + "\n" + exc.ToString());
-            }
-        }
-
         private void BackupAllData()
         {
             VerifyDirectoryExists(FileFolder);
@@ -422,8 +340,6 @@ namespace FChatDicebot
             Utils.CopyFile(SavedDecksFileName, FileFolder, BackupFolder);
             Utils.CopyFile(SavedSlotsFileName, FileFolder, BackupFolder);
             Utils.CopyFile(SavedTablesFileName, FileFolder, BackupFolder);
-            Utils.CopyFile(SavedPotionsFileName, FileFolder, BackupFolder);
-            Utils.CopyFile(PotionGenerationFileName, FileFolder, BackupFolder);
         }
 
         public static void VerifyDirectoryExists(string fileFolder = FileFolder)
@@ -1326,20 +1242,11 @@ namespace FChatDicebot
                         //else
                         //{
                         //}
-                        //join audit
                         if (colinfo == null)
                         {
 
                             Console.WriteLine("error: failed to parse colinfo: " + trimmedChatCommand);
                             Utils.AddToLog("error: failed to parse colinfo: " + trimmedChatCommand, null);
-                        }
-                        else
-                        {
-                            if (CurrentChannelsAuditSession != null)
-                            {
-                                //mark channel as a channel that exists in data
-                                ResolveCompletedAudit(CurrentChannelsAuditSession.ChannelJoinResult(new MessageAddress() { channel = colinfo.channel, character = null, guild = null }, true));
-                            }
                         }
                         break;
                     case "CDS": //channel description, sent in response to successful join channel
@@ -1407,39 +1314,6 @@ namespace FChatDicebot
                     case "ERR": //error from server. usually channel join issue
                         Console.WriteLine("Recieved: " + (data.Length > 300 ? data.Substring(0, 400) : data));
                         Utils.AddToLog("Recieved: " + (data.Length > 300 ? data.Substring(0, 400) : data), null);
-
-                        ERRserver errInfo = JsonConvert.DeserializeObject<ERRserver>(trimmedChatCommand);
-
-                        if (errInfo != null)
-                        {
-                            if (errInfo.number == 26) //channel not found
-                            {
-                                if (CurrentChannelsAuditSession != null)
-                                {
-                                    //mark failure to find channel
-                                    ResolveCompletedAudit(CurrentChannelsAuditSession.ChannelJoinResult(null, false));
-                                }
-                            }
-                            else if (errInfo.number == 28) //channel already joined
-                            {
-                                // This is a duplicate-join response for whichever channel join
-                                // was just sent — it doesn't mean every other still-queued
-                                // channel join is bad, so don't purge the whole queue over it
-                                // (that used to silently drop every other pending startup/audit
-                                // channel join whenever one channel was already joined).
-                                CurrentChannelsAuditSession = null;
-                            }
-                        }
-                        //if (CurrentChannelsAuditSession != null)
-                        //{
-                        //    if (data.Contains("Could not locate the requested channel."))
-                        //    {
-                        //    }
-                        //    else if (data.Contains("Already"))
-                        //    {
-                        //    }
-                        //}
-
                         break;
                     case "PRI": //private message from a user
                         PRICmd msgContentPri = JsonConvert.DeserializeObject<PRICmd>(trimmedChatCommand);
@@ -1639,154 +1513,10 @@ namespace FChatDicebot
             lock (MessageQueueLock)
             {
                 MessageQueue.AddMessage(BotMessageFactory.NewMessage(BotMessageFactory.JCH, new JCHclient() { channel = address.channel }));
-                if (startupJoin && CurrentChannelsAuditSession != null)
-                {
-                    CurrentChannelsAuditSession.AttemptToJoin(address);
-                }
             }
         }
 
 
-        public void BeginChannelAudit()
-        {
-            lock (MessageQueueLock)
-            {
-                if (MessageQueue.HasMessages())
-                {
-                    Console.WriteLine("Error: message queue has values. cannot safely perform channel audit. try again when there are no queued messages");
-                    return;
-                }
-            }
-            ChannelsJoined = new List<string>();
-
-            List<MessageAddress> messageAddresses = new List<MessageAddress>();
-
-            foreach (ChannelSettings channel in SavedChannelSettings)
-            {
-                lock (MessageQueueLock)
-                {
-                    if (!channel.IsDiscordChannel())
-                    {
-                        MessageAddress address = new MessageAddress() { channel = channel.Name };
-                        MessageQueue.AddMessage(BotMessageFactory.NewMessage(BotMessageFactory.COL, new COLclient() { channel = address.channel }));
-
-                        messageAddresses.Add(address);
-                    }
-                }
-            }
-            ChannelsAuditSession jchSesh = new ChannelsAuditSession(messageAddresses);
-            CurrentChannelsAuditSession = jchSesh;
-        }
-
-
-        private void ResolveCompletedAudit(List<MessageAddress> deleteableAddresses)
-        {
-            if (deleteableAddresses != null)
-            {
-                //careful about deleting ones that are discord servers...
-                Console.WriteLine("Deletable addresses was not null, count " + deleteableAddresses.Count + "\n");
-                Utils.AddToChannelAuditLog("Deletable addresses was not null, count " + deleteableAddresses.Count + "\n", deleteableAddresses);
-                int countBefore = SavedChannelSettings.Count;
-                List<ChannelSettings> removedChannelsSettings = new List<ChannelSettings>();
-                foreach (MessageAddress address in deleteableAddresses)
-                {
-                    ChannelSettings s = GetChannelSettings(address);
-                    if (!s.IsDiscordChannel())
-                    {
-                        removedChannelsSettings.Add(s);
-                        SavedChannelSettings.RemoveAll(a => a.Name.ToLower() == address.channel.ToLower());
-                    }
-                }
-                int countAfter = SavedChannelSettings.Count;
-                string channelsList = Utils.PrintList(deleteableAddresses.Select(a => a.channel).ToList());
-
-                string channelSettingsList = "";// Utils.PrintList(SavedChannelSettings.Select(a => a. deleteableAddresses.Select(a => a.channel).ToList());
-                foreach (ChannelSettings thisSettings in removedChannelsSettings)
-                {
-                    channelSettingsList += "\n" + JsonConvert.SerializeObject(thisSettings);
-                }
-                string outputChannelsInfo = "ResolveChannelJoinsAudit Removed deletable channels from settings. Before: " + countBefore + " After: " + countAfter + " List: " + channelsList + " \nchannels Infos: " + channelSettingsList;
-                Console.WriteLine(outputChannelsInfo);
-                Utils.AddToChannelAuditLog(outputChannelsInfo, null);
-                BotCommandController.SaveChannelSettingsToDisk();
-
-                countBefore = DiceBot.ChipPiles.Count;
-                List<ChipPile> removedChipPiles = new List<ChipPile>();
-                foreach (MessageAddress addr in deleteableAddresses)
-                {
-                    List<ChipPile> channelPiles = DiceBot.ChipPiles.Where(a => a.ChannelId.ToLower() == addr.GetChannelKey().ToLower()).ToList();
-                    removedChipPiles.AddRange(channelPiles);
-                    if (channelPiles != null && channelPiles.Count > 0)
-                    {
-                        foreach (ChipPile p in channelPiles)
-                        {
-                            DiceBot.ChipPiles.Remove(p);
-                        }
-                    }
-                }
-
-                countAfter = DiceBot.ChipPiles.Count;
-                string chipPilesList = "";// Utils.PrintList(deleteableAddresses.Select(a => a.channel).ToList());
-                foreach (ChipPile thisPile in removedChipPiles)
-                {
-                    chipPilesList += "\n" + JsonConvert.SerializeObject(thisPile);
-                }
-                string outputChipPilesInfo = "ResolveChannelJoinsAudit Removed chipPiles for deleted channels. Before: " + countBefore + " After: " + countAfter + " \nList: " + chipPilesList;
-                Console.WriteLine(outputChipPilesInfo);
-                Utils.AddToChannelAuditLog(outputChipPilesInfo, null);
-
-                countBefore = DiceBot.ChipPiles.Count;
-                removedChipPiles = new List<ChipPile>();
-                foreach (ChipPile p in DiceBot.ChipPiles)
-                {
-                    if (SavedChannelSettings.Count(a => a.Name.ToLower() == p.ChannelId.ToLower()) == 0)
-                    {
-                        removedChipPiles.Add(p);
-                    }
-                }
-                chipPilesList = "";
-                foreach (ChipPile thisPile in removedChipPiles)
-                {
-                    DiceBot.ChipPiles.Remove(thisPile);
-                    chipPilesList += "\n" + JsonConvert.SerializeObject(thisPile);
-                }
-                countAfter = DiceBot.ChipPiles.Count;
-                outputChipPilesInfo = "ResolveChannelJoinsAudit Removed chipPiles with no channel recorded. Before: " + countBefore + " After: " + countAfter + " \nList: " + chipPilesList;
-                Console.WriteLine(outputChipPilesInfo);
-                Utils.AddToChannelAuditLog(outputChipPilesInfo, null);
-
-                BotCommandController.SaveChipsToDisk("removechanneljoinsaudit");
-
-
-
-                countBefore = DiceBot.CharacterDatas.Count;
-                List<CharacterData> removedCharacterDatas = new List<CharacterData>();
-
-                List<CharacterData> nullChannels = DiceBot.CharacterDatas.Where(a => a.Channel == null).ToList();// new List<CharacterData>();
-
-                foreach (CharacterData p in DiceBot.CharacterDatas)
-                {
-                    if (p.Channel == null || SavedChannelSettings.Count(a => a.Name.ToLower() == p.Channel.ToLower()) == 0)
-                    {
-                        removedCharacterDatas.Add(p);
-                    }
-                }
-                string characterDataList = "";
-                foreach (CharacterData thisPile in removedCharacterDatas)
-                {
-                    DiceBot.CharacterDatas.Remove(thisPile);
-                    characterDataList += "\n" + JsonConvert.SerializeObject(thisPile);
-                }
-                countAfter = DiceBot.CharacterDatas.Count;
-                string outputCharacterDatasInfo = "ResolveChannelJoinsAudit Removed character datas with no channel recorded. Before: " + countBefore + " After: " + countAfter + " \nList: " + characterDataList;
-                Console.WriteLine(outputCharacterDatasInfo);
-                Utils.AddToChannelAuditLog(outputCharacterDatasInfo, null);
-
-                BotCommandController.SaveCharacterDataToDisk();
-
-                CurrentChannelsAuditSession = null;
-            }
-        }
 
         public void LeaveChannel(MessageAddress address) //FList only
         {
@@ -1846,55 +1576,6 @@ namespace FChatDicebot
             }
         }
 
-        public List<Enchantment> GetChannelPotions(MessageAddress address)
-        {
-            if (string.IsNullOrEmpty(address.channel))
-                return null;
-            string channelKey = address.GetChannelKey();
-
-            if(SavedPotions == null)
-            {
-                Console.WriteLine("Error: savedpotions null");
-                return null;
-            }
-            else
-            {
-                return SavedPotions.Where(a => a.Channel.ToLower() == channelKey.ToLower()).Select(a => a.Enchantment).ToList();
-            }
-        }
-
-        public List<Enchantment> GetCharacterTotalEnchantments(string characterName)
-        {
-            if (string.IsNullOrEmpty(characterName))
-                return null;
-
-            if (SavedPotions == null)
-            {
-                Console.WriteLine("Error: savedpotions null");
-                return null;
-            }
-            else
-            {
-                return SavedPotions.Where(a => a.OriginCharacter == characterName).Select(a => a.Enchantment).ToList();
-            }
-        }
-
-        public List<JobsList> GetCharacterTotalJobsLists(string characterName)
-        {
-            if (string.IsNullOrEmpty(characterName))
-                return null;
-
-            if (SavedPotions == null)
-            {
-                Console.WriteLine("Error: savedpotions null");
-                return null;
-            }
-            else
-            {
-                return SavedJobsLists.Where(a => a.OriginCharacter == characterName).Select(a => a.JobsList).ToList();
-            }
-        }
-
         public ChannelSettings GetChannelSettings(MessageAddress address, bool makeIfNull = true)
         {
             if (string.IsNullOrEmpty(address.channel) || address.guild == BotMain.DiscordPmGuild)
@@ -1919,24 +1600,14 @@ namespace FChatDicebot
                     AllowRPG = true,
                     AllowNsfw = !discordGuild,
                     SlotsMultiplierLimit = 1000,
-                    WorkMultiplier = 100,
-                    WorkTierRange = 5,
-                    WorkBaseAmount = 0,
                     StartingChips = 0,
-                    UseDefaultPotions = true,
-                    PotionChipsCost = 0,
-                    LuckForecastChipsCost = 10, //was 200
                     CommandPrefix = '!',
-                    ChipsClearance = ChipsClearanceLevel.ChannelOp,//.NONE,
                     CardPrintSetting = new PrintSetting() { SortCards = true, UsePlayingCardEmotes = true },
-                    OnlyOpViewOthersChips = false,
-                    WorkCooldownSeconds = BotMain.WorkCooldownSeconds,
                     SlotsCooldownSeconds = BotMain.SlotsSpinCooldownSeconds,
                     LuckForecastCooldownSeconds = BotMain.LuckForecastCooldownSeconds,
                     DungeonDelveCooldownSeconds = BotMain.DungeonDelveCooldownSeconds,
                     AllowChess = true,
                     AllowChessEicons = false,
-                    AllowWork = true,
                     DefaultSlotsType = discordGuild ? SlotsType.Fruit : SlotsType.Bondage,
                     ShowCommasInNumbers = false,
                     CurrencyName = BotMain.DefaultCurrencyName,
@@ -1944,15 +1615,10 @@ namespace FChatDicebot
                     SinglePlayerGameCooldownSeconds = 300,
                     GreetingMessage = "Welcome to the channel, [CHARACTERNAME]!",
                     GreetUsersOnlyOnceEver = false,
-                    WorkCommandAlias = "work",
                     TotalBotMessages = 0,
                     LastBotmessageToChannel = 0,
                     LastBlackjackGameTime = 0,
                     LastRouletteSpinTime = 0,
-                    ChannelDisplayName = "NoName",
-                    DirectoryListing = "Join our channel!",
-                    ShowInDirectory = true,
-                    PotionCommandsAlias = "potion",
                     ShowSpoilerSlots = true,
                     SpoilerAllOutputs = false,
                     CreationDate = DoubleTime.GetCurrentTimestampSeconds(),
