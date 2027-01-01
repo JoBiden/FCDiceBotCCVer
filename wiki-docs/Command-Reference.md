@@ -2,7 +2,7 @@
 
 Reference of all FCDiceBot commands, organized by category.
 
-**The bot itself is the authoritative reference:** `!help {command}` shows a command's usage, cooldown, and related commands, generated from the command class itself, so it can't drift. The no-arg `!help` *listing* is generated too — `ChateauHelp.SectionFor` places each command from its `Category`, so every command is listed as soon as it exists. Unlisted means deliberate: admin-only commands, superseded ones (`HideFromHelpListing`), and the legacy dicebot commands that carry no `Category`. This page is the browsable index; when a command here disagrees with `!help`, trust `!help` and fix this page.
+**The bot itself is the authoritative reference:** `!help {command}` shows a command's usage, cooldown, and related commands, generated from the command class itself, so it can't drift. The no-arg `!help` *listing* is generated too — `ChateauHelp.SectionFor` places each command from its `Category`, so every command is listed as soon as it exists. Legacy dicebot commands with no `Category` print under "Older Dice Bot commands", and op and admin commands follow in their own blocks. Only superseded commands (`HideFromHelpListing`) are left out. This page is the browsable index; when a command here disagrees with `!help`, trust `!help` and fix this page.
 
 **Note:** Default command prefix is `!` but can be configured per-channel.
 
@@ -276,7 +276,7 @@ Chateau-wide reports, all read-only:
 
 ### !discover
 
-`!discover {subject}` rolls something out of the Chateau's own data and narrates it as a find. `!generate` does the same thing. Nothing is invented or persisted: the species, jobs, rooms, objects and scents all come from the Identifiers collection, and `!discover offspring` reads a real birth out of the `BirthRecords` ledger.
+`!discover {subject}` rolls something out of the Chateau's own data and narrates it as a find. `!generate` does the same thing, and both work in a channel or a direct message. Nothing is invented or persisted: the species, jobs, rooms, objects and scents all come from the Identifiers collection, and `!discover offspring` reads a real birth out of the `BirthRecords` ledger.
 
 | Subject | What it turns up |
 |---------|------------------|
@@ -350,13 +350,11 @@ Custom decks: `!savecustomdeck`, `!savecustomdecksimple`, `!mydecks`, `!deletecu
 
 Deck types include playing cards, tarot, uno, and saved custom decks.
 
-## Chips & Casino
+## Casino
 
-Balances and transfers: `!register` (per-channel chip pile), `!showchips`, `!givechips`, `!bet`, `!claimpot`.
-VelvetCuff integration: `!buychips`, `!cancelbuychips`, `!cashout` (min/max enforced), `!itembuy`.
-Chip codes (coupons): `!generatechipscode` (admin), `!addchipscode` (admin), `!redeemchips`.
+The chip commands (piles, betting, codes, VelvetCuff purchases) were removed. Games are wagered in Chateau currencies through `!joingame`. Poker, Blackjack and DungeonDelve still run on the old chip code internally, so they can only be played without stakes.
+
 Slots: `!slots`, `!slotsinfo` (cooldown and max multiplier are per-channel settings).
-Admin pile management: `!addchips`, `!removechips`, `!takechips`, `!forcegivechips`, `!removepile`, `!removeallpiles`, `!removeallchipsoveramount`, `!restrictchips`.
 
 ## Potions & Powers
 
@@ -415,7 +413,7 @@ Some commands require special permissions:
 
 - **Bot Admin:** Defined in account_settings.txt (`AdminCharacters`)
 - **Channel Op:** F-List channel operators
-- **Registered:** Chateau commands need `!joinchateau`; chip commands need `!register` in that channel
+- **Registered:** Chateau commands need `!joinchateau`
 
 ## See Also
 

@@ -134,16 +134,14 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void EveryCategorisedCommand_LandsInAHelpSection()
         {
-            // The listing is derived from Category, so the one way a command can still go missing
-            // is a Category that ChateauHelp.SectionFor doesn't recognise — a typo, or a new
-            // grouping invented in a command file without teaching the listing about it. Either
-            // way the command silently vanishes from !help, which is exactly the failure the
-            // hand-maintained arrays used to produce.
+            // The listing is derived from Category. One that ChateauHelp.SectionFor doesn't
+            // recognise — a typo, or a new grouping invented in a command file without teaching
+            // the listing about it — drops the command in with the older Dice Bot commands,
+            // where nobody would look for it.
             var homeless = _controller.BotCommands
                 .Where(c => !string.IsNullOrEmpty(c.Name) && !string.IsNullOrEmpty(c.Category))
                 .Where(c => !c.HideFromHelpListing && !c.RequireBotAdmin && !c.RequireChannelAdmin)
-                .Where(c => !string.Equals(c.Category, "Admin", StringComparison.OrdinalIgnoreCase))
-                .Where(c => ChateauHelp.SectionFor(c) == null)
+                .Where(c => ChateauHelp.SectionFor(c) == ChateauHelp.HelpSection.Unmigrated)
                 .Select(c => "!" + c.Name + " (Category \"" + c.Category + "\")")
                 .Distinct()
                 .ToList();
@@ -192,18 +190,18 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
-        public void LegacyAndAdminCommands_StayOutOfTheListing()
+        public void HiddenAndAdminCommands_StayOutOfTheListing()
         {
             var listed = new HashSet<string>(ChateauHelp.AllListedCommands(_controller),
                 StringComparer.OrdinalIgnoreCase);
 
-            // !setmark is superseded by !seteicon mark, the admin verbs are shown in their own
-            // block and only to admins, and the unmigrated dicebot commands carry no Category.
+            // !setmark is superseded by !seteicon mark, and the admin verbs are shown in their
+            // own block and only to admins.
             Assert.DoesNotContain("setmark", listed);
             Assert.DoesNotContain("namechange", listed);
             Assert.DoesNotContain("feedbacklist", listed);
             Assert.DoesNotContain("setidentifiereicon", listed);
-            Assert.DoesNotContain("addchips", listed);
+            Assert.DoesNotContain("unlockdiceall", listed);
         }
 
         [Fact]
@@ -217,7 +215,7 @@ namespace FChatDicebot.Tests.Unit
                 StringComparer.OrdinalIgnoreCase);
 
             var missing = _controller.BotCommands
-                .Where(c => !string.IsNullOrEmpty(c.Name) && !string.IsNullOrEmpty(c.Category))
+                .Where(c => !string.IsNullOrEmpty(c.Name))
                 .Where(c => c.RequireBotAdmin && !c.HideFromHelpListing)
                 .Select(c => c.Name)
                 .Where(n => !listed.Contains(n))
@@ -229,19 +227,6 @@ namespace FChatDicebot.Tests.Unit
             Assert.Contains("namechange", listed, StringComparer.OrdinalIgnoreCase);
             Assert.Contains("feedbacklist", listed, StringComparer.OrdinalIgnoreCase);
             Assert.Contains("setidentifiereicon", listed, StringComparer.OrdinalIgnoreCase);
-        }
-
-        [Fact]
-        public void LegacyDicebotAdminCommands_StayOutOfTheAdminBlock()
-        {
-            // Those carry no Category, which is what keeps them out of the Chateau readout —
-            // the same rule that governs the general listing, applied to the admin one.
-            var listed = new HashSet<string>(
-                ChateauHelp.RestrictedListedNames(_controller, ChateauHelp.RestrictedBlock.BotAdmin),
-                StringComparer.OrdinalIgnoreCase);
-
-            Assert.DoesNotContain("addchipscode", listed);
-            Assert.DoesNotContain("testops", listed);
         }
 
         [Fact]

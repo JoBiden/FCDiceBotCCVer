@@ -66,17 +66,11 @@ Per-channel deck state, with hands, an in-play area, a hidden-play area, and a d
 - **Deck management:** `!shuffledeck`, `!shufflediscardintodeck`, `!resetdeck`, `!deckinfo`, `!decklist`, `!deckjson`, `!showdecks`, `!showcardpiles`, `!cardinfo`
 - **Custom decks:** `!savecustomdeck` (JSON), `!savecustomdecksimple`, `!mydecks`, `!deletecustomdeck` — up to `MaximumCardsInDeck` (200) cards
 
-## Casino Chip System
+## Casino
 
-Chips are per-channel play money (channels can toggle them; see channel settings).
+The chip commands were removed; games are wagered in Chateau currencies through `!joingame`. The chip engine (`ChipPile`) remains in the code only because Poker, Blackjack, DungeonDelve and PrizeRoll call it, so those are played without stakes.
 
-- `!register` — create your chip pile in this channel (grants the channel's starting chips)
-- `!showchips` — view balances; `!givechips [user]Name[/user] {amount}` — transfer
-- `!bet {amount}` — add chips to the pot; `!claimpot` — claim it
-- **VelvetCuff integration:** `!buychips` (max `MaximumChipBuySize` 50,000 per order), `!cancelbuychips`, `!cashout` (min/max enforced; max `MaximumChipCashoutSize` 100,000), `!itembuy`. Orders are polled against the VelvetCuff API until paid or expired.
-- **Chip codes:** `!generatechipscode` (admin) creates a random redeemable code; `!addchipscode` (admin) adds one with a name and amount you choose; `!redeemchips` redeems either, in channels whose `ChipsClearance` allows it
 - **Slots:** `!slots`, `!slotsinfo` — symbols, weights, multipliers, cooldown, and max multiplier are per-channel settings; jackpot state persists in Mongo (`SlotsJackpots`)
-- **Admin pile management:** `!addchips`, `!removechips`, `!takechips`, `!forcegivechips`, `!removepile`, `!removeallpiles`, `!removeallchipsoveramount`, `!restrictchips`
 
 ## Game System
 

@@ -169,7 +169,6 @@ Test with a simple command:
 Two separate registrations exist:
 
 ```
-!register      ← legacy dicebot: creates your per-channel chip pile (grants starting chips if enabled)
 !joinchateau   ← Chateau Contract: creates your profile in the Chateau database
 ```
 
@@ -219,7 +218,7 @@ Join the bot to channels with the admin command `!joinchannel adh-channelid` (or
 
 **Issue:** Bot joins but ignores commands
 - **Check:** Command prefix (default: `!`)
-- **Check:** User is registered (`!joinchateau` for Chateau commands, `!register` for chips)
+- **Check:** User is registered (`!joinchateau`)
 - **Check:** Console for error messages
 
 ### Rate Limiting Issues
