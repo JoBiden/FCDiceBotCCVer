@@ -1,5 +1,6 @@
 using FChatDicebot.BotCommands;
 using FChatDicebot.BotCommands.Base;
+using FChatDicebot.SavedData;
 using FChatDicebot.Tests.Fixtures;
 using System;
 using System.Collections.Generic;
@@ -22,25 +23,14 @@ namespace FChatDicebot.Tests.Unit
         /// </summary>
         private static readonly HashSet<string> LegacyWithoutHelp = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "addtogame", "auditchannels",
-            "cardinfo", "deckinfo", "deckjson", "decklist", "deletecustomdeck",
-            "deletejobslist", "deletepotion", "deletetable", "dicehelp", "directory", "discardcard",
-            "discardfromplay", "drawcard", "droppotion", "endhand", "gamehelp",
-            "gamesessions", "generatemonster", "generatepotion", "generatepotioninfo",
-            "helpgame", "hidecard", "jobslistjson", "joinchannel", "leavethischannel",
-            "luckforecast", "movecard", "mydecks", "mytables", "playcard", "playfromdiscard",
-            "potionjson", "rachel",
-            "removefromgame", "removeolddata", "resetdeck",
-            "revealcard", "revealpotion", "savecustomdeck", "savecustomdecksimple", "savejobslist",
-            "savepotion", "savetable", "savetablesimple", "sendallchannels", "sendtochannel",
-            "setchanneldescription", "setstartingchannel", "setstatus", "showcardpiles", "showchannelsjoined",
-            "showdecks", "showhand", "showmonster", "showpotion", "showpotionmenu",
-            "showpotionprices", "showpotions", "showprofile", "showtables", "shuffledeck", "shufflediscardintodeck",
-            "slots", "slotsinfo", "tableinfo", "tablejson", "takefromdiscard", "takefromplay",
-            "testchannel", "testchar", "testdiscordemote", "testextractpotions", "testops", "testresetcooldowns",
-            "testsethand", "testslotrolls", "testviewdeck", "timeout", "unlockdice",
-            "unlockdiceall", "updatesetting", "updatesettingall", "usepower", "usepower2", "usepowersecondary",
-            "viewsettings", "viewstartupchannels",
+            "addtogame", "cardinfo", "deckinfo", "deckjson", "decklist", "deletecustomdeck",
+            "deletetable", "discardcard", "discardfromplay", "drawcard", "endhand", "gamehelp",
+            "gamesessions", "helpgame", "hidecard", "luckforecast", "movecard", "mydecks",
+            "mytables", "playcard", "playfromdiscard", "removefromgame", "resetdeck",
+            "revealcard", "savecustomdeck", "savecustomdecksimple", "savetable",
+            "savetablesimple", "showcardpiles", "showdecks", "showhand", "showtables",
+            "shuffledeck", "shufflediscardintodeck", "slots", "slotsinfo", "tableinfo",
+            "tablejson", "takefromdiscard", "takefromplay", "unlockdice",
         };
 
         private readonly BotCommandController _controller;
@@ -59,7 +49,7 @@ namespace FChatDicebot.Tests.Unit
         public void EveryCommand_IsPrintedExactlyOnce_UnlessItOptsOut()
         {
             string listing = ChateauHelp.BuildListing(_controller)
-                + ChateauHelp.BuildRestrictedListing(_controller, includeAdminCommands: true);
+                + ChateauHelp.BuildRestrictedListing(_controller, includeOpCommands: true, includeAdminCommands: true);
             // Aliases print in subtext; dropping them leaves one "!name" per command.
             string withoutAliases = Regex.Replace(listing, @"\[sub\].*?\[/sub\]", "");
 
@@ -108,7 +98,7 @@ namespace FChatDicebot.Tests.Unit
         public void AdminCommands_AreOnlyPrintedForAdmins()
         {
             string listing = ChateauHelp.BuildListing(_controller)
-                + ChateauHelp.BuildRestrictedListing(_controller, includeAdminCommands: false);
+                + ChateauHelp.BuildRestrictedListing(_controller, includeOpCommands: true, includeAdminCommands: false);
 
             var leaked = Named().Where(c => c.RequireBotAdmin)
                 .Where(c => Regex.IsMatch(listing, "!" + Regex.Escape(c.Name) + @"(?![a-z0-9])", RegexOptions.IgnoreCase))
@@ -116,6 +106,30 @@ namespace FChatDicebot.Tests.Unit
                 .ToList();
 
             Assert.True(leaked.Count == 0, "Shown to everyone: " + string.Join(", ", leaked));
+        }
+
+        [Theory]
+        [InlineData(false, false, false)]
+        [InlineData(true, false, true)]
+        [InlineData(false, true, true)]
+        public void OpCommands_ArePrintedForOpsAndAdmins(bool isOp, bool isAdmin, bool expected)
+        {
+            string listing = ChateauHelp.BuildRestrictedListing(_controller, isOp, isAdmin);
+
+            Assert.Equal(expected, listing.Contains("!viewsettings"));
+        }
+
+        [Fact]
+        public void LastSeenOps_AreMatchedWithoutCase_AndUnknownUntilTheListArrives()
+        {
+            var settings = new ChannelSettings();
+            Assert.False(settings.WasLastSeenAsOp("Alice"));
+
+            settings.SetChannelOps(new[] { "", "Alice" });
+            settings.ChannelOpsDirty = true;
+
+            Assert.True(settings.WasLastSeenAsOp("alice"));
+            Assert.False(settings.WasLastSeenAsOp("Bob"));
         }
 
         [Fact]

@@ -310,7 +310,7 @@ Distinct from the legacy `!rolltable`, which rolls hand-authored tables off disk
 
 # Legacy Dicebot Commands
 
-The dicebot half predates the Chateau help system; the commands below with usage strings carry full `!help` metadata, the rest respond to `!dicehelp`, `!gamehelp`, and their own error messages. All are stable and rarely change.
+The dicebot half predates the Chateau help system; the commands below with usage strings carry full `!help` metadata, the rest respond to `!gamehelp` and their own error messages. All are stable and rarely change.
 
 ## Dice
 
@@ -324,7 +324,7 @@ The dicebot half predates the Chateau help system; the commands below with usage
 | `!rolltable` | `!rolltable {table name}` | Roll on a saved random table |
 | `!fen` | `!fen {FEN string}` | Display a chess board from FEN notation |
 
-Related (no help metadata): `!luckforecast`, `!dicehelp`, and the admin-only `!unlockdice` / `!unlockdiceall`.
+Related (no help metadata): `!luckforecast`, and the admin-only `!unlockdice`, which is left out of `!help`.
 
 ## Roll Tables
 
@@ -345,7 +345,7 @@ These tables are hand-authored and stored on disk. For the Chateau-database coun
 | `!showgames` | `!showgames` | List every game type available |
 | `!rock` / `!paper` / `!scissors` / `!lizard` / `!spock` | | Plays in an active Rock-Paper-Scissors game |
 
-**Games available:** AlphaRoyale, Blackjack, BottleSpin, Chess, DungeonDelve, HighRoll, KingsGame, LiarsDice, Mafia, Poker, PokerGame, PrizeRoll, RockPaperScissors, Roulette, SlamRoll (see `!showgames` / `!gamehelp`).
+**Games available:** AlphaRoyale, Blackjack, BottleSpin, Chess, DungeonDelve, HighRoll, KingsGame, LiarsDice, Poker, PokerGame, PrizeRoll, RockPaperScissors, Roulette, SlamRoll (see `!showgames` / `!gamehelp`).
 
 Related: `!addtogame`, `!removefromgame`, `!gamesessions`, `!gamehelp` / `!helpgame`, `!endhand`.
 
@@ -363,15 +363,19 @@ The chip commands (piles, betting, codes, VelvetCuff purchases) were removed. Ga
 
 Slots: `!slots`, `!slotsinfo` (cooldown and max multiplier are per-channel settings).
 
-## Potions & Powers
+## Bot Administration
 
-`!generatepotion`, `!generatepotioninfo`, `!savepotion`, `!showpotion`, `!showpotions`, `!showpotionmenu`, `!showpotionprices`, `!revealpotion`, `!deletepotion`, `!droppotion`, `!potionjson`, `!usepower`, `!usepower2`, `!usepowersecondary`.
+| Command | Usage | What it does |
+|---------|-------|--------------|
+| `!timeout` (op) | `!timeout [user]Name[/user] {seconds}` | Stop a resident from using the bot for a number of seconds; 0 lifts it |
+| `!updatesetting` (op) | `!updatesetting {setting} {value}` | Change one of this channel's bot settings |
+| `!viewsettings` (op) | `!viewsettings` | View this channel's bot settings, always by direct message. Sent as a direct message, it shows the Chateau's |
+| `!setstartingchannel` (op) | `!setstartingchannel` | Add or remove this channel from the ones the bot joins on startup |
+| `!leavethischannel` (op) | `!leavethischannel` | Have the bot leave this channel |
+| `!joinchannel` (Admin) | `!joinchannel {channel id}` | Have the bot join a channel |
+| `!setstatus` (Admin) | `!setstatus {message}` | Change the bot's F-Chat status message |
 
-## Bot Administration (legacy)
-
-Channel management: `!joinchannel`, `!leavethischannel`, `!showchannelsjoined`, `!auditchannels`, `!setstartingchannel` (op), `!viewstartupchannels` (admin), `!setchanneldescription`, `!sendtochannel`, `!sendallchannels`.
-Settings: `!setstatus`, `!updatesetting` (op), `!updatesettingall`, `!viewsettings`, `!timeout`, `!removeolddata`.
-Misc/diagnostic: `!showprofile`, `!showmonster`, `!generatemonster`, `!savejobslist`, `!deletejobslist`, `!jobslistjson`, `!directory`, and the `!test*` commands.
+`!help` shows the op commands only to ops of the Chateau channel and to bot admins.
 
 ---
 

@@ -13,6 +13,9 @@ namespace FChatDicebot.BotCommands
         public JoinChannel()
         {
             Name = "joinchannel";
+            Category = "Admin";
+            ShortDescription = "Have the bot join a channel";
+            Usage = "!joinchannel {channel id}";
             RequireBotAdmin = true;
             RequireChannelAdmin = false;
             RequireChannel = false;

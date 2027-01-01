@@ -33,7 +33,6 @@ namespace FChatDicebot.DiceFunctions
         public SlamRollData SlamRollData = new SlamRollData();
         public RockPaperScissorsData RockPaperScissorsData = new RockPaperScissorsData();
         public PokerData PokerData = new PokerData();
-        public MafiaData MafiaData = new MafiaData();
         public AlphaRoyaleData AlphaRoyaleData = new AlphaRoyaleData();
         public HighRollData HighRollData = new HighRollData();
         public DungeonDelveData DungeonDelveData = null;// new DungeonDelveData();

@@ -12,7 +12,7 @@ Specs are removed from this folder once they ship — the as-implemented docs li
 
 ## Status
 
-Nothing in this folder is a planned *interaction* any more — the last one shipped. What's left is infrastructure.
+Nothing in this folder is a planned *interaction* any more — the last one shipped. What's left is infrastructure and one idea bank.
 
 ### Shelved
 
@@ -23,6 +23,12 @@ The only shelved design doc is infrastructure that no active feature depends on:
 | [NPC-System](Infrastructure/NPC-System.md) | **Shelved.** Breed-and-Birth shipped without it and degrades gracefully (un-named offspring records). Pick this back up if a future feature needs persistent, named NPCs. |
 
 The shipped Tier 0 infra ([Status-Effect-Hook](../Infrastructure/Status-Effect-Hook.md) and the milk-inventory portion of [Currency-and-Milk-Inventory](../Infrastructure/Currency-and-Milk-Inventory.md)) lives one level up in `specs/Infrastructure/`. The shared `PurgeCostType` / `PurgeCostApplier` infra now lives inside [Dose-and-Detox](../Dose-and-Detox.md) and is reused by `!detox`, `!purge`, and `!cleanse`.
+
+### Idea banks
+
+| File | What it holds |
+|------|---------------|
+| [Bottle-Mixing-Ideas](Bottle-Mixing-Ideas.md) | Effects, colors and flavors from the removed potion generator. Not a spec. |
 
 ## Conventions all specs assume
 

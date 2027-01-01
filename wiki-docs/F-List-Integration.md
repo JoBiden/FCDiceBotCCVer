@@ -28,7 +28,7 @@ The `switch` in `OnMessage` is authoritative.
 | `JCH` | Greets the new arrival when the channel has `GreetNewUsers` on |
 | `COL` | Channel op list: releases commands that were waiting on an op check, and caches the ops |
 | `CDS` | Channel description: marks the channel as joined |
-| `ERR` | Logged. Two codes are also used by `!auditchannels`: channel not found, and already in the channel |
+| `ERR` | Logged |
 | `NLN`, `FLN`, `STA`, `LIS`, `ICH`, `LCH`, `LRP`, `RLL` | Ignored |
 
 Anything else is logged and otherwise ignored.
@@ -63,7 +63,7 @@ When the socket is no longer alive, the bot waits `ReconnectTimeMs` (2 minutes),
 
 - `ChannelsJoined` tracks where the bot is. A channel is added when its `CDS` arrives and removed by `LeaveChannel`.
 - Commands with `RequireChannelAdmin` need the channel's op list. The bot uses the cached list if it is under an hour old (`ChannelOpsRefreshSeconds`); otherwise it asks F-List and holds the command until `COL` arrives.
-- `!joinchannel` and `!leavethischannel` move the bot, `!setstartingchannel` marks a channel to join at startup, and `!auditchannels` checks saved channels against F-List.
+- `!joinchannel` and `!leavethischannel` move the bot, and `!setstartingchannel` marks a channel to join at startup.
 - The command prefix is a per-channel setting (`CommandPrefix`). Private messages always use `!`.
 
 ## BBCode

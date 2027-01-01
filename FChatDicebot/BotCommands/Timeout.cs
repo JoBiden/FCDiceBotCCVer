@@ -16,6 +16,12 @@ namespace FChatDicebot.BotCommands
         public Timeout()
         {
             Name = "timeout";
+            Category = "Admin";
+            ShortDescription = "Stop a resident from using the bot for a number of seconds";
+            LongDescription = "Use 0 seconds to lift a timeout early.";
+            Usage = "!timeout [user]Name[/user] {seconds}";
+            // Anyone who has used the bot can be timed out, not only registered residents.
+            AcceptsRecipient = false;
             RequireBotAdmin = false;
             RequireChannelAdmin = true;
             RequireChannel = true;

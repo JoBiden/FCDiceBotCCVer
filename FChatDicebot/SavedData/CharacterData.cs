@@ -16,17 +16,13 @@ namespace FChatDicebot.SavedData
         public bool DiceUnlocked;
         public bool SpecialName;//reserved name for Dice Bot
 
-        public List<InventoryItem> Inventory;
 
-        public int TimesWorked;
         public int TimesSlotsSpun;
         public int TimesLuckForecast;
-        public int TimesPotionGenerated;
         public int TimesDungeonDelved;
 
         public double LastSlotsSpin;// DateTime LastSlotsSpin;
         public double LastLuckForecastTime;
-        public double LastWorkedTime;
         public double LastGreeted;
         public double LastDungeonDelve;
 

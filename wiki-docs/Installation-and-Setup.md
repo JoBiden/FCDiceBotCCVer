@@ -81,7 +81,7 @@ The file is JSON of `SavedData/AccountSettings.cs` — that class is the authori
 }
 ```
 
-Optional fields cover the other integrations: `DiscordBotToken`, `VcAccountName` / `VcAccountPassword` (VelvetCuff), `TrustedCharacters`, `AllowedChessEiconChannels`, `FullCosmeticsUnlockCharacters`, `MonsterGeneratorPresharedKey`.
+Optional fields cover the other integrations: `DiscordBotToken`, `VcAccountName` / `VcAccountPassword` (VelvetCuff), `TrustedCharacters`, `AllowedChessEiconChannels`, `FullCosmeticsUnlockCharacters`.
 
 **Security Note:** Keep this file secure. It contains your F-List password.
 
@@ -182,7 +182,7 @@ Admin characters are defined in `account_settings.txt`. They can:
 
 ### 4. Configure Channels
 
-Join the bot to channels with the admin command `!joinchannel adh-channelid` (or invite the bot character in F-List). Mark a channel to auto-join on startup with `!setstartingchannel`; review with `!viewstartupchannels`.
+Join the bot to channels with the admin command `!joinchannel adh-channelid` (or invite the bot character in F-List). Mark a channel to auto-join on startup with `!setstartingchannel`.
 
 ## Troubleshooting
 

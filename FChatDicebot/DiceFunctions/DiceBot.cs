@@ -48,7 +48,6 @@ namespace FChatDicebot.DiceFunctions
         public List<CharacterData> CharacterDatas;
         public List<GameSession> GameSessions;
         public List<CountdownTimer> CountdownTimers;
-        public PotionGenerator PotionGenerator;
         public List<ChannelDiceRoll> LastRolls;
         public List<VcChipOrder> VcChipOrders;
 
@@ -74,12 +73,11 @@ namespace FChatDicebot.DiceFunctions
             CharacterDatas = new List<CharacterData>();
             GameSessions = new List<GameSession>();
             CountdownTimers = new List<CountdownTimer>();
-            PotionGenerator = new DiceFunctions.PotionGenerator(random);
             LastRolls = new List<ChannelDiceRoll>();
             VcChipOrders = new List<VcChipOrder>();
 
             PossibleGames = new List<IGame>() { new HighRoll(), new Poker(), new BottleSpin(), new Roulette(), new KingsGame(),
-                new LiarsDice(), new SlamRoll(), new Blackjack(), new RockPaperScissors(), new Mafia(), new AlphaRoyale(),
+                new LiarsDice(), new SlamRoll(), new Blackjack(), new RockPaperScissors(), new AlphaRoyale(),
                 new DungeonDelve(), new Chess() };
 
             LoadChipPilesFromDisk(BotMain.FileFolder, BotMain.SavedChipsFileName);
@@ -1225,18 +1223,6 @@ namespace FChatDicebot.DiceFunctions
 
                                     addition += "\n" + rollResult;
                                 }
-                                else if (thisCommand.StartsWith("!generatepotion"))
-                                {
-                                    string commandName = "";
-                                    string[] rawTerms = botMain.SeparateCommandTerms(thisCommand, out commandName);
-                                    
-                                    string[] terms = Utils.LowercaseStrings(rawTerms);
-
-                                    GeneratePotionResult potionResult = GeneratePotion(terms, settings, address, false); //don't send private message?
-                                    //string rollResult = GeneratePotion(terms, settings, address, false, out privateMessage); //don't send private message?
-                                    string rollResult = potionResult.OutputString;
-                                    addition += "\n" + rollResult;
-                                }
                                 else if (thisCommand.StartsWith("!drawcard"))
                                 {
                                     string commandName = "";
@@ -1462,59 +1448,6 @@ namespace FChatDicebot.DiceFunctions
 
             string sss = totalPiles != 1 ? "s" : "";
             return "Hand Ended. Moved " + allCardsMoved + " cards from " + totalPiles + " pile" + sss + " to burn pile.";
-        }
-
-        public List<InventoryItem> GetItemsOwned(MessageAddress address)
-        {
-            CharacterData thisCharacter = GetCharacterData(address, false);
-
-            if (thisCharacter != null)
-                return thisCharacter.Inventory;
-            else
-                return null;
-        }
-
-        public Potion GetPotionHeld(MessageAddress address)
-        {
-            List<InventoryItem> items = GetItemsOwned(address);
-            if(items.Count > 0)
-            {
-                InventoryItem own = items.FirstOrDefault(b => b.GetItemCategory() == ItemCategory.Potion);
-                if (own != null)
-                    return (Potion) own;
-            }
-            return null;
-        }
-
-        public void SetPotionHeld(MessageAddress address, Potion potion)
-        {
-            CharacterData data = GetCharacterData(address);
-            List<InventoryItem> items = data.Inventory;
-            if (items.Count > 0)
-            {
-                InventoryItem own = items.FirstOrDefault(b => b.GetItemCategory() == ItemCategory.Potion);
-                if (own != null)
-                    items.Remove(own);
-            }
-
-            items.Add(potion);
-        }
-
-        public bool RemovePotionHeld(MessageAddress address)
-        {
-            CharacterData data = GetCharacterData(address);
-            List<InventoryItem> items = data.Inventory;
-            if (items.Count > 0)
-            {
-                InventoryItem own = items.FirstOrDefault(b => b.GetItemCategory() == ItemCategory.Potion);
-                if (own != null)
-                {
-
-                    items.Remove(own);
-                    return true;
-                }
-            }
-            return false;
         }
 
         public Hand GetHand(DeckType deckType, string deckTypeId, MessageAddress address, string characterSuffix)
@@ -1851,7 +1784,6 @@ namespace FChatDicebot.DiceFunctions
                 h.Character = address.character;
                 h.SpecialName = specialAccount;
                 h.DiceUnlocked = false;
-                h.Inventory = new List<InventoryItem>();
                 h.LastSlotsSpin = 0;
                 CharacterDatas.Add(h);
             }
@@ -1875,160 +1807,6 @@ namespace FChatDicebot.DiceFunctions
         public string GetDeckKey(MessageAddress address, DeckType deckType, string deckTypeId)
         {
             return address.GetChannelKey() + "_" + deckType + "_" + deckTypeId;
-        }
-
-        public string GetPotionSearchString(string[] terms, string optionalRemoveTerm = null)
-        {
-            List<string> remainingTerms = terms.Where(a => a != "noflavor" && a != "nonsfw" && a != "requirensfw" && a != "s" && a != "secret").ToList();
-            if (!string.IsNullOrEmpty(optionalRemoveTerm))
-                remainingTerms = terms.Where(b => b.ToLower() != optionalRemoveTerm.ToLower()).ToList();
-
-            string searchTerm = string.Join(" ", remainingTerms);
-            return searchTerm;
-        }
-
-        public GeneratePotionResult GeneratePotion(string[] terms, ChannelSettings channelSettings, MessageAddress address, bool includeOrigin)//, out string privateMessage)
-        {
-            GeneratePotionResult result = new GeneratePotionResult();
-
-            bool allowFlavor = true;
-            bool allowLewd = true;
-            bool requireLewd = false;
-            bool secret = false;
-            if (terms != null && terms.Length > 0)
-            {
-                if (terms.Contains("noflavor"))
-                    allowFlavor = false;
-                if (terms.Contains("nonsfw"))
-                    allowLewd = false;
-                if (terms.Contains("requirensfw"))
-                    requireLewd = true;
-                if (terms.Contains("secret") || terms.Contains("s"))
-                    secret = true;
-            }
-
-            result.AllowFlavor = allowFlavor;
-            result.AllowNsfw = allowLewd;
-            result.RequireNsfw = requireLewd;
-            result.Secret = secret;
-
-            if (!channelSettings.AllowNsfw)
-            {
-                allowLewd = false;
-                requireLewd = false;
-            }
-
-            if (!allowLewd && requireLewd)
-            {
-                result.OutputString = "Error: AllowNsfw must be enabled in channel settings if you want to require a nsfw " + channelSettings.PotionCommandsAlias + ".";
-            }
-            else
-            {
-                string searchTerm = GetPotionSearchString(terms);
-                result.SpecificPotionSearch = searchTerm;
-
-                ChannelSettings settings = botMain.GetChannelSettings(address);
-
-                Potion potion = null;
-
-                List<Enchantment> channelPotions = botMain.GetChannelPotions(address);
-
-                if (!string.IsNullOrEmpty(searchTerm))
-                {
-                    potion = GetSpecificPotion(channelPotions, settings.UseDefaultPotions, searchTerm);
-                    if (potion != null)
-                        result.SpecificPotionGenerated = true;
-                }
-                else
-                {
-                    potion = GetRandomPotion(channelPotions, settings.UseDefaultPotions, allowFlavor, allowLewd, requireLewd);
-                }
-
-                string output = PotionGenerator.GetPotionGenerationOutputString(potion, includeOrigin);
-                if (channelSettings.PotionCommandsAlias != null)
-                {
-                    output.Replace("potion", channelSettings.PotionCommandsAlias);
-                    output.Replace("Potion", TextFormat.CapitalizeFirst(channelSettings.PotionCommandsAlias));
-                }
-                result.Result = potion;
-
-                bool outputHandled = false;
-
-                if (potion != null && potion.enchantment != null && potion.enchantment.Flag != EnchantmentFlag.NONE)
-                {
-                    if (potion.enchantment.Flag == EnchantmentFlag.WhisperPotionRevealFake)
-                    {
-                        secret = true;
-                        Potion secondPotion = GetSpecificPotion(null, true, "fluid flavor");
-                        if (!allowFlavor)
-                            secondPotion = GetSpecificPotion(null, true, "lust");
-                        if (!allowLewd)
-                            secondPotion = GetSpecificPotion(null, true, "skin color");
-
-                        secondPotion.strength = 1;
-                        string outputFake = PotionGenerator.GetPotionGenerationOutputString(secondPotion, includeOrigin);
-                        if (channelSettings.PotionCommandsAlias != null)
-                        {
-                            outputFake.Replace("potion", channelSettings.PotionCommandsAlias);
-                            outputFake.Replace("Potion", TextFormat.CapitalizeFirst(channelSettings.PotionCommandsAlias));
-                        }
-                        SetPotionHeld(address, potion);
-
-                        //privateMessage =
-                        //output = outputFake;
-                        //outputMessage = output;
-
-                        result.PrivateMessage = output + "\nThe channel has been sent a fake " + channelSettings.PotionCommandsAlias + ". This is your real " + channelSettings.PotionCommandsAlias + " result and it can be shown with !showpotion ";
-                        output = outputFake;
-                        outputHandled = true;
-                    }
-                    else if (potion.enchantment.Flag == EnchantmentFlag.RequireRollBondage)
-                    {
-                        string tableOutput = GetRollTableResult(botMain.SavedTables, "bondage", address, 0, true, true, 0, 0, 0, DiceBot.MaximumSecondaryTableRolls);
-                        output += "\n" + tableOutput;
-                    }
-                    else if (potion.enchantment.Flag == EnchantmentFlag.RequireRollHumiliation)
-                    {
-                        string tableOutput = GetRollTableResult(botMain.SavedTables, "humiliation", address, 0, true, true, 0, 0, 0, DiceBot.MaximumSecondaryTableRolls);
-                        output += "\n" + tableOutput;
-                    }
-                    else if (potion.enchantment.Flag == EnchantmentFlag.RequireRollSexToy)
-                    {
-                        string tableOutput = GetRollTableResult(botMain.SavedTables, "sextoy", address, 0, true, true, 0, 0, 0, DiceBot.MaximumSecondaryTableRolls);
-                        output += "\n" + tableOutput;
-                    }
-                    else if (potion.enchantment.Flag == EnchantmentFlag.RequireRollPunishment)
-                    {
-                        string tableOutput = GetRollTableResult(botMain.SavedTables, "punishment", address, 0, true, true, 0, 0, 0, DiceBot.MaximumSecondaryTableRolls);
-                        output += "\n" + tableOutput;
-                    }
-                    result.OutputString = output;
-                }
-
-                if (secret && !outputHandled)
-                {
-                    SetPotionHeld(address, potion);
-
-                    result.PrivateMessage = output + "\nThis " + channelSettings.PotionCommandsAlias + " is now a secret and can be shown in the same channel with !show" + channelSettings.PotionCommandsAlias + " ";
-                    result.OutputString = "A " + channelSettings.PotionCommandsAlias + " was generated in secret and sent to " + TextFormat.GetCharacterUserTags(address.character) + ".";
-                }
-                else
-                    result.OutputString = output;//.PrivateMessage = output;
-            }
-
-            //result.OutputString = outputMessage;
-
-            return result;
-        }
-
-        public Potion GetRandomPotion(List<Enchantment> channelPotions, bool useDefaultPotions, bool allowFlavor, bool allowNsfw, bool requireNsfw)//todo: make this generator more customizable, and able to store generator(s) to use in the data files
-        {
-            return PotionGenerator.GeneratePotion(channelPotions, useDefaultPotions, allowFlavor, allowNsfw, requireNsfw);
-        }
-
-        public Potion GetSpecificPotion(List<Enchantment> channelPotions, bool useDefaultPotions, string searchTerm)
-        {
-            return PotionGenerator.GeneratePotionWithSpecificEffect(channelPotions, true, true, false, searchTerm);
         }
 
 
@@ -2284,19 +2062,6 @@ namespace FChatDicebot.DiceFunctions
         {
             return OutputString;
         }
-    }
-
-    public class GeneratePotionResult
-    {
-        public string OutputString;
-        public bool SpecificPotionGenerated;
-        public string SpecificPotionSearch;
-        public bool AllowNsfw;
-        public bool RequireNsfw;
-        public bool AllowFlavor;
-        public bool Secret;
-        public string PrivateMessage;
-        public Potion Result;
     }
 
     public enum CardMoveType

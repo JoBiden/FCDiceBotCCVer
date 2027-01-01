@@ -140,7 +140,7 @@ Legacy dice rolling and game management:
 - **Dice Rolling** — complex expressions; limits are constants on `DiceBot` (`MaximumDice` 200, `MaximumRolls` 400, `MaximumSides` 10,000,000)
 - **Card Deck Management** — playing/tarot/uno/custom decks, per-channel state, hands
 - **Casino chip engine** — chip piles kept only for Poker, Blackjack, DungeonDelve and PrizeRoll; no commands expose them
-- **Game Sessions** — one `IGame` implementation per game (`DiceFunctions/Games/`): AlphaRoyale, Blackjack, BottleSpin, Chess, DungeonDelve, HighRoll, KingsGame, LiarsDice, Mafia, Poker, PokerGame, PrizeRoll, RockPaperScissors, Roulette, SlamRoll
+- **Game Sessions** — one `IGame` implementation per game (`DiceFunctions/Games/`): AlphaRoyale, Blackjack, BottleSpin, Chess, DungeonDelve, HighRoll, KingsGame, LiarsDice, Poker, PokerGame, PrizeRoll, RockPaperScissors, Roulette, SlamRoll
 
 ### 7. Database Layer
 

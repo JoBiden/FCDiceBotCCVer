@@ -13,6 +13,9 @@ namespace FChatDicebot.BotCommands
         public LeaveThisChannel()
         {
             Name = "leavethischannel";
+            Category = "Admin";
+            ShortDescription = "Have the bot leave this channel";
+            Usage = "!leavethischannel";
             RequireBotAdmin = false;
             RequireChannelAdmin = true;
             RequireChannel = true;

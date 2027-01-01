@@ -16,6 +16,7 @@ namespace FChatDicebot.BotCommands
         public UnlockDice()
         {
             Name = "unlockdice";
+            HideFromHelpListing = true;
             RequireBotAdmin = true;
             RequireChannelAdmin = false;
             RequireChannel = true;

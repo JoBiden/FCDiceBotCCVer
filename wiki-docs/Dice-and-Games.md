@@ -2,7 +2,7 @@
 
 FCDiceBot provides extensive dice rolling and game features for tabletop gaming and casual play. This is the **legacy dicebot** half of the codebase (`FChatDicebot/DiceFunctions/`): stable, rarely changed.
 
-Exact command syntax is available in-app via `!dicehelp`, `!gamehelp {game}`, and `!help {command}` for the commands that carry help metadata. When this page and the bot disagree, the bot is right — fix this page.
+Exact command syntax is available in-app via `!gamehelp {game}` and `!help {command}` for the commands that carry help metadata. When this page and the bot disagree, the bot is right — fix this page.
 
 ## Dice Rolling System
 
@@ -40,8 +40,8 @@ Safety limits are constants on `DiceFunctions/DiceBot.cs`:
 | `!coinflip` | Heads or tails |
 | `!tipdie {from}>{to}` | Adjust one die from the last roll |
 | `!showlastroll` | Redisplay the last roll (`!showlastroll sort` to sort) |
-| `!unlockdice` / `!unlockdiceall` | Unlock cosmetic dice (admin) |
-| `!luckforecast` | Novelty luck reading (costs chips) |
+| `!unlockdice` | Show a resident's rolls with gold dice icons (admin, cosmetic only, left out of `!help`) |
+| `!luckforecast` | Novelty luck reading |
 
 ## Roll Tables
 
@@ -49,7 +49,7 @@ User-created random tables, rolled with `!rolltable {table name}`.
 
 - Table entries are keyed by **roll number with an optional range** (an entry can cover e.g. rolls 5–8); the table rolls across the entries' combined range and prints the matching entry.
 - Entries can **trigger secondary rolls** on other tables, capped at `MaximumSecondaryTableRolls` (3). `!rolltable {name} nosecondary` suppresses them; `nolabel` hides the roll label.
-- Tables are authored as JSON with `!savetable`, or in a simplified format with `!savetablesimple` — `!dicehelp` documents the formats. Inspect with `!showtables`, `!mytables`, `!tableinfo`, `!tablejson`; remove with `!deletetable`.
+- Tables are authored as JSON with `!savetable`, or in a simplified format with `!savetablesimple`. Inspect with `!showtables`, `!mytables`, `!tableinfo`, `!tablejson`; remove with `!deletetable`.
 - Saved per user in the legacy JSON storage.
 
 ## Card Deck System
@@ -78,7 +78,7 @@ The chip commands were removed; games are wagered in Chateau currencies through 
 
 One `IGame` implementation per game in `DiceFunctions/Games/`:
 
-AlphaRoyale, Blackjack, BottleSpin, Chess, DungeonDelve, HighRoll, KingsGame, LiarsDice, Mafia, Poker, PokerGame, PrizeRoll, RockPaperScissors, Roulette, SlamRoll
+AlphaRoyale, Blackjack, BottleSpin, Chess, DungeonDelve, HighRoll, KingsGame, LiarsDice, Poker, PokerGame, PrizeRoll, RockPaperScissors, Roulette, SlamRoll
 
 `!showgames` lists them live; `!gamehelp {game}` explains each game's commands and startup options.
 
@@ -98,10 +98,6 @@ Rock-Paper-Scissors has dedicated play commands: `!rock`, `!paper`, `!scissors`,
 **Currency wagers:** games can be wagered in any Chateau currency (no exchange rates — the wager is consent-negotiated at `!joingame` time); settlement uses the atomic `changeCurrency` path.
 
 Ops can manage sessions with `!addtogame` / `!removefromgame`; `!gamesessions` lists active sessions.
-
-## Potion System
-
-Novelty potion generation and use: `!generatepotion`, `!savepotion`, `!showpotion`, `!showpotions`, `!showpotionmenu`, `!showpotionprices`, `!revealpotion`, `!deletepotion`, `!droppotion`, `!usepower` (+ variants). Saved per user in legacy JSON storage.
 
 ## See Also
 

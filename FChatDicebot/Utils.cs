@@ -904,18 +904,6 @@ namespace FChatDicebot
             }
         }
 
-        public static void AddToChannelAuditLog(string note, object saveData)
-        {
-            try
-            {
-                AppendToFileAsData(DateTime.Now.ToString() + ": " + note + ": ", saveData, Utils.GetTotalFileName(BotMain.LogsFolder, AddDateToFileName(BotMain.ChannelAuditLogFileName)));
-            }
-            catch (Exception exc)
-            {
-                Console.WriteLine("exception on addtochannelauditlog: " + exc.ToString());
-            }
-        }
-
         public static string AddDateToFileName(string fileName)
         {
             DateTime dNow = DateTime.Now.Date;
@@ -1072,12 +1060,6 @@ namespace FChatDicebot
         public static bool IsDiscordMessage(MessageAddress command)
         {
             return !string.IsNullOrEmpty(command.guild);
-        }
-
-        public static SavedJobsList GetJobsListFromChannel(List<SavedJobsList> jobsLists, string channelId)
-        {
-            SavedJobsList jobsList = jobsLists.FirstOrDefault(a => a.Channel.ToLower() == channelId.ToLower());
-            return jobsList;
         }
 
         public static string GetCharacterUserTags(string characterName)
