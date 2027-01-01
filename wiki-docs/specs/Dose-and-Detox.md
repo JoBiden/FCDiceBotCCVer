@@ -83,7 +83,7 @@ Stored JSON-encoded inside `Profile.lists["vices"]` (mirrors the [`ScentLayer`](
    Satisfaction fragment template (first draft, wording subject to review):
    > `"…the craving for {vice} momentarily quieted."`
 
-2. **Craving roll.** Otherwise roll a craving with probability `AddictionLevel * CravingProbabilityPerLevel` (default 10% per level → 100% at level 10).
+2. **Craving roll.** Otherwise roll a craving with probability `AddictionLevel * CravingProbabilityPerLevel` (default 10% per level → 100% at level 10). With several vices they roll in a random order, and each craving shown halves the odds of the ones after it, so someone with ten at level 5 shows two or three rather than five (2027-01-01).
 3. On hit, emit one craving fragment. First-draft pool (wording subject to review):
    > `"{subject}'s hands tremble — the {vice} craving doesn't go quietly."`
    > `"A flash of {vice} hunger crosses {subject}'s face."`

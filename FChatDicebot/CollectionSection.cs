@@ -209,20 +209,23 @@ namespace FChatDicebot
             if (!string.IsNullOrEmpty(detail)) row += ", " + detail;
 
             return row + ReadoutText.InlineSeparator
-                + CollectionInventory.FormatSerials(serials, ChateauCurrency.SerialDisplayCap);
+                + StoriedItem.List(serials, ChateauCurrency.SerialDisplayCap);
         }
 
         // -------------------------------------------------------------------
         // Counts, for !bank and !dossier
         // -------------------------------------------------------------------
 
+        /// <summary>Whether how many someone holds stays between them and their own <c>!collection</c>.</summary>
+        protected virtual bool CountIsPrivate => false;
+
         /// <summary>
-        /// How many of these a resident holds. Counts only: <c>!bank</c> and <c>!dossier</c> can be
-        /// read by other residents, and whose items these are isn't their business.
+        /// How many of these a resident holds, or 0 for a type that keeps that private. Counts only:
+        /// <c>!bank</c> and <c>!dossier</c> can be read by other residents, and whose items these are isn't their business.
         /// </summary>
         public int Count(Profile profile)
         {
-            return Items(profile).Count;
+            return CountIsPrivate ? 0 : Items(profile).Count;
         }
 
         /// <summary>
@@ -231,8 +234,8 @@ namespace FChatDicebot
         /// </summary>
         public string DossierCell(Profile profile)
         {
+            if (Count(profile) == 0) return string.Empty;
             List<Collectible> items = Items(profile);
-            if (items.Count == 0) return string.Empty;
             string breakdown = DossierBreakdown(items);
             return ReadoutText.Row(Header, ReadoutText.Num(items.Count)
                 + (string.IsNullOrEmpty(breakdown) ? "" : " (" + breakdown + ")"));
@@ -258,6 +261,18 @@ namespace FChatDicebot
         // -------------------------------------------------------------------
         // Transfer — how a parcel of this type moves through !pay
         // -------------------------------------------------------------------
+
+        /// <summary>
+        /// What someone holding a type that never changes hands is told when they try to pay with it.
+        /// Null for a type that can be passed on.
+        /// </summary>
+        public virtual string PayerRefusal => null;
+
+        /// <summary>
+        /// The same for someone billing another resident. It is said whether or not the other holds
+        /// any, so it gives nothing away.
+        /// </summary>
+        public virtual string BillerRefusal => null;
 
         /// <summary>
         /// The plural noun a completion message uses for a parcel of these ("bottles",
@@ -313,7 +328,7 @@ namespace FChatDicebot
         // -------------------------------------------------------------------
 
         /// <summary>Small counts read better spelled out: "two of the milk from Carol".</summary>
-        protected static string CountWord(int count)
+        public static string CountWord(int count)
         {
             switch (count)
             {
@@ -328,7 +343,7 @@ namespace FChatDicebot
         /// Sentence list for parcel pieces: "a", "a and b", "a, b, and c". Deliberately keeps the
         /// Oxford comma the shipped bottle wording already used.
         /// </summary>
-        protected static string JoinWithAnd(List<string> pieces)
+        public static string JoinWithAnd(List<string> pieces)
         {
             if (pieces == null || pieces.Count == 0) return string.Empty;
             if (pieces.Count == 1) return pieces[0];

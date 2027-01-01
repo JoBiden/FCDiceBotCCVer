@@ -118,6 +118,8 @@ namespace FChatDicebot.InteractionProcessors
             { "giveshedding", new[] { "shedding" } },
             { "tissue", new[] { "tissue" } },
             { "givetissue", new[] { "tissue" } },
+            { "statuette", new[] { "statuette" } },
+            { "givestatuette", new[] { "statuette" } },
             { "pay", new[] { "paymentGive", "paymentReceive" } },
             // Commitment
             { "birth", new[] { "birth" } },
@@ -152,7 +154,8 @@ namespace FChatDicebot.InteractionProcessors
         {
             "boobhat", "bully", "cuddle", "handhold", "kiss", "lap", "sit", "lick", "pet", "spank",
             "climax", "dressup", "drinkfrom", "feed", "golden", "milk",
-            "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue", "pay",
+            "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue",
+            "statuette", "pay",
             "birth", "bond", "breed", "consume", "corrupt", "purify", "employ", "entitle",
             "mark", "objectify", "petrify", "plant", "train",
             "break", "curse", "dose", "infest", "monsterize", "odorize", "rename",

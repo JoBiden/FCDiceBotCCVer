@@ -38,6 +38,10 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// </summary>
         public override InteractionEiconOwner EiconOwner => InteractionEiconOwner.Counterpart;
 
+        // The first bottle's number, for the completion message that follows. It isn't on the
+        // identifier because statistics read the quantity from the end of it.
+        private int _lastFirstSerial;
+
         // Single mutable RNG used for the 1–3 bottle roll. Tests can swap this for a
         // seeded Random to make quantity outcomes deterministic. Not thread-safe; the
         // bot processes one interaction at a time.
@@ -173,6 +177,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             // lock is now active, stamp produced=0 and let GetCompletionMessage suppress
             // channel output.
             int produced = 0;
+            _lastFirstSerial = 0;
             if (!HasActiveDirectionLock(initiatorProfile, recipient))
             {
                 int rolled = Rng.Next(ChateauCurrency.MilkRollMin, ChateauCurrency.MilkRollMax + 1);
@@ -194,6 +199,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 // contiguous and a concurrent acquisition can't interleave into the middle of them.
                 DateTime milkedAt = DateTime.UtcNow;
                 int firstSerial = Database.ClaimCollectibleSerials(produced);
+                _lastFirstSerial = firstSerial;
                 for (int i = 0; i < produced; i++)
                 {
                     initiatorProfile.collectibles.Add(new MilkBottle
@@ -249,6 +255,10 @@ namespace FChatDicebot.InteractionProcessors.Involved
             string substanceText = Utils.SubstanceToText(substance);
             string bottleWord = produced == 1 ? "bottle" : "bottles";
 
+            string tagged = _lastFirstSerial > 0
+                ? StoriedItem.RecognizedBottles(_lastFirstSerial, produced)
+                : "Bottled, sealed, and tagged.";
+
             string flavorAppendix = string.Empty;
             int recipientCorruption = Commitment.CorruptionProcessor.ReadCorruption(recipientProfile);
             string tag = ChateauCurrency.GetCorruptionTagForValue(recipientCorruption);
@@ -263,7 +273,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
 
             return initiatorProfile.displayName + " milks " + recipientProfile.displayName + " for "
                 + produced + " " + bottleWord + " of " + substanceText
-                + ". Bottled, sealed, and tagged." + flavorAppendix;
+                + ". " + tagged + flavorAppendix;
         }
 
         protected override string BuildConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier)

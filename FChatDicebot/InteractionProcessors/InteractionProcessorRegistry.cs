@@ -94,6 +94,8 @@ namespace FChatDicebot.InteractionProcessors
             var tissue = new TissueProcessor();
             RegisterProcessor(tissue);
             RegisterProcessor(TissueProcessor.GiveVerb, tissue);
+            // Only the giving verb: a statuette can't be asked for, and !pledge reads these keys too.
+            RegisterProcessor(StatuetteProcessor.GiveVerb, new StatuetteProcessor());
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());

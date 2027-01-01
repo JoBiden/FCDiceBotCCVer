@@ -128,14 +128,8 @@ namespace FChatDicebot.BotCommands
                 }
                 else //can volunteer
                 {
-                    List<Duty> dutyList = MonDB.getDutiesByJob(volunteerJob);
-                    if (dutyList.Count == 0)
-                    {
-                        //populate list with a generic duty if none exist for this job
-                        dutyList = MonDB.getDutiesByJob("default");
-                        dutyList[0].job = volunteerJob;
-                    }
-                    Duty duty = dutyList[random.Next(dutyList.Count)];
+                    Duty duty = DutyPicker.Pick(volunteerJob, MonDB.getDutiesByJob(volunteerJob),
+                        () => MonDB.getDutiesByJob("default"), userProfile, random, DateTime.UtcNow);
                     List<DutyResult> validResults = new List<DutyResult>();
                     message += duty.startText + "\n";
                     foreach (KeyValuePair<string, DutyResult> keyvaluepair in duty.dutyResults)

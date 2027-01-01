@@ -47,25 +47,6 @@ namespace FChatDicebot
             return CollectionSections.ByKeywordIn(rawTerms);
         }
 
-        /// <summary>
-        /// Every <c>#142</c>-style item number in the terms, in the order given. The <c>#</c>
-        /// keeps serials distinguishable from the bare amount this command also accepts.
-        /// </summary>
-        public static List<int> ParseSerials(string[] rawTerms)
-        {
-            var serials = new List<int>();
-            if (rawTerms == null) return serials;
-            foreach (string term in rawTerms)
-            {
-                if (string.IsNullOrEmpty(term) || term[0] != '#') continue;
-                if (int.TryParse(term.Substring(1), out int parsed) && parsed > 0 && !serials.Contains(parsed))
-                {
-                    serials.Add(parsed);
-                }
-            }
-            return serials;
-        }
-
         public class Selection
         {
             public List<Collectible> Items = new List<Collectible>();
@@ -86,6 +67,7 @@ namespace FChatDicebot
             public string ThirdPartyError(string payerDisplayName)
             {
                 if (string.IsNullOrEmpty(_error)) return string.Empty;
+                if (Section?.BillerRefusal != null) return Section.BillerRefusal;
                 string noun = Section == null ? "goods" : Section.TransferNoun;
                 return payerDisplayName + " doesn't have the " + noun + " for that. They can use !collection to see what they're holding.";
             }
@@ -121,6 +103,11 @@ namespace FChatDicebot
             if (section == null) return Selection.Failed(null, NotEnoughText(null));
             if (payerProfile == null) return Selection.Failed(section, NotEnoughText(section));
 
+            if (section.PayerRefusal != null && section.Items(payerProfile).Count > 0)
+            {
+                return Selection.Failed(section, section.PayerRefusal);
+            }
+
             if (requestedSerials != null && requestedSerials.Count > 0)
             {
                 var named = new List<Collectible>();
@@ -130,13 +117,13 @@ namespace FChatDicebot
                     if (item == null)
                     {
                         return Selection.Failed(section,
-                            "Nothing in your collection is numbered [b]#" + serial + "[/b]."
-                            + " Use !collection to check your numbers.");
+                            "Nothing in your collection is labeled [b]" + StoriedItem.Label(serial) + "[/b]."
+                            + " Use !collection to check your SINs, or !payinbulk to hand over an amount.");
                     }
 
                     // Holding #43 but calling it a bottle is a different mistake from not holding
                     // it, and the remedy is a different word rather than a different number.
-                    if (!section.AcceptsNamed(item))
+                    if (item.IsTransferable && !section.AcceptsNamed(item))
                     {
                         return Selection.Failed(section, WrongTypeText(serial, section, item));
                     }
@@ -179,13 +166,13 @@ namespace FChatDicebot
             CollectionSection actual = CollectionSections.For(item);
             if (actual == null) return NotTransferableText(serial);
 
-            return "[b]#" + serial + "[/b] is a " + item.TypeLabel + ", not one of your "
+            return "[b]" + StoriedItem.Label(serial) + "[/b] is a " + item.TypeLabel + ", not one of your "
                 + asked.TransferNoun + ". Use !pay with " + actual.FilterToken + " instead.";
         }
 
         private static string NotTransferableText(int serial)
         {
-            return "[b]#" + serial + "[/b] isn't something that can change hands.";
+            return "[b]" + StoriedItem.Label(serial) + "[/b] is yours to bear, and can not change hands.";
         }
 
         /// <summary>

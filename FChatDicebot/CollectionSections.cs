@@ -35,6 +35,7 @@ namespace FChatDicebot
             new AutographCollectionSection(),
             new SheddingCollectionSection(),
             new TissueCollectionSection(),
+            new StatuetteCollectionSection(),
         };
 
         /// <summary>Every section, in print order.</summary>

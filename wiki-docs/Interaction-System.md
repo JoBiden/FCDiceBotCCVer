@@ -27,7 +27,7 @@ Interactions are organized into investment levels. The level names the *weight* 
 
 ### 2. Involved Interactions
 
-**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/letdrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, autograph/giveautograph, shedding/giveshedding, tissue/givetissue, payment (`!pay` give/receive)
+**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/letdrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, autograph/giveautograph, shedding/giveshedding, tissue/givetissue, givestatuette, payment (`!pay` give/receive)
 
 - More roleplay investment; several take an identifier (substance to feed, attire to wear)
 - Milk produces serial-numbered bottles (`!collection`, `!drink`, transfer via `!pay`) and refuses a self-target; the source-drink verbs deliberately produce nothing, trading the keepsake for double-strength effects
@@ -94,7 +94,7 @@ There is no single per-level cooldown table — each processor declares its own 
 
   `CooldownSpec.FormatDuration()` / `FormatAppliesTo()` generate the `!help` fields, and `ConsentWarningText` renders the same spec into the consent-prompt frequency clause — the two can never drift. **Never hand-write cooldown text.**
 
-Implementation: timers live in the profile's `timers` dictionary as `CoolDown { timerStart, timerEnd }` (UTC), keyed `ratelimit_{countLabel}` — or per-direction keys such as `milk_give_<recipient>` (milk and breed), and `drinkfrom_give_<source>`. Clothing is limited on the giver instead: `ClothingKind.GivenTimerKey` is stamped on whoever parts with the article, whichever verb was typed and whoever receives it. A portrait is limited on the holder, once per sitter (`PortraitProcessor.TimerKey`), and so is an autograph, once per signer (`AutographProcessor.TimerKey`), and a shedding, once per giver (`SheddingProcessor.TimerKey`), and a used tissue the same way (`TissueProcessor.TimerKey`). Where several verbs gate each other, one helper owns every key and resolves which one is held; `SourceDrawLock` is the example. A `CoolDown` records only its window, so a shared key cannot say afterwards which verb consumed it.
+Implementation: timers live in the profile's `timers` dictionary as `CoolDown { timerStart, timerEnd }` (UTC), keyed `ratelimit_{countLabel}` — or per-direction keys such as `milk_give_<recipient>` (milk and breed), and `drinkfrom_give_<source>`. Clothing is limited on the giver instead: `ClothingKind.GivenTimerKey` is stamped on whoever parts with the article, whichever verb was typed and whoever receives it. A portrait is limited on the holder, once per sitter (`PortraitProcessor.TimerKey`), and so is an autograph, once per signer (`AutographProcessor.TimerKey`), and a shedding, once per giver (`SheddingProcessor.TimerKey`), and a used tissue the same way (`TissueProcessor.TimerKey`). A statuette is limited on the giver, until the new year (`StatuetteCarry`). Where several verbs gate each other, one helper owns every key and resolves which one is held; `SourceDrawLock` is the example. A `CoolDown` records only its window, so a shared key cannot say afterwards which verb consumed it.
 
 ## Statistics Tracking
 
@@ -183,8 +183,8 @@ Bot (PM): Gleaming! ...
    grant +1 job experience, set the daily work timer, delete the pending duty
    (a 25% MANOR kickback may go to the employer - see Employer earnings). A
    reward can also be a collectible, for a resident who holds none of that kind
-3. Otherwise pick a random duty for the player's job (falling back to the
-   `default` job's duties), filter its choices by their conditionals (job
+3. Otherwise pick a random duty for the player's job (`DutyPicker`: rare ones get
+   their chance first, and the `default` job's duties are the fallback), filter its choices by their conditionals (job
    experience / training / currency / species - see
    `BotCommands/Support/DutyConditionalSupport.cs`), PM the numbered choice
    list, and store a `PendingDuty`

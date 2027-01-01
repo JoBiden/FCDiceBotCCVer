@@ -37,9 +37,9 @@ namespace FChatDicebot.BotCommands
             Aliases = new string[] { };
             Category = "General";
             ShortDescription = "Drink down one of the bottles you're holding.";
-            LongDescription = "Uncork and drink a bottle from your collection, keeping the empty. Whatever was inside affects you: a corrupt or pure bottle shifts you the same way, up to 3 bottles per day, and a substance you're addicted to will quiet the craving. There's always a small chance you find yourself wanting more. Name a bottle by its number, or leave it off to drink your newest.";
-            Usage = "!drink\nor\n!drink {substance}\nor\n!drink #{number}";
-            RelatedCommands = new string[] { "collection", "milk", "dose", "detox", "drinkfrom", "letdrink" };
+            LongDescription = "Uncork and drink a bottle from your collection, keeping the empty. Whatever was inside affects you: a corrupt or pure bottle shifts you the same way, up to 3 bottles per day, and a substance you're addicted to will quiet the craving. There's always a small chance you find yourself wanting more. Name a bottle by its SIN, or leave it off to drink your newest.";
+            Usage = "!drink\nor\n!drink {substance}\nor\n!drink SIN {number}";
+            RelatedCommands = new string[] { "binge", "collection", "milk", "dose", "detox", "drinkfrom", "letdrink" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = "substance";
@@ -70,19 +70,13 @@ namespace FChatDicebot.BotCommands
         }
 
         /// <summary>
-        /// Pulls a <c>#142</c>-style bottle number out of the raw terms. The <c>#</c> is required
-        /// so a bare number can never be mistaken for a count, which matters because the sibling
-        /// <c>!pay</c> syntax does take a bare amount. Returns 0 when no serial was named.
+        /// The bottle named by its SIN, or 0. A bare number counts too, since this command takes no amount.
         /// </summary>
         public static int ParseSerial(string[] rawTerms)
         {
-            if (rawTerms == null) return 0;
-            foreach (string term in rawTerms)
-            {
-                if (string.IsNullOrEmpty(term) || term[0] != '#') continue;
-                if (int.TryParse(term.Substring(1), out int parsed) && parsed > 0) return parsed;
-            }
-            return 0;
+            int named = StoriedItem.ParseNumbers(rawTerms).FirstOrDefault();
+            if (named > 0 || rawTerms == null) return named;
+            return rawTerms.Select(t => int.TryParse(t, out int bare) ? bare : 0).FirstOrDefault(n => n > 0);
         }
 
         public class DrinkResult
@@ -160,39 +154,40 @@ namespace FChatDicebot.BotCommands
                 MilkBottle named = BottleInventory.FindBySerial(profile, serial);
                 if (named == null)
                 {
-                    result.PrivateMessage = "Bottle [b]#" + serial + "[/b] isn't in your collection."
-                        + " Perhaps you passed it along... use !collection to check your numbers.";
+                    result.PrivateMessage = "Bottle [b]" + StoriedItem.Label(serial) + "[/b] isn't in your collection."
+                        + " Perhaps you passed that SIN to another... use !collection to check your SINs.";
                     return null;
                 }
                 if (named.IsEmpty)
                 {
-                    result.PrivateMessage = "Bottle [b]#" + serial + "[/b] is already empty!"
+                    result.PrivateMessage = "Bottle [b]" + StoriedItem.Label(serial) + "[/b] is already empty!"
                         + " Use !collection to see which of yours still have something in them.";
                     return null;
                 }
                 return named;
             }
 
-            var candidates = BottleInventory.SelectFull(profile, substanceFilter, null);
-            if (candidates.Count > 0) return candidates[0];
+            MilkBottle newest = BottleInventory.SelectFull(profile, substanceFilter, null).FirstOrDefault();
+            if (newest == null) result.PrivateMessage = NothingToDrinkText(profile, substanceFilter);
+            return newest;
+        }
 
+        /// <summary>Why there is no full bottle to open. Shared with <c>!binge</c>.</summary>
+        public static string NothingToDrinkText(Profile profile, string substanceFilter)
+        {
             // Nothing to drink. Distinguish "you own nothing" from "your filter matched nothing"
             // so the remedy we point at is the useful one.
             if (BottleInventory.IsCollectionEmpty(profile))
             {
-                result.PrivateMessage = BottleCollectionSection.NoBottlesText;
+                return BottleCollectionSection.NoBottlesText;
             }
-            else if (!string.IsNullOrEmpty(substanceFilter))
+            if (!string.IsNullOrEmpty(substanceFilter))
             {
-                result.PrivateMessage = "We don't see any of that in your collection."
+                return "We don't see any of that in your collection."
                     + " Use !collection to check what you're actually holding.";
             }
-            else
-            {
-                result.PrivateMessage = "Every bottle you're holding is already empty."
-                    + " Go !milk a willing resident if you'd like something to drink.";
-            }
-            return null;
+            return "Every bottle you're holding is already empty."
+                + " Go !milk a willing resident if you'd like something to drink.";
         }
 
         /// <summary>
@@ -403,8 +398,10 @@ namespace FChatDicebot.BotCommands
         {
             var parts = new List<string>();
 
-            string serialText = bottle.serial > 0 ? " [b]#" + bottle.serial + "[/b]" : string.Empty;
-            parts.Add(drinkerName + " uncorks bottle" + serialText + " and drinks down the tasty "
+            string uncorks = bottle.serial > 0
+                ? " confirms the bottle as [b]" + StoriedItem.Label(bottle.serial) + "[/b] while uncorking it, and"
+                : " uncorks a bottle and";
+            parts.Add(drinkerName + uncorks + " drinks down the tasty "
                 + substanceText + " from " + CollectionInventory.SubjectTextWithEicon(
                     database, bottle.subjectName, MilkBottle.EiconVerb, null) + ".");
 

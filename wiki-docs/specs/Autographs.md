@@ -3,7 +3,7 @@
 **Status:** Implemented.
 
 Residents can ask for, or offer, an autograph: a signature, with a line of the signer's own if they
-like. It joins the new holder's collection with its own number.
+like. It joins the new holder's collection with its own SIN.
 
 Depends on [Collectibles](Infrastructure/Collectibles.md) for storage, listing and transfer, and
 [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions.md) for the verb pair. The

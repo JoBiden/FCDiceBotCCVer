@@ -49,6 +49,12 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// </summary>
         protected virtual string CheckSubject(string subject, string line) => null;
 
+        /// <summary>
+        /// Why a request this resident already has waiting stops a new one, or null. Asked only when the
+        /// command is typed: at consent, the waiting request is the one being answered.
+        /// </summary>
+        protected virtual string CheckOpenOffers(string initiator) => null;
+
         /// <summary>Starts the limit once an item has been made.</summary>
         protected abstract void StartLimit(string holder, string subject, DateTime now);
 
@@ -84,7 +90,9 @@ namespace FChatDicebot.InteractionProcessors.Involved
         /// <summary>The command-time check, worded to the resident who typed it.</summary>
         public ValidationResult ValidateInteraction(string initiator, string recipient, string identifier, string typedVerb)
         {
-            return Validate(initiator, recipient, identifier, typedVerb, reader: initiator);
+            ValidationResult result = Validate(initiator, recipient, identifier, typedVerb, reader: initiator);
+            string openOffer = result.IsValid ? CheckOpenOffers(initiator) : null;
+            return openOffer == null ? result : ValidationResult.Failure(openOffer);
         }
 
         private ValidationResult Validate(

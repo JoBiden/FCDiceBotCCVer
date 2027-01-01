@@ -43,7 +43,7 @@ namespace FChatDicebot.Tests.Unit
 
             string text = Build(profile);
 
-            Assert.Equal(ChateauCollection.EmptyCollectionText, text);
+            Assert.StartsWith(ChateauCollection.EmptyCollectionText + "\n", text);
         }
 
         [Fact]
@@ -57,7 +57,7 @@ namespace FChatDicebot.Tests.Unit
             string text = Build(profile);
 
             Assert.Contains("[b]2[/b] bottles", text);
-            Assert.Contains("#11, #12", text);
+            Assert.Contains("SIN 11, 12", text);
         }
 
         [Fact]
@@ -72,8 +72,8 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Theory]
-        [InlineData("bottles", "#11", "#12")]
-        [InlineData("empties", "#12", "#11")]
+        [InlineData("bottles", "SIN 11", "SIN 12")]
+        [InlineData("empties", "SIN 12", "SIN 11")]
         public void BuildCollectionText_FullAndEmptyFilterSeparately(string token, string shown, string hidden)
         {
             var profile = new ProfileBuilder()
@@ -98,7 +98,7 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.DoesNotContain("0 bottles", text);
             Assert.Contains("[b]1[/b] empty", text);
-            Assert.Contains("#12", text);
+            Assert.Contains("SIN 12", text);
         }
 
         [Fact]
@@ -112,7 +112,7 @@ namespace FChatDicebot.Tests.Unit
             string text = Build(profile);
 
             Assert.True(text.IndexOf("Bottles:", StringComparison.Ordinal) < text.IndexOf("Empties:", StringComparison.Ordinal));
-            Assert.Contains(ReadoutText.Label("Milk") + " from Bobby, [b]corrupt[/b]" + ReadoutText.InlineSeparator + "#12", text);
+            Assert.Contains(ReadoutText.Label("Milk") + " from Bobby, [b]corrupt[/b]" + ReadoutText.InlineSeparator + "SIN 12", text);
         }
 
         [Fact]
@@ -151,9 +151,9 @@ namespace FChatDicebot.Tests.Unit
             string text = Build(profile);
 
             // Three separate milkings collapse into one readable line.
-            // Title, holdings line, section header, the one group row.
-            Assert.Contains("#11, #12, #13", text);
-            Assert.Equal(4, text.Split('\n').Length);
+            // Title, holdings line, section header, the one group row, and the closing statuette line.
+            Assert.Contains("SIN 11, 12, 13", text);
+            Assert.Equal(5, text.Split('\n').Length);
         }
 
         // -------------------------------------------------------------------
@@ -171,7 +171,7 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.Contains("[b]1[/b] pair of panties", text);
             Assert.Contains("Bobby", text);
-            Assert.Contains("#43", text);
+            Assert.Contains("SIN 43", text);
         }
 
         [Fact]
@@ -185,7 +185,7 @@ namespace FChatDicebot.Tests.Unit
             string text = Build(profile);
 
             Assert.Contains("[b]2[/b] pairs of panties", text);
-            Assert.Contains("#43, #44", text);
+            Assert.Contains("SIN 43, 44", text);
         }
 
         // -------------------------------------------------------------------
@@ -304,9 +304,9 @@ namespace FChatDicebot.Tests.Unit
 
             string text = Build(profile, new CollectionFilter { Subject = "Carol" });
 
-            Assert.Contains("#12", text);
-            Assert.Contains("#43", text);
-            Assert.DoesNotContain("#11", text);
+            Assert.Contains("SIN 12", text);
+            Assert.Contains("SIN 43", text);
+            Assert.DoesNotContain("SIN 11", text);
         }
 
         // -------------------------------------------------------------------

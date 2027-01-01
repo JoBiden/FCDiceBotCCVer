@@ -45,7 +45,9 @@ namespace FChatDicebot.BotCommands
                 return;
             }
 
-            string token = terms != null && terms.Length > 0 ? terms[0] : null;
+            // The name can sit on either side of the eicon. With an eicon and no name, this falls back to
+            // the eicon so the reply says what couldn't be read, rather than listing what is set.
+            string token = commandController.GetInteractionTypeFromCommandTerms(terms) ?? terms?.FirstOrDefault();
 
             // Bare "!seteicon" -> list everything the resident has set.
             if (string.IsNullOrEmpty(token))
@@ -196,6 +198,8 @@ namespace FChatDicebot.BotCommands
             { "giveshedding", "whenever someone ends up with something you shed" },
             { "tissue", "whenever someone ends up with a tissue you used" },
             { "givetissue", "whenever someone ends up with a tissue you used" },
+            { "statuette", "whenever someone ends up with a statuette of you" },
+            { "givestatuette", "whenever someone ends up with a statuette of you" },
         };
 
         /// <summary>See <see cref="ConfirmationClauses"/>.</summary>

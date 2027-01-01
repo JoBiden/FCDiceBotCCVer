@@ -86,7 +86,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         {
             return (subject?.displayName ?? "Someone") + " sheds " + SheddingPiece.For(subject).OneOf("their")
                 + ", and " + (holder?.displayName ?? "someone")
-                + " tucks it away for safekeeping, automagically labeled [b]#" + serial + "[/b] for the record books.";
+                + " tucks it away for safekeeping. " + StoriedItem.Recognized(serial);
         }
 
         protected override string BuildConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier)

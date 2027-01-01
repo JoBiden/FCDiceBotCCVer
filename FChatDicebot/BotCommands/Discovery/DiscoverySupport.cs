@@ -66,6 +66,12 @@ namespace FChatDicebot.BotCommands.Discovery
                 (b ?? string.Empty).Replace(" ", string.Empty), StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>Whether a category has an entry of this name.</summary>
+        public static bool HoldsNamed(DiscoveryContext context, string category, string name)
+        {
+            return InCategory(context, category, false).Any(i => IsNamed(i, name));
+        }
+
         private static bool IsNamed(Identifier identifier, string name)
         {
             return SameName(identifier.type, name)

@@ -465,8 +465,8 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         }
 
         [Theory]
-        [InlineData("shoes", "Alice thoroughly appreciates the shoes from Bob, automagically labeled [b]#43[/b] for the record books.")]
-        [InlineData("givebra", "Bob thoroughly appreciates the bra from Alice, automagically labeled [b]#43[/b] for the record books.")]
+        [InlineData("shoes", "Alice thoroughly appreciates the shoes from Bob. The Chateau recognizes them as Storied Item Number 43, magically labeling them [b]SIN 43[/b].")]
+        [InlineData("givebra", "Bob thoroughly appreciates the bra from Alice. The Chateau recognizes it as Storied Item Number 43, magically labeling it [b]SIN 43[/b].")]
         public void CompletionMessages(string verb, string expected)
         {
             Assert.Equal(expected, Registered(verb).GetCompletionMessage(

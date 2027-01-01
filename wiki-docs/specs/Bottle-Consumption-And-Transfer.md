@@ -10,6 +10,10 @@ Closes the loop on the milk-bottle economy. Today `!milk` fills `Profile.milkInv
 > `!bank` and `!dossier`, and an amount of them can be paid without naming numbers. The current
 > row layout is `CollectionSection.BuildRow`.
 
+> **Amounts moved to `!payinbulk` (2027-01-01).** `!pay` takes particular items only, so the amount forms
+> in section 4 are history: a number after the kind is a SIN, and one before it is refused. See
+> `ItemRequest`.
+
 > **As shipped since [Collectibles](Infrastructure/Collectibles.md):** bottles live in
 > `Profile.collectibles` alongside other collectible types and draw from one shared serial space, so
 > a serial identifies an *item* rather than a bottle. `BottleInventory` keeps the substance/donor

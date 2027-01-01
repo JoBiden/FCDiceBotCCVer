@@ -53,7 +53,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         {
             // identifier is "{amount} {currency}" (e.g. "100 gold") for a currency payment, or the
             // rendered parcel summary from CollectionSection.DescribeParcel for a goods transfer —
-            // see ChateauPay.Run / ChateauPay.RunCollectiblePayment.
+            // see ChateauPay.Run / ItemPaymentSupport.Send.
             if (CollectiblePayment.DescribesCollectibles(identifier))
             {
                 return $"{initiatorProfile.displayName} is going to pass {recipientProfile.displayName} {identifier}! Do you !consent to receiving them?";

@@ -406,7 +406,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
                 pending.pendingInteraction.identifier);
 
             Assert.Contains("Alice milks Bob for 2 bottles of cum", message);
-            Assert.Contains("Bottled, sealed, and tagged.", message);
+            Assert.Matches(@"The Chateau recognizes the bottles as Storied Items Number \d+ and \d+, labeling them with their respective SIN\.", message);
         }
 
         [Fact]

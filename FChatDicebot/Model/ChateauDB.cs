@@ -333,6 +333,10 @@ namespace FChatDicebot.Model
         public string[] categories { get; set; }
         public string job { get; set; }
         public string startText { get; set; }
+
+        /// <summary>For a rare duty: it is offered one time in this many. 0 or 1 is an ordinary duty.</summary>
+        [BsonIgnoreIfDefault]
+        public int oneIn { get; set; }
         public Dictionary<string, DutyResult> dutyResults { get; set; } = new Dictionary<string, DutyResult>(); //must have one result with no condition
     }
 
@@ -347,7 +351,7 @@ namespace FChatDicebot.Model
 
     public class Reward
     {
-        // One of these two. A collectible (a ChateauCollectible key) is always a single item, so
+        // One of these two. A collectible (a ChateauCollectible key, or StatuetteCarry.RewardKey) is always a single item, so
         // min and max don't apply, and it is left out of the roll for a resident who holds one.
         // It can name the NPC it comes from by their F-List profile.
         public string currency { get; set; }

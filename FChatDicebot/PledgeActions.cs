@@ -54,7 +54,7 @@ namespace FChatDicebot
             if (pledgeeProfile == null) return PledgeReply.Private(ChateauInteractionHandler.notFoundText(pledgee));
             if (string.Equals(pledger, pledgee, StringComparison.OrdinalIgnoreCase)) return PledgeReply.Private(PledgeText.SelfPledge);
 
-            string typed = controller.GetInteractionTypeFromCommandTerms(rawTerms);
+            string typed = ReadType(database, controller, rawTerms);
             if (string.IsNullOrEmpty(typed))
             {
                 return PledgeReply.Private("Please specify which interaction type you want to pledge. Usage: !pledge " + TypeUsage);
@@ -239,7 +239,7 @@ namespace FChatDicebot
             if (pledgeeProfile == null) return PledgeReply.Private(ChateauInteractionHandler.notRegisteredText());
             if (pledgerProfile == null) return PledgeReply.Private(ChateauInteractionHandler.notFoundText(pledger));
 
-            string typed = controller.GetInteractionTypeFromCommandTerms(rawTerms);
+            string typed = ReadType(database, controller, rawTerms);
             if (string.IsNullOrEmpty(typed))
             {
                 return PledgeReply.Private("Please specify which pledged interaction you want to release them from. Usage: !releasepledge " + TypeUsage);
@@ -259,6 +259,32 @@ namespace FChatDicebot
 
         // ---- Shared ----
 
+        /// <summary>
+        /// The interaction being named, wherever it sits among the other details. Milk and golden are
+        /// substances as well as interactions, and pet is a bond as well, so when two words could be the
+        /// interaction it is the one that takes the other as its detail: "milk feed" and "feed milk" both
+        /// name a feeding. When no word is an interaction this is the first one, for the reply to quote.
+        /// </summary>
+        private static string ReadType(IChateauDatabase database, BotCommandController controller, string[] rawTerms)
+        {
+            List<string> candidates = UntaggedIndexes(rawTerms)
+                .Select(i => rawTerms[i].Trim().ToLowerInvariant())
+                .Where(t => PledgeSupport.GetProcessor(t) != null)
+                .Distinct().ToList();
+            if (candidates.Count == 0) return controller.GetInteractionTypeFromCommandTerms(rawTerms);
+            if (candidates.Count == 1) return candidates[0];
+
+            return candidates.FirstOrDefault(c =>
+            {
+                string category = CategoryFor(controller, c);
+                if (string.IsNullOrEmpty(category)) return false;
+                var details = new HashSet<string>(
+                    database.GetIdentifiersByCategory(category).Where(i => i != null && i.type != null).Select(i => i.type),
+                    StringComparer.OrdinalIgnoreCase);
+                return candidates.All(other => other == c || details.Contains(other));
+            }) ?? candidates[0];
+        }
+
         /// <summary>The oldest active pledge the resident is naming, or the reason there isn't one.</summary>
         private static string FindOwnPledge(
             IChateauDatabase database, BotCommandController controller, string pledger, string[] rawTerms, string missingTypeText,
@@ -266,7 +292,7 @@ namespace FChatDicebot
         {
             pledge = null;
             pledgeeName = null;
-            typed = controller.GetInteractionTypeFromCommandTerms(rawTerms);
+            typed = ReadType(database, controller, rawTerms);
             string pledgee = controller.GetUserNameFromCommandTerms(rawTerms);
 
             if (database.GetProfile(pledger) == null) return ChateauInteractionHandler.notRegisteredText();

@@ -664,7 +664,7 @@ function rewardRow(outcome, r, ri) {
     row.appendChild(keyField);
   }
 
-  if (r.type === 'collectible' && r.key) row.appendChild(npcPicker(r.key, r, refresh));
+  if (r.type === 'collectible' && r.key && r.key !== 'statuette') row.appendChild(npcPicker(r.key, r, refresh));
   if (r.type !== 'collectible') delete r.npc;
 
   if (usesAmount) {
@@ -764,6 +764,7 @@ function sampleWinners(doc) {
 // Mirrors ChateauCollectible.Drop.Noun. A random NPC previews as the first one, and "shedding"
 // stands for whatever the NPC's species sheds.
 function collectibleNoun(key, npc) {
+  if (key === 'statuette') return 'a statuette in their own likeness';
   var ofNpc = (catalogs.npcCollectibles || []).indexOf(key) >= 0, npcs = catalogs.npcs || [];
   var who = npcs.filter(function (n) { return n.userName === npc; })[0] || (ofNpc ? npcs[0] : null);
   var mane = key === 'strand of hair';
@@ -801,7 +802,7 @@ function rewardFragment(r) {
     case 'corruption': return '[b]' + range + '[/b] corruption';
     case 'purity': return '[b]' + range + '[/b] purity';
     case 'curse': return 'the [b]' + r.key + '[/b] curse';
-    case 'collectible': return '[b]' + collectibleNoun(r.key, r.npc) + ' (#91)[/b]';
+    case 'collectible': return '[b]' + collectibleNoun(r.key, r.npc) + (r.key === 'statuette' ? '[/b] to give away' : ' (SIN 91)[/b]');
     default: return null; // "none": flavor only; "invert" is a predicate, see rewardPredicate
   }
 }
@@ -965,7 +966,7 @@ function renderWarnings(doc) {
   if (doc.outcomes.some(function (o) { return (o.rewards || []).some(function (r) { return r.type === 'invert'; }); }))
     w.push('An "invert" reward mirrors the winner\'s whole signed corruption value and gets its own line (it is not "received" alongside the other rewards) — the preview uses ' + SAMPLE_CORRUPTION + ' as a stand-in. A winner sitting at exactly 0 has nothing to mirror and gets no line at all.');
   if (doc.outcomes.some(function (o) { return (o.rewards || []).some(function (r) { return r.type === 'collectible'; }); }))
-    w.push('A winner who already holds a collectible of that kind (or of that kind from the same NPC) is not given another, and still gets the outcome\'s other rewards.');
+    w.push('A winner who already holds a collectible of that kind (or of that kind from the same NPC), or for a statuette still carries their own, is not given another, and still gets the outcome\'s other rewards.');
   var ul = document.getElementById('warnings');
   ul.innerHTML = '';
   w.forEach(function (msg) {

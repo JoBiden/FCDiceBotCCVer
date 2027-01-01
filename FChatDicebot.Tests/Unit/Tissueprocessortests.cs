@@ -99,7 +99,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Assert.Equal("Bob", tissue.subjectName);
             Assert.Equal("sweat", tissue.substance);
             Assert.StartsWith("Bob wipes up their sweat, and Alice takes their time to appreciate it before putting it away "
-                + "for safekeeping, automagically labeled [b]#" + tissue.serial + "[/b] for the record books.", message);
+                + "for safekeeping. The Chateau recognizes it as Storied Item Number " + tissue.serial + ", magically labeling it [b]SIN " + tissue.serial + "[/b].", message);
         }
 
         [Fact]
@@ -210,8 +210,8 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             string text = ChateauCollection.BuildCollectionText(_database, alice, null);
             Assert.Contains("Used Tissues", text);
             Assert.Contains(", sweat", text);
-            Assert.Contains("#45", text);
-            Assert.DoesNotContain("#45", ChateauCollection.BuildCollectionText(_database, alice, new CollectionFilter { Substance = "sweat" }));
+            Assert.Contains("SIN 45", text);
+            Assert.DoesNotContain("SIN 45", ChateauCollection.BuildCollectionText(_database, alice, new CollectionFilter { Substance = "sweat" }));
             Assert.Equal("[b]3 used tissues[/b]: two with Bob sweat and one with Carol saliva",
                 new TissueCollectionSection().DescribeParcel(_database, alice.collectibles));
         }

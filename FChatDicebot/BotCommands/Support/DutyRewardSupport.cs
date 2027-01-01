@@ -33,6 +33,14 @@ namespace FChatDicebot.BotCommands.Support
             Reward reward = Roll(profile, result?.rewardList?.Values, job, rng, cast);
             if (reward == null) return payout;
 
+            // Before the curse, which doesn't take a likeness of the resident.
+            if (StatuetteCarry.IsReward(reward.collectible))
+            {
+                StatuetteCarry.Refill(profile);
+                payout.Message = "You received [b]a statuette of yourself[/b], ready to give to someone special!\n";
+                return payout;
+            }
+
             bool hasPovertyCurse = CurseInstance.LoadAll(profile)
                 .Any(c => string.Equals(c.Curse, "poverty", StringComparison.OrdinalIgnoreCase));
 
@@ -41,8 +49,8 @@ namespace FChatDicebot.BotCommands.Support
                 ChateauCollectible.Drop drop = FindDrop(profile, reward, job, rng, cast);
                 payout.Message = hasPovertyCurse
                     ? LostToPoverty(drop.Noun)
-                    : "You received [b]" + drop.Noun + "[/b] for your collection, " + drop.Labeled + " [b]#"
-                        + drop.AddTo(profile, claimSerial()).serial + "[/b] for the record books!\n";
+                    : "You received [b]" + drop.Noun + "[/b] for your collection! "
+                        + StoriedItem.Recognized(drop.AddTo(profile, claimSerial()).serial) + "\n";
                 return payout;
             }
 
@@ -82,6 +90,7 @@ namespace FChatDicebot.BotCommands.Support
 
         private static bool CanPay(Profile profile, Reward reward, string job, Random rng, Func<List<Profile>> cast)
         {
+            if (StatuetteCarry.IsReward(reward.collectible)) return !StatuetteCarry.IsCarrying(profile, DateTime.UtcNow);
             return string.IsNullOrEmpty(reward.collectible)
                 ? !string.IsNullOrEmpty(reward.currency)
                 : FindDrop(profile, reward, job, rng, cast) != null;

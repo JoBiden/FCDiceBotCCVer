@@ -218,6 +218,9 @@ namespace FChatDicebot.Tests.Unit
         [InlineData("encounter groundfloor", "the library")]
         [InlineData("scene statue", "a statue")]
         [InlineData("monster lamia", "lamia")]
+        [InlineData("lamia npc", "lamia")]
+        [InlineData("a swimsuit npc", "a swimsuit")]
+        [InlineData("lamia monster", "lamia")]
         public void Execute_IdentifierOrSubcategory_SettlesTheRollItBelongsTo(string typed, string expected)
         {
             for (int seed = 0; seed < 20; seed++)

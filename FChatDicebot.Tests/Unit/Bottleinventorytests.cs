@@ -136,24 +136,24 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
-        public void FormatSerials_CapsWithMoreTail()
+        public void ItemNumberList_CapsWithMoreTail()
         {
-            string text = CollectionInventory.FormatSerials(new[] { 1, 2, 3, 4, 5 }, cap: 3);
+            string text = StoriedItem.List(new[] { 1, 2, 3, 4, 5 }, cap: 3);
 
-            Assert.Equal("#1, #2, #3, and 2 more", text);
+            Assert.Equal("SIN 1, 2, 3, and 2 more", text);
         }
 
         [Fact]
-        public void FormatSerials_UnderCapHasNoTail()
+        public void ItemNumberList_UnderCapHasNoTail()
         {
-            Assert.Equal("#1, #2", CollectionInventory.FormatSerials(new[] { 1, 2 }, cap: 8));
+            Assert.Equal("SIN 1, 2", StoriedItem.List(new[] { 1, 2 }, cap: 8));
         }
 
         [Fact]
-        public void FormatSerials_UnnumberedRendersAsQuestionMark()
+        public void ItemNumberList_UnnumberedRendersAsQuestionMark()
         {
             // A pre-backfill bottle shouldn't claim to be "#0".
-            Assert.Equal("#?", CollectionInventory.FormatSerials(new[] { 0 }, cap: 8));
+            Assert.Equal("SIN ?", StoriedItem.List(new[] { 0 }, cap: 8));
         }
 
         [Fact]

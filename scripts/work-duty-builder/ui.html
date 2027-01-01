@@ -172,8 +172,12 @@
           <input id="f_job" list="jobOptions" placeholder="maid">
           <datalist id="jobOptions"></datalist>
         </div>
+        <div class="field" style="flex:0 0 110px">
+          <label>How rare: 1 in</label>
+          <input id="f_oneIn" type="number" min="1" value="1">
+        </div>
       </div>
-      <div class="hint" style="margin:-6px 0 12px">When a player with this job uses <b>!work</b> (or anyone uses <b>!volunteer</b> for it), one of the job's duties is rolled at random. Job <b>default</b> is the fallback when a job has no duties yet.</div>
+      <div class="hint" style="margin:-6px 0 12px">When a player with this job uses <b>!work</b> (or anyone uses <b>!volunteer</b> for it), one of the job's duties is rolled at random. Job <b>default</b> is the fallback when a job has no duties yet. A duty that is 1 in 20 gets that chance first, and the ordinary ones (1 in 1) share the rest.</div>
 
       <div class="row">
         <div class="field grow2">
@@ -342,6 +346,7 @@ function toEditor(doc) {
     job: doc.job || '',
     categories: doc.categories || [],
     startText: doc.startText || '',
+    oneIn: doc.oneIn || 1,
     choices: choices
   };
 }
@@ -376,13 +381,15 @@ function toDbShape(ed) {
       rewardList: rewardList
     };
   });
-  return {
+  var doc = {
     label: ed.label,
     categories: ed.categories,
     job: (ed.job || '').toLowerCase(),
-    startText: ed.startText,
-    dutyResults: dutyResults
+    startText: ed.startText
   };
+  if (ed.oneIn > 1) doc.oneIn = ed.oneIn;
+  doc.dutyResults = dutyResults;
+  return doc;
 }
 
 function uniqueKey(host, desired) {
@@ -419,7 +426,7 @@ function renderList() {
     var badge = document.createElement('span');
     badge.className = 'badge';
     var n = Object.keys(d.dutyResults || {}).length;
-    badge.textContent = n + (n === 1 ? ' choice' : ' choices');
+    badge.textContent = (d.oneIn > 1 ? '1 in ' + d.oneIn + ', ' : '') + n + (n === 1 ? ' choice' : ' choices');
     li.appendChild(lbl); li.appendChild(badge);
     li.onclick = function () { selectDuty(d.label); };
     ul.appendChild(li);
@@ -446,7 +453,7 @@ function selectDuty(label) {
 function newDuty() {
   loadWarnings = [];
   current = {
-    label: '', job: '', categories: [], startText: '',
+    label: '', job: '', categories: [], startText: '', oneIn: 1,
     choices: [blankChoice()]
   };
   originalLabel = null;
@@ -482,6 +489,7 @@ function loadForm() {
   setVal('f_job', current.job);
   setVal('f_categories', (current.categories || []).join(', '));
   setVal('f_start', current.startText);
+  setVal('f_oneIn', current.oneIn);
   renderChoices();
   refresh();
   setStatus('', '');
@@ -490,7 +498,7 @@ function loadForm() {
 
 function setVal(id, v) { document.getElementById(id).value = v == null ? '' : v; }
 
-['f_label', 'f_job', 'f_categories', 'f_start'].forEach(function (id) {
+['f_label', 'f_job', 'f_categories', 'f_start', 'f_oneIn'].forEach(function (id) {
   document.getElementById(id).addEventListener('input', refresh);
 });
 
@@ -501,6 +509,7 @@ function collect() {
     categories: document.getElementById('f_categories').value
       .split(',').map(function (s) { return s.trim(); }).filter(Boolean),
     startText: document.getElementById('f_start').value.trim(),
+    oneIn: parseInt(document.getElementById('f_oneIn').value, 10) || 1,
     choices: current.choices
   };
 }
@@ -711,13 +720,13 @@ function rewardRow(choice, r, ri, totalWeight) {
     var kind = sel.value.slice(0, at), name = sel.value.slice(at + 1);
     r.currency = kind === 'currency' ? name : '';
     r.collectible = kind === 'collectible' ? name : '';
-    if (!r.collectible) r.npc = '';
+    if (!r.collectible || r.collectible === 'statuette') r.npc = '';
     renderChoices(); refresh();
   };
   curField.appendChild(sel);
   row.appendChild(curField);
 
-  if (r.collectible) row.appendChild(npcPicker(r.collectible, r, refresh));
+  if (r.collectible && r.collectible !== 'statuette') row.appendChild(npcPicker(r.collectible, r, refresh));
 
   // A collectible is always a single item.
   (r.collectible ? [['weight', 'weight']] : [['weight', 'weight'], ['min', 'min'], ['max', 'max']]).forEach(function (pair) {
@@ -821,9 +830,12 @@ function renderPreview(ed) {
     (c.rewards || []).forEach(function (r) { if (!top || (r.weight || 0) > (top.weight || 0)) top = r; });
 
     var lines = [c.resultText || '(no result text)'];
-    if (top && top.collectible) {
+    if (top && top.collectible === 'statuette') {
       lines.push('');
-      lines.push('You received [b]' + collectibleNoun(top.collectible, top.npc) + '[/b] for your collection, ' + (top.collectible === 'autograph' ? '' : 'automagically ') + 'labeled [b]#91[/b] for the record books!');
+      lines.push('You received [b]' + collectibleNoun('statuette') + '[/b], ready to give to someone special!');
+    } else if (top && top.collectible) {
+      lines.push('');
+      lines.push('You received [b]' + collectibleNoun(top.collectible, top.npc) + '[/b] for your collection! The Chateau recognizes it as Storied Item Number 91, magically labeling it [b]SIN 91[/b].');
     } else if (top && top.currency) {
       var sample = Math.floor(((top.min || 0) + (top.max || 0)) / 2);
       lines.push('');
@@ -839,6 +851,7 @@ function renderPreview(ed) {
       tbl.className = 'oddsTable';
       tbl.innerHTML = (c.rewards || []).map(function (r) {
         var pct = total > 0 ? Math.round(100 * Math.max(0, r.weight || 0) / total) : 0;
+        if (r.collectible === 'statuette') return pct + '% → <b>' + collectibleNoun('statuette') + '</b> (the duty only comes up while they have none to give)';
         if (r.collectible) return pct + '% → <b>' + collectibleNoun(r.collectible, r.npc) + '</b> (only if they hold none from there)';
         var range = (r.min === r.max) ? String(r.max) : r.min + '–' + r.max;
         return pct + '% → <b>' + range + ' ' + (r.currency || '?') + '</b>';
@@ -885,7 +898,7 @@ function renderWarnings(ed) {
       if (r.currency && Math.max(r.min || 0, r.max || 0) <= 0)
         w.push('Choice ' + n + ' reward ' + (ri + 1) + ': max ≤ 0 means the player receives nothing (or loses currency if negative).');
     });
-    if ((c.rewards || []).some(function (r) { return r.collectible; }) && !(c.rewards || []).some(function (r) { return r.currency; }))
+    if ((c.rewards || []).some(function (r) { return r.collectible && r.collectible !== 'statuette'; }) && !(c.rewards || []).some(function (r) { return r.currency; }))
       w.push('Choice ' + n + ': add a currency reward too, for players who already hold the collectible. The server will refuse to save this.');
   });
   var ul = document.getElementById('warnings');
@@ -902,6 +915,7 @@ function lc(s) { return String(s).toLowerCase(); }
 // Mirrors ChateauCollectible.Drop.Noun. A random NPC previews as the first one, and "shedding"
 // stands for whatever the NPC's species sheds.
 function collectibleNoun(key, npc) {
+  if (key === 'statuette') return 'a statuette of yourself';
   var ofNpc = (catalogs.npcCollectibles || []).indexOf(key) >= 0, npcs = catalogs.npcs || [];
   var who = npcs.filter(function (n) { return n.userName === npc; })[0] || (ofNpc ? npcs[0] : null);
   var mane = key === 'strand of hair';
@@ -955,6 +969,7 @@ function save() {
     job: ed.job,
     categories: ed.categories,
     startText: ed.startText,
+    oneIn: ed.oneIn,
     choices: ed.choices.map(function (c) {
       return {
         choiceName: c.choiceName,

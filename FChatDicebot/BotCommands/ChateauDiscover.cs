@@ -65,13 +65,12 @@ namespace FChatDicebot.BotCommands
 
         public static string Execute(DiscoveryContext context, string[] terms)
         {
-            string subject = terms != null && terms.Length > 0 ? terms[0] : null;
-            string filter = terms != null && terms.Length > 1 ? string.Join(" ", terms.Skip(1)) : null;
-
-            if (string.IsNullOrEmpty(subject))
+            if (terms == null || terms.Length == 0)
                 return BuildSubjectListing();
 
-            context.Filter = filter;
+            int subjectIndex = SubjectIndex(context, terms);
+            string subject = terms[subjectIndex];
+            context.Filter = FilterWithout(terms, subjectIndex);
 
             IDiscovery discovery = DiscoveryRegistry.Resolve(subject);
             if (discovery != null)
@@ -82,6 +81,28 @@ namespace FChatDicebot.BotCommands
 
             return "We keep no records under '" + subject + "'. "
                 + "Use !discover on its own to see what you can look for.";
+        }
+
+        /// <summary>
+        /// Which word is the subject, wherever it sits: a composite if there is one, and otherwise a
+        /// category. Several species are also categories ("slime"), so between two categories the
+        /// subject is the one holding an entry by the other's name.
+        /// </summary>
+        private static int SubjectIndex(DiscoveryContext context, string[] terms)
+        {
+            List<int> all = Enumerable.Range(0, terms.Length).ToList();
+            int composite = all.FindIndex(i => DiscoveryRegistry.Resolve(terms[i]) != null);
+            if (composite >= 0) return composite;
+
+            List<int> categories = all.Where(i => CategoryExists(context, terms[i])).ToList();
+            if (categories.Count == 0) return 0;
+            int holder = categories.FindIndex(i => DiscoverySupport.HoldsNamed(context, terms[i], FilterWithout(terms, i)));
+            return holder >= 0 ? categories[holder] : categories[0];
+        }
+
+        private static string FilterWithout(string[] terms, int subjectIndex)
+        {
+            return terms.Length < 2 ? null : string.Join(" ", terms.Where((t, i) => i != subjectIndex));
         }
 
         private const string FiledUnder = "Filed under {category}, one entry catches your eye: {entry}.";

@@ -1,6 +1,7 @@
 using FChatDicebot.BotCommands.Base;
 using FChatDicebot.Database;
 using FChatDicebot.Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -44,7 +45,7 @@ namespace FChatDicebot.BotCommands
             Aliases = new string[] { "bottles" };
             Category = "General";
             ShortDescription = "Look over everything you've collected.";
-            LongDescription = "Review everything in your personal collection. Each item carries its own number and the resident it came from: bottles also show whether they're corrupt or pure, and empties keep all of that too, so your collection remembers everything you've ever drunk. Name a kind of item to see only that, or filter bottles and used tissues by substance, and anything by the resident it came from.";
+            LongDescription = "Review everything in your personal collection. Each item carries its own SIN (Storied Item Number) and the resident it came from: bottles also show whether they're corrupt or pure, and empties keep all of that too, so your collection remembers everything you've ever drunk. Name a kind of item to see only that, or filter bottles and used tissues by substance, and anything by the resident it came from.";
             Usage = "!collection\nor\n!collection {kind}\nor\n!collection {substance}\nor\n!collection {substance} [noparse][user]NameInUserTag[/user][/noparse]";
             RelatedCommands = new string[] { "milk", "panties", "drink", "pay", "bank" };
             CooldownDuration = null;
@@ -98,6 +99,17 @@ namespace FChatDicebot.BotCommands
         {
             if (filter == null) filter = new CollectionFilter();
 
+            string text = BuildHoldingsText(database, profile, filter);
+            bool coversStatuettes = string.IsNullOrEmpty(filter.Substance) && string.IsNullOrEmpty(filter.Subject)
+                && CollectionSections.InPrintOrder.Any(s => s.ItemType == typeof(Statuette) && s.MatchesTypeFilter(filter));
+            return coversStatuettes
+                ? text + "\n" + StatuetteCarry.CollectionLine(profile, DateTime.UtcNow)
+                : text;
+        }
+
+        private static string BuildHoldingsText(
+            IChateauDatabase database, Profile profile, CollectionFilter filter)
+        {
             var shown = CollectionSections.InPrintOrder
                 .Select(s => new { Section = s, Result = s.Build(database, profile, filter) })
                 .Where(b => b.Result.Any)

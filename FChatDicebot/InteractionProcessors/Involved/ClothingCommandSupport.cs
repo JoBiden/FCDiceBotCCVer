@@ -17,7 +17,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             DescribeShared(command, kind.Verb, kind.GiveVerb);
             command.ShortDescription = "Ask another resident for " + kind.OneOf("their") + ".";
             command.LongDescription = "Ask another resident for " + kind.OneOf("their") + " to keep. If they !consent, "
-                + (kind.IsPair ? "the pair" : "it") + " joins your collection with its own number and their name on it. "
+                + (kind.IsPair ? "the pair" : "it") + " joins your collection with its own SIN (Storied Item Number) and their name on it. "
                 + Utils.Capitalize(kind.Plural) + " are keepsakes that you can collect or hand on to someone else with !pay. "
                 + "Each resident has one" + (kind.IsPair ? " pair" : "") + " to give away per Chateau day, but you can "
                 + "collect from as many residents as you like. Use !" + kind.GiveVerb + " to offer "
@@ -30,7 +30,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
             DescribeShared(command, kind.GiveVerb, kind.Verb);
             command.ShortDescription = "Offer another resident " + kind.OneOf("your own") + ".";
             command.LongDescription = "Offer " + kind.OneOf("your own") + " to another resident. If they !consent, "
-                + (kind.IsPair ? "the pair" : "it") + " joins their collection with its own number and your name on it. "
+                + (kind.IsPair ? "the pair" : "it") + " joins their collection with its own SIN (Storied Item Number) and your name on it. "
                 + Utils.Capitalize(kind.Plural) + " are keepsakes that they can collect or hand on to someone else with !pay. "
                 + "You have one" + (kind.IsPair ? " pair" : "") + " to give away per Chateau day, whoever receives it. "
                 + "Use !" + kind.Verb + " to ask someone for " + (kind.IsPair ? "a pair" : "one") + " of theirs instead.";

@@ -78,11 +78,11 @@ All casual interactions are group-capable (name several residents) and share a 3
 | `!feed` | `!feed [user]Name[/user] {substance}` | Feed another resident |
 | `!dressup` (`!dress`) | `!dressup [user]Name[/user] {attire}` | Dress another resident, or yourself, in specific attire |
 | `!golden` | `!golden [user]Name[/user] {bodypart}` | Give another resident a golden shower |
-| `!milk` | `!milk [user]Name[/user] {substance}` | Milk a substance from another resident, never yourself (produces numbered bottles; per-recipient daily cooldown) |
+| `!milk` | `!milk [user]Name[/user] {substance}` | Milk a substance from another resident, never yourself (produces bottles, each with its own SIN; per-recipient daily cooldown) |
 | `!drinkfrom` | `!drinkfrom [user]Name[/user] {substance}` | Drink a substance straight from another resident — stronger than a bottled drink, but produces no bottle. Shares `!milk`'s per-source daily cooldown |
 | `!letdrink` | `!letdrink [user]Name[/user] {substance}` | Offer a drink straight from yourself; the other resident consents and is the one who drinks |
 | `!climax` (`!cum`) | `!climax [user]Name[/user]` | Bring another resident, or yourself, to orgasm |
-| `!panties` | `!panties [user]Name[/user]` | Ask another resident for a pair of their panties. Joins your collection with its own number and their name |
+| `!panties` | `!panties [user]Name[/user]` | Ask another resident for a pair of their panties. Joins your collection with its own SIN and their name |
 | `!givepanties` | `!givepanties [user]Name[/user]` | Offer a pair of your own panties; the other resident consents and is the one who keeps them |
 | `!bra`, `!socks`, `!shoes`, `!hat` | `!socks [user]Name[/user]` | The same as `!panties`, for each other article of clothing |
 | `!givebra`, `!givesocks`, `!giveshoes`, `!givehat` | `!givesocks [user]Name[/user]` | The same as `!givepanties`, for each other article of clothing |
@@ -95,8 +95,10 @@ All casual interactions are group-capable (name several residents) and share a 3
 | `!giveshedding` | `!giveshedding [user]Name[/user]` | Offer something you've shed; the other resident consents and is the one who keeps it |
 | `!tissue` | `!tissue [user]Name[/user] {substance}` | Ask another resident for a tissue they've used |
 | `!givetissue` | `!givetissue [user]Name[/user] {substance}` | Offer a tissue you've used; the other resident consents and is the one who keeps it |
+| `!givestatuette` | `!givestatuette [user]Name[/user]` | Give another resident the one statuette of yourself that you carry |
 | `!climaxfor` (`!cumfor`) | `!climaxfor [user]Name[/user]` | Bring yourself to orgasm, solo or for another resident |
-| `!pay` | see below | Transfer currency, or items from your collection |
+| `!pay` | see below | Transfer currency, or particular items from your collection |
+| `!payinbulk` | see below | Hand over an amount of one kind of item, newest first |
 
 ### Clothing
 
@@ -114,25 +116,29 @@ An autograph is a signature, with a quoted line if the signer wants one. `!conse
 
 Whoever types the command names what the tissue was used for, any identifier in the `substance` category, or cum if they don't. Milk, cum, pre and golden need the part that makes them unbroken. You can collect one from each resident per Chateau day, whichever command was used. See [Used-Tissues](specs/Used-Tissues.md).
 
+### Statuettes
+
+Each resident carries one statuette of themself, and has no way to ask for anyone else's. Once given it can't be passed on, and it shows up only in its holder's own `!collection`. An offer holds the statuette until it's answered, lapses, or is taken back with `!oops`, so it can't be offered to two residents at once. A rare artist duty hands out another, and everyone who gave theirs away has one again on January 1. See [Statuettes](specs/Statuettes.md).
+
 ### Sheddings
 
 What someone sheds follows their species when they give it, and never changes afterwards. You can collect one from each resident per Chateau day, whichever command was used. See [Sheddings](specs/Sheddings.md).
 
-### !pay
+### !pay and !payinbulk
 
-Transfer currency, or pass along items from your collection. A negative amount bills the other resident instead.
+`!pay` transfers currency, or passes along particular items from your collection. `!payinbulk` hands over an amount of one kind of item without picking them out. A negative amount bills the other resident instead.
 
-**Usage:** `!pay [user]Name[/user] {amount} {currency}` or `!pay [user]Name[/user] {amount} bottles {substance}` or `!pay [user]Name[/user] bottles #12 #13` or `!pay [user]Name[/user] panties #43`
+**Usage:** `!pay [user]Name[/user] {amount} {currency}` or `!pay [user]Name[/user] bottles 12 13` or `!pay [user]Name[/user] panties 43`, and `!payinbulk [user]Name[/user] {amount} {kind}` or `!payinbulk [user]Name[/user] {amount} bottles {substance}`
 
-Naming the kind of item (`bottles`, `empties`, `panties`, `bras`, `socks`, `shoes`, `hats`) is what tells `!pay` this isn't a currency. One kind per payment: naming numbers of two different kinds is refused, with a message pointing at the right word.
+Naming the kind of item (`bottles`, `empties`, `panties`, `bras`, `socks`, `shoes`, `hats`) is what tells `!pay` this isn't a currency. One kind per payment: naming items of two different kinds is refused, with a message pointing at the right word.
 
-Items keep their number and the resident they came from when they change hands — a bottle keeps its corrupt/pure tag too. `3 bottles` always means full ones and `3 empties` means empty ones; a bottle named by number can be either under the word `bottles`.
+Items are named by their SIN (Storied Item Number, see [Collections](#the-collection)). `12 13`, `SIN 12 13`, `SIN12` and `#12` all work, before or after the kind. Every number in `!pay` with a kind of item is a SIN and the one in `!payinbulk` is an amount, so word order never matters; `ItemRequest` is authoritative. `!pay` with a kind and no number hands over the newest one, and a minus sign on a SIN asks for that item instead. Items keep their SIN and the resident they came from when they change hands — a bottle keeps its corrupt/pure tag too. In `!payinbulk`, `3 bottles` always means full ones and `3 empties` means empty ones; a bottle named by SIN in `!pay` can be either under the word `bottles`.
 
 ```
-!pay [user]Bob[/user] bottles #142 #143
+!pay [user]Bob[/user] bottles 142 143
 → Alice is going to pass Bob 2 bottles: two of the milk from Carol (corrupt)! Do you !consent to receiving them? (or !no)
 
-!pay [user]Bob[/user] panties #43
+!pay [user]Bob[/user] panties 43
 → Alice is going to pass Bob 1 pair of panties: one originally from Carol! Do you !consent to receiving them? (or !no)
 ```
 
@@ -207,16 +213,17 @@ Self-targeted reversals, each with its own cost or time gate.
 
 ### The Collection
 
-A collection holds every individually-numbered thing a resident owns. Bottles come from `!milk`; clothing comes from its asking and offering commands (`!panties` / `!givepanties` and so on), portraits from `!portrait` / `!giveportrait`, autographs from `!autograph` / `!giveautograph`, sheddings from `!shedding` / `!giveshedding`, and used tissues from `!tissue` / `!givetissue`. `!work`, `!volunteer` and random events can hand some out too. Every item carries a permanent number and the resident it came from, and bottles additionally carry a corrupt/pure tag if the donor was far enough one way or the other. Numbers are drawn from one shared counter across all types, so item #1 is the oldest thing anyone holds rather than the oldest bottle.
+A collection holds every individually-numbered thing a resident owns. In the setting, the Chateau recognizes each as having a story and labels it with a **Storied Item Number**, or SIN. Bottles come from `!milk`; clothing comes from its asking and offering commands (`!panties` / `!givepanties` and so on), portraits from `!portrait` / `!giveportrait`, autographs from `!autograph` / `!giveautograph`, sheddings from `!shedding` / `!giveshedding`, used tissues from `!tissue` / `!givetissue`, and statuettes only from a resident who uses `!givestatuette`. `!work`, `!volunteer` and random events can hand some out too. Every item carries a permanent SIN and the resident it came from, and bottles additionally carry a corrupt/pure tag if the donor was far enough one way or the other. Numbers are drawn from one shared counter across all types, so SIN 1 is the oldest thing anyone holds rather than the oldest bottle.
 
 | Command | Usage | What it does |
 |---------|-------|--------------|
 | `!collection` (`!bottles`) | `!collection` / `!collection {kind}` / `!collection {substance}` / `!collection {substance} [user]Name[/user]` | Look over everything you're holding, one section per kind of item (private reply) |
-| `!drink` | `!drink` / `!drink {substance}` / `!drink #{number}` | Drink one bottle (channel-only). Drinking moves the bottle to your empties, number and all. Corrupt/pure bottles shift you (up to 3/day); an addicting substance quiets the craving |
+| `!drink` | `!drink` / `!drink {substance}` / `!drink SIN {number}` / `!drink {number}` | Drink one bottle (channel-only). Drinking moves the bottle to your empties, number and all. Corrupt/pure bottles shift you (up to 3/day); an addicting substance quiets the craving |
+| `!binge` | `!binge {amount}` / `!binge {amount} {substance}` | Drink 2 to 10 of your newest full bottles at once (channel-only). Corruption works as in `!drink` and shares its daily limit. Each substance gets one addiction roll, 10% for every bottle of it, which deepens the addiction by one level or forms it |
 
-`{kind}` is `bottles` (full ones), `empties`, `portraits`, `autographs`, `sheddings`, `tissues` or an article of clothing (`panties`, `bras`, `socks`, `shoes`, `hats`), and narrows the readout to that section. Only bottles, empties and used tissues have a `{substance}`, so it narrows to those by consequence. A `[user]` tag narrows every section to the items that came from that resident.
+`{kind}` is `bottles` (full ones), `empties`, `portraits`, `autographs`, `sheddings`, `tissues`, `statuettes` or an article of clothing (`panties`, `bras`, `socks`, `shoes`, `hats`), and narrows the readout to that section. Only bottles, empties and used tissues have a `{substance}`, so it narrows to those by consequence. A `[user]` tag narrows every section to the items that came from that resident.
 
-`!drinkfrom` / `!letdrink` (Involved Interactions, above) skip the bottle entirely: stronger effects, drawn from the same daily corruption budget as `!drink`, but nothing lands in the collection and there is no number to keep.
+`!drinkfrom` / `!letdrink` (Involved Interactions, above) skip the bottle entirely: stronger effects, drawn from the same daily corruption budget as `!drink`, but nothing lands in the collection and there is no SIN to keep.
 
 Nothing in a collection can be sold to the Chateau. Items leave only by being passed to another resident with `!pay`, and each one records who held it before (`Collectible.pastHolders`, not shown anywhere).
 
@@ -238,9 +245,9 @@ Every section shares one row layout, built by `CollectionSection`; the subclasse
 Pin one of your own eicons to an interaction, or to one of your bodyparts.
 
 **Usage:** `!seteicon {interaction} [eicon]YourEicon[/eicon]` or `!seteicon {bodypart} [eicon]YourEicon[/eicon]`
-Leave the eicon off to clear it (`!seteicon ass`), or send `!seteicon` alone to list everything you've set.
+The name and the eicon can come in either order. Leave the eicon off to clear it (`!seteicon ass`), or send `!seteicon` alone to list everything you've set.
 
-**Interaction eicons** show on that interaction's completion message. Mutual interactions (`!kiss`, `!cuddle`, `!handhold`, `!bond`) and group interactions show every participant's; `!climax`/`!climaxfor` show the one climaxing; `!drinkfrom`/`!letdrink` show the one drinking; `!pet` shows the one being petted; everything else shows the initiator's. The collection interactions (`!milk`, the clothing, portrait, autograph, shedding and tissue commands) are the other way round: the icon belongs to whoever the item came *from*, so yours says what your own milk or panties look like once someone else is holding them. Those icons follow the item everywhere it's named: every row of `!collection`, the `!drink` line, and the parcel description in a `!pay` — always beside the resident it came from. Each directional pair shares one stored icon — set it once with either name.
+**Interaction eicons** show on that interaction's completion message. Mutual interactions (`!kiss`, `!cuddle`, `!handhold`, `!bond`) and group interactions show every participant's; `!climax`/`!climaxfor` show the one climaxing; `!drinkfrom`/`!letdrink` show the one drinking; `!pet` shows the one being petted; everything else shows the initiator's. The collection interactions (`!milk`, the clothing, portrait, autograph, shedding, tissue and statuette commands) are the other way round: the icon belongs to whoever the item came *from*, so yours says what your own milk or panties look like once someone else is holding them. Those icons follow the item everywhere it's named: every row of `!collection`, the `!drink` line, and the parcel description in a `!pay` — always beside the resident it came from. Each directional pair shares one stored icon — set it once with either name.
 
 **Bodypart eicons** show whenever an interaction involves that part of your body. Any identifier in the `bodypart` category works — `!category bodypart` lists them.
 
@@ -287,7 +294,7 @@ Chateau-wide reports, all read-only:
 
 Any identifier category also works on its own (`!discover monster`, `!discover attire`, `!discover curse`), turning up a single entry with its description. Categories come from the database, so one added there is discoverable with no code change; `!category` lists them.
 
-Anything after the subject settles one of its rolls in advance, by identifier (`!discover npc harpy`, `!discover npc maid`) or by subcategory (`!discover encounter aquatic`, `!discover scene topfloor`). A word that is both, such as `dragon`, means the identifier. `!discover` with no subject lists what can be discovered.
+Any other word, before or after the subject, settles one of its rolls in advance, by identifier (`!discover npc harpy`, `!discover npc maid`) or by subcategory (`!discover encounter aquatic`, `!discover scene topfloor`). A word that is both, such as `dragon`, means the identifier. `!discover` with no subject lists what can be discovered.
 
 Distinct from the legacy `!rolltable`, which rolls hand-authored tables off disk and is gated by per-channel table settings. `!discover` reads the Chateau database and is not.
 
