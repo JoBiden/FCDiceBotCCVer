@@ -32,13 +32,12 @@ namespace FChatDicebot.BotCommands
                     "[i]Requires channel[/i]\n" +
                     "!leavethischannel, !drawcard, !resetdeck, !shuffledeck, !shufflediscardintodeck, !endhand, !showhand, !showcardpiles, !movecard\n" +
                     "!discardcard, !takefromdiscard, !deckinfo, !playcard, !takefromplay, !discardfromplay, !playfromdiscard, !hidecard, !revealcard\n" +
-                    "!register, !addchips, !showchips, !givechips, !bet, !claimpot, !removepile, !takechips, !redeemchips, !removechips\n" +
                     "!rolltable, !slots, !slotsinfo, !work, !showprofile, !potionjson, !showpotionprices\n" +
                     "!generatemonster, !showmonster\n" +
                     "!generatepotion, !generatepotioninfo, !revealpotion, !droppotion, !savepotion,\n" +
                     "!joingame, !leavegame, !cancelgame, !startgame, !gamestatus, !gamecommand, !gc, !g, !showgames\n" +
                     "[b]Channel Op only Commands:[/b]\n" +
-                    "!setstartingchannel, !updatesetting, !viewsettings, !removefromgame, !addtogame, !removeallchipsoveramount\n" +
+                    "!setstartingchannel, !updatesetting, !viewsettings, !removefromgame, !addtogame\n" +
                     "!savetable, !savetablesimple, !deletetable, !tableinfo, !mytables, !showtables, !savecustomdeck, !mydecks, !savecustomdecksimple, !savejobslist, !deletejobslist\n" +
                     "!tablejson, !deckjson, !jobslistjson\n" +
                     "For full information on commands, " + helpLocation + ".";
@@ -46,9 +45,9 @@ namespace FChatDicebot.BotCommands
             if(Utils.IsCharacterAdmin(bot.AccountSettings.AdminCharacters, command.characterName))
             {
                 messageText += "\n[b]Admin only Commands [/b](no channel req except testviewdeck and testops)\n" +
-                    "!TestChar, !TestOps, !TestViewDeck,\n!SendToChannel, !SendAllChannels, !SetStatus, !GenerateChipsCode, !UpdateSettingAll, !TestExtractPotions, " +
-                    "!RemoveOldData, !TestSlotRolls, !TestVcConnection, !ForceGiveChips, !TestSetHand, !testresetcooldowns, !testkiss, !unlockdice\n" +
-                    "!RestrictChips, !removeallpiles, !AuditChannels, !ShowChannelsJoined, !ViewStartupChannels";
+                    "!TestChar, !TestOps, !TestViewDeck,\n!SendToChannel, !SendAllChannels, !SetStatus, !UpdateSettingAll, !TestExtractPotions, " +
+                    "!RemoveOldData, !TestSlotRolls, !TestSetHand, !testresetcooldowns, !testkiss, !unlockdice\n" +
+                    "!AuditChannels, !ShowChannelsJoined, !ViewStartupChannels";
             }
 
             if (!commandController.MessageCameFromChannel(address))

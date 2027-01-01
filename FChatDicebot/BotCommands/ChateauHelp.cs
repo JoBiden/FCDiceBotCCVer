@@ -22,7 +22,13 @@ namespace FChatDicebot.BotCommands
             Involved,
             Commitment,
             Consequence,
-            Dicebot
+            Dicebot,
+            /// <summary>
+            /// Every command that hasn't declared a recognized <c>Category</c>: the legacy dicebot
+            /// commands that were never migrated. Also the safety net, so that a command nobody
+            /// categorized still shows up somewhere.
+            /// </summary>
+            Unmigrated
         }
 
         /// <summary>
@@ -33,16 +39,16 @@ namespace FChatDicebot.BotCommands
         /// arrays — and <c>!drinkfrom</c> / <c>!letdrink</c> shipped missing from the listing
         /// because adding a command and listing it were two separate steps.
         ///
-        /// A command goes unlisted when it has no <c>Category</c> (the legacy dicebot commands
-        /// that were never migrated, which the closing line of the listing already accounts
-        /// for), when it's admin-only (those have their own block, printed only to admins — see
-        /// <see cref="RestrictedListedNames"/>), or when it sets
-        /// <see cref="ChatBotCommand.HideFromHelpListing"/>. An unrecognized <c>Category</c> also
-        /// lands nowhere, which a test catches.
+        /// A command goes unlisted only when it's admin-only (those have their own block — see
+        /// <see cref="RestrictedListedNames"/>) or when it sets
+        /// <see cref="ChatBotCommand.HideFromHelpListing"/>. One with no <c>Category</c>, or an
+        /// unrecognized one, prints under <see cref="HelpSection.Unmigrated"/> instead of
+        /// vanishing. Tests keep that block to the legacy commands it exists for, so a new
+        /// command still has to pick a real section.
         /// </summary>
         public static HelpSection? SectionFor(ChatBotCommand cmd)
         {
-            if (cmd == null || string.IsNullOrEmpty(cmd.Name) || string.IsNullOrEmpty(cmd.Category))
+            if (cmd == null || string.IsNullOrEmpty(cmd.Name))
                 return null;
 
             if (cmd.HideFromHelpListing || cmd.RequireBotAdmin || cmd.RequireChannelAdmin)
@@ -50,7 +56,7 @@ namespace FChatDicebot.BotCommands
 
             // Compared lowercased so a casing slip in a command's Category can't quietly drop it
             // out of the listing.
-            switch (cmd.Category.ToLowerInvariant())
+            switch ((cmd.Category ?? "").ToLowerInvariant())
             {
                 case "casual interaction": return HelpSection.Casual;
                 case "involved interaction": return HelpSection.Involved;
@@ -58,7 +64,6 @@ namespace FChatDicebot.BotCommands
                 case "consequence interaction": return HelpSection.Consequence;
                 case "recovery": return HelpSection.Recovery;
                 case "dicebot": return HelpSection.Dicebot;
-                case "admin": return null;
 
                 // Everything else is an ordinary command, split between the two untitled blocks
                 // by the only thing that separates them: whether it can be used outside a
@@ -71,7 +76,7 @@ namespace FChatDicebot.BotCommands
                     return cmd.RequireChannel ? HelpSection.Room : HelpSection.General;
 
                 default:
-                    return null;
+                    return HelpSection.Unmigrated;
             }
         }
 
@@ -122,15 +127,14 @@ namespace FChatDicebot.BotCommands
         /// gone stale — <c>!setidentifiereicon</c> shipped and was never added to it, so the one
         /// place an admin would look to discover it didn't mention it.
         ///
-        /// <see cref="ChatBotCommand.HideFromHelpListing"/> opts out here too, and a command with
-        /// no <c>Category</c> stays out exactly as it does above: that's what keeps the legacy
-        /// dicebot admin verbs (<c>!addchipscode</c>, <c>!testops</c> and the rest) from landing
-        /// in a Chateau readout they were never part of.
+        /// <see cref="ChatBotCommand.HideFromHelpListing"/> opts out here too. The legacy dicebot
+        /// verbs are included; they have no description, so <see cref="RestrictedBlockText"/>
+        /// prints them together on one line.
         /// </summary>
         public static List<string> RestrictedListedNames(BotCommandController commandController, RestrictedBlock block)
         {
             return commandController.BotCommands
-                .Where(c => !string.IsNullOrEmpty(c.Name) && !string.IsNullOrEmpty(c.Category))
+                .Where(c => !string.IsNullOrEmpty(c.Name))
                 .Where(c => !c.HideFromHelpListing)
                 .Where(c => block == RestrictedBlock.BotAdmin
                     ? c.RequireBotAdmin
@@ -143,22 +147,27 @@ namespace FChatDicebot.BotCommands
         /// <summary>
         /// One restricted block, header and all. Entries carry their
         /// <see cref="ChatBotCommand.ShortDescription"/> because an admin verb's name rarely says
-        /// what it does; <c>!help {command}</c> still has the usage. An empty block still prints,
-        /// so "none yet" is a fact about the bot rather than a line someone forgot to remove.
+        /// what it does; <c>!help {command}</c> still has the usage. Commands with no description
+        /// share a single line at the end. An empty block still prints, so "none yet" is a fact
+        /// about the bot rather than a line someone forgot to remove.
         /// </summary>
         private static string RestrictedBlockText(
             BotCommandController commandController, RestrictedBlock block, string header)
         {
-            List<string> rows = RestrictedListedNames(commandController, block)
-                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
-                .Select(n =>
-                {
-                    ChatBotCommand cmd = commandController.FindCommandByName(n);
-                    string description = cmd != null ? cmd.ShortDescription : null;
-                    return ListEntry(commandController, n)
-                        + (string.IsNullOrEmpty(description) ? "" : " - " + description);
-                })
-                .ToList();
+            var rows = new List<string>();
+            var undescribed = new List<string>();
+            foreach (string name in RestrictedListedNames(commandController, block)
+                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
+            {
+                ChatBotCommand cmd = commandController.FindCommandByName(name);
+                string entry = ListEntry(commandController, name);
+                if (cmd == null || string.IsNullOrEmpty(cmd.ShortDescription))
+                    undescribed.Add(entry);
+                else
+                    rows.Add(entry + " - " + cmd.ShortDescription);
+            }
+            if (undescribed.Count > 0)
+                rows.Add(string.Join(", ", undescribed));
 
             return "\n[b]" + header + "[/b]\n"
                 + (rows.Count == 0 ? "None yet :)" : string.Join("\n", rows)) + "\n";
@@ -207,6 +216,30 @@ namespace FChatDicebot.BotCommands
                 }
             }
 
+            string messageText = BuildListing(commandController)
+                + BuildRestrictedListing(commandController,
+                    Utils.IsCharacterAdmin(bot.AccountSettings.AdminCharacters, command.characterName));
+
+            if (commandController.MessageCameFromChannel(address))
+            {
+                bot.SendMessageInChannel("We've messaged the requested help directly to you, " + command.characterName + ". In the future you can message this profile directly to avoid cluttering the public channel. Thank you~", channel);
+                
+            }
+            bot.SendPrivateMessage(messageText + "\nMost of [user]Chateau Contract[/user]'s functions are designed for use in the [session=Château Contract]adh-ac1885cd73f31adfaefb[/session] channel. Be sure to !joinchateau if you plan to stick around ♥", characterName);
+        }
+
+        /// <summary>The restricted blocks. The bot-admin one prints only when asked for.</summary>
+        public static string BuildRestrictedListing(BotCommandController commandController, bool includeAdminCommands)
+        {
+            string text = RestrictedBlockText(commandController, RestrictedBlock.ChannelAdmin, "Channel Op only Commands:");
+            if (includeAdminCommands)
+                text += RestrictedBlockText(commandController, RestrictedBlock.BotAdmin, "Admin only Commands:");
+            return text;
+        }
+
+        /// <summary>The no-arg listing of every command that isn't restricted or hidden.</summary>
+        public static string BuildListing(BotCommandController commandController)
+        {
             List<string> generalCommands = ListEntries(commandController, HelpSection.General);
             List<string> recoveryCommands = ListEntries(commandController, HelpSection.Recovery);
             List<string> roomCommands = ListEntries(commandController, HelpSection.Room);
@@ -215,10 +248,11 @@ namespace FChatDicebot.BotCommands
             List<string> commitmentCommands = ListEntries(commandController, HelpSection.Commitment);
             List<string> consequenceCommands = ListEntries(commandController, HelpSection.Consequence);
             List<string> dicebotCommands = ListEntries(commandController, HelpSection.Dicebot);
+            List<string> unmigratedCommands = ListEntries(commandController, HelpSection.Unmigrated);
             // No "as of {date}" any more. This listing is read off the loaded command table, so
             // it is current by construction — a hand-kept date could only ever be wrong, and a
             // stale one invites a resident to assume the list is stale too.
-            string messageText = "These are all of the commands native to the [user]Chateau Contract[/user] bot. For detailed description of their use, please see the [user]Chateau Contract[/user] profile or use !help [command] Commands in subtext are alternate names of the same command - all documentation will be for the first listed names.\n\n" +
+            return "These are all of the commands native to the [user]Chateau Contract[/user] bot. For detailed description of their use, please see the [user]Chateau Contract[/user] profile or use !help [command] Commands in subtext are alternate names of the same command - all documentation will be for the first listed names.\n\n" +
                     "[u]Does not require channel[/u]\n" +
                     Utils.sortedListDisplayText(generalCommands) + "\n" +
                     "[color=blue]Recovery Commands:[/color] " + Utils.sortedListDisplayText(recoveryCommands) + "\n\n" +
@@ -228,24 +262,10 @@ namespace FChatDicebot.BotCommands
                     "[color=yellow]Involved Interactions:[/color] " + Utils.sortedListDisplayText(involvedCommands) + "\n" +
                     "[color=orange]Commitment Interactions:[/color] " + Utils.sortedListDisplayText(commitmentCommands) + "\n" +
                     "[color=red]Consequence Interactions:[/color] " + Utils.sortedListDisplayText(consequenceCommands) + "\n" +
-                    "[color=cyan]Dice Bot Commands:[/color] " + Utils.sortedListDisplayText(dicebotCommands) + "\n" +
-
-                    RestrictedBlockText(commandController, RestrictedBlock.ChannelAdmin, "Channel Op only Commands:") +
-
-                    "\nAny dicebot commands not listed here have yet to be fully migrated, or were intentionally cut. They might work, but use at your own risk!\n";
-
-            if(Utils.IsCharacterAdmin(bot.AccountSettings.AdminCharacters, command.characterName))
-            {
-                messageText += RestrictedBlockText(
-                    commandController, RestrictedBlock.BotAdmin, "Admin only Commands (no channel req):");
-            }
-
-            if (commandController.MessageCameFromChannel(address))
-            {
-                bot.SendMessageInChannel("We've messaged the requested help directly to you, " + command.characterName + ". In the future you can message this profile directly to avoid cluttering the public channel. Thank you~", channel);
-                
-            }
-            bot.SendPrivateMessage(messageText + "\nMost of [user]Chateau Contract[/user]'s functions are designed for use in the [session=Château Contract]adh-ac1885cd73f31adfaefb[/session] channel. Be sure to !joinchateau if you plan to stick around ♥", characterName);
+                    "[color=cyan]Dice Bot Commands:[/color] " + Utils.sortedListDisplayText(dicebotCommands) + "\n\n" +
+                    "[u]Older Dice Bot commands[/u]\n" +
+                    "These have yet to be fully migrated, with no current plans to do so. They might work, but use at your own risk!\n" +
+                    Utils.sortedListDisplayText(unmigratedCommands) + "\n";
         }
 
         /// <summary>Renders one listing line per command in the given block.</summary>

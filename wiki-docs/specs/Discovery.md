@@ -16,7 +16,7 @@ Three reasons, all of which would have been silent failures:
 
 ## Command surface
 
-`!discover` / `!generate`, `RequireChannel = true`, category `Information`, no cooldown.
+`!discover` / `!generate`, `RequireChannel = false` (works in a channel or a direct message), category `Information`, no cooldown.
 
 - `!discover` — lists the composites and what each is made from.
 - `!discover {subject}` — a registered composite, or any identifier category.

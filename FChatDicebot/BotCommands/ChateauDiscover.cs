@@ -43,14 +43,14 @@ namespace FChatDicebot.BotCommands
             IdentifierCategory = null;
             RequireBotAdmin = false;
             RequireChannelAdmin = false;
-            RequireChannel = true;
+            RequireChannel = false;
             LockCategory = CommandLockCategory.NONE;
         }
 
         public override void Run(BotMain bot, BotCommandController commandController, string[] rawTerms, string[] terms, MessageAddress address, UserGeneratedCommand command)
         {
             string message = Execute(MonDB.GetDatabase(), terms, new Random());
-            bot.SendMessageInChannel(message, address);
+            SendMessageToChannelOrUser(bot, commandController, address, message);
         }
 
         /// <summary>

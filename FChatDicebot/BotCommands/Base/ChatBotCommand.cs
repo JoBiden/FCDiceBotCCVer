@@ -25,9 +25,9 @@ namespace FChatDicebot.BotCommands.Base
         /// What kind of command this is. Beyond labelling the <c>!help {command}</c> readout,
         /// this is what puts the command in the no-arg <c>!help</c> listing: the section is
         /// derived from this value by <see cref="ChateauHelp.SectionFor"/>, so setting it is the
-        /// only step. A command with no Category is not listed at all — that's how the legacy
-        /// dicebot commands that were never migrated stay out. The recognized values are the
-        /// cases of that switch; a test fails on anything else.
+        /// only step. A command with no Category prints under the older Dice Bot commands, and a
+        /// test fails unless it is one of the legacy commands already there. The recognized
+        /// values are the cases of that switch; a test fails on anything else.
         /// </summary>
         public string Category;
         public string ShortDescription; // One-liner for list views
