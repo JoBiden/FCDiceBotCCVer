@@ -91,7 +91,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         {
             return (subject?.displayName ?? "Someone") + " signs " + (Autograph.Quote(line) ?? "their name")
                 + " with a flourish and hands it to " + (holder?.displayName ?? "someone")
-                + ", label [b]#" + serial + "[/b] included.";
+                + ". " + StoriedItem.Recognized(serial);
         }
 
         protected override string BuildConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier)

@@ -111,8 +111,8 @@ namespace FChatDicebot.InteractionProcessors.Involved
         {
             return (subject?.displayName ?? "Someone") + " wipes up their " + SubstanceText(line) + ", and "
                 + (holder?.displayName ?? "someone")
-                + " takes their time to appreciate it before putting it away for safekeeping, automagically labeled [b]#"
-                + serial + "[/b] for the record books.";
+                + " takes their time to appreciate it before putting it away for safekeeping. "
+                + StoriedItem.Recognized(serial);
         }
 
         protected override string BuildConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier)

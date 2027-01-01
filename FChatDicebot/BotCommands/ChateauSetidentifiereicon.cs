@@ -39,7 +39,7 @@ namespace FChatDicebot.BotCommands
         {
             string characterName = address.character;
 
-            string token = terms != null ? terms.FirstOrDefault() : null;
+            string token = commandController.GetInteractionTypeFromCommandTerms(terms);
             if (string.IsNullOrEmpty(token))
             {
                 bot.SendPrivateMessage(

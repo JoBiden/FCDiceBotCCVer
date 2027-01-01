@@ -90,7 +90,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
         {
             return (holder?.displayName ?? "Someone") + " thoroughly appreciates the " + Kind.Article
                 + " from " + (subject?.displayName ?? "someone")
-                + ", automagically labeled [b]#" + serial + "[/b] for the record books.";
+                + ". " + StoriedItem.Recognized(serial, Kind.Them);
         }
 
         protected override string BuildConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier)

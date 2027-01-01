@@ -22,6 +22,14 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
     [Collection("Database")]
     public class BodypartEiconTests : IDisposable
     {
+        [Theory]
+        [InlineData("cuddle [eicon]soft hug[/eicon]")]
+        [InlineData("[eicon]soft hug[/eicon] cuddle")]
+        public void TheName_SitsOnEitherSideOfTheEicon(string typed)
+        {
+            Assert.Equal("cuddle", new BotCommandController(null).GetInteractionTypeFromCommandTerms(typed.Split(' ')));
+        }
+
         private readonly TestDatabaseFixture _fixture;
         private readonly IChateauDatabase _database;
 
@@ -488,6 +496,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         [InlineData("giveautograph", "whenever someone ends up with your autograph")]
         [InlineData("shedding", "whenever someone ends up with something you shed")]
         [InlineData("givetissue", "whenever someone ends up with a tissue you used")]
+        [InlineData("givestatuette", "whenever someone ends up with a statuette of you")]
         [InlineData("socks", "whenever someone ends up with a pair of your socks")]
         [InlineData("givebra", "whenever someone ends up with one of your bras")]
         public void SetConfirmation_IsPhrasedFromTheSideWhoseEiconShows(string token, string expected)

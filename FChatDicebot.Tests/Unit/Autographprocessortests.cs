@@ -88,7 +88,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Autograph autograph = OnlyAutograph("Alice");
             Assert.Equal("Bob", autograph.subjectName);
             Assert.Null(autograph.line);
-            Assert.StartsWith("Bob signs their name with a flourish and hands it to Alice, label [b]#" + autograph.serial + "[/b] included.", message);
+            Assert.StartsWith("Bob signs their name with a flourish and hands it to Alice. " + StoriedItem.Recognized(autograph.serial), message);
         }
 
         [Fact]
@@ -101,7 +101,7 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
 
             Autograph autograph = OnlyAutograph("Alice");
             Assert.Equal("a|b|7", autograph.line);
-            Assert.StartsWith("Bob signs \"a|b|7\" with a flourish and hands it to Alice, label [b]#" + autograph.serial + "[/b] included.", message);
+            Assert.StartsWith("Bob signs \"a|b|7\" with a flourish and hands it to Alice. " + StoriedItem.Recognized(autograph.serial), message);
         }
 
         [Fact]

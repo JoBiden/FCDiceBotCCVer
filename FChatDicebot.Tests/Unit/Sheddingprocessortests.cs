@@ -96,8 +96,8 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
             Assert.Equal("Bob", shedding.subjectName);
             Assert.Equal("scale", shedding.piece);
             Assert.Equal("lizard", shedding.species);
-            Assert.StartsWith("Bob sheds a scale, and Alice tucks it away for safekeeping, automagically labeled [b]#"
-                + shedding.serial + "[/b] for the record books.", message);
+            Assert.StartsWith("Bob sheds a scale, and Alice tucks it away for safekeeping. The Chateau recognizes it as Storied Item Number "
+                + shedding.serial + ", magically labeling it [b]SIN " + shedding.serial + "[/b].", message);
         }
 
         [Fact]

@@ -78,7 +78,7 @@ namespace FChatDicebot.Tests.Unit
             Assert.Equal("adventurer", hat.job);
             Assert.Null(hat.pastHolders);
             Assert.Equal(
-                "You received [b]a hat[/b] for your collection, automagically labeled [b]#91[/b] for the record books!\n",
+                "You received [b]a hat[/b] for your collection! The Chateau recognizes it as Storied Item Number 91, magically labeling it [b]SIN 91[/b].\n",
                 payout.Message);
         }
 
@@ -152,7 +152,7 @@ namespace FChatDicebot.Tests.Unit
             Assert.Equal("drider", shedding.species);
             Assert.Null(shedding.job);
             Assert.Equal(
-                "You received [b]a strand of silk from Rona[/b] for your collection, automagically labeled [b]#91[/b] for the record books!\n",
+                "You received [b]a strand of silk from Rona[/b] for your collection! The Chateau recognizes it as Storied Item Number 91, magically labeling it [b]SIN 91[/b].\n",
                 payout.Message);
         }
 
@@ -225,7 +225,7 @@ namespace FChatDicebot.Tests.Unit
             Profile alice = Resident();
             var reward = new EventReward { type = "collectible", key = "hat" };
 
-            Assert.Equal("[b]a hat (#91)[/b]",
+            Assert.Equal("[b]a hat (SIN 91)[/b]",
                 RandomEventEngine.ApplyEventReward(alice, reward, new Random(1), null, ClaimSerial, Cast));
             Assert.Equal("", RandomEventEngine.ApplyEventReward(alice, reward, new Random(1), null, ClaimSerial, Cast));
 
@@ -270,7 +270,7 @@ namespace FChatDicebot.Tests.Unit
 
             string text = engine.Tick("ch", start.AddSeconds(61), () => new List<RandomEvent>())[0];
 
-            Assert.Contains("[user]Alice[/user] receives [b]a hat (#91)[/b] and [b]2 gems[/b]!", text);
+            Assert.Contains("[user]Alice[/user] receives [b]a hat (SIN 91)[/b] and [b]2 gems[/b]!", text);
             Assert.Contains("[user]Bob[/user] receives [b]2 gems[/b]!", text);
             Assert.Single(profiles["Alice"].collectibles);
             Assert.Single(profiles["Bob"].collectibles);
@@ -307,7 +307,7 @@ namespace FChatDicebot.Tests.Unit
             Assert.Equal("Rona NPC", portrait.subjectName);
             Assert.Equal("a drider in a silk gown", portrait.Description);
             Assert.Equal(
-                "You received [b]a portrait of Rona[/b] for your collection, automagically labeled [b]#91[/b] for the record books!\n",
+                "You received [b]a portrait of Rona[/b] for your collection! The Chateau recognizes it as Storied Item Number 91, magically labeling it [b]SIN 91[/b].\n",
                 payout.Message);
         }
 
@@ -323,7 +323,7 @@ namespace FChatDicebot.Tests.Unit
 
                 lines.Add(Assert.IsType<Autograph>(Assert.Single(alice.collectibles)).line);
                 Assert.Equal(
-                    "You received [b]an autograph from Rona[/b] for your collection, labeled [b]#91[/b] for the record books!\n",
+                    "You received [b]an autograph from Rona[/b] for your collection! The Chateau recognizes it as Storied Item Number 91, magically labeling it [b]SIN 91[/b].\n",
                     payout.Message);
             }
             Assert.Equal(new[] { "First", "Second" }, lines.OrderBy(l => l));
@@ -378,7 +378,7 @@ namespace FChatDicebot.Tests.Unit
             Profile alice = Resident(new Hat { serial = 3, subjectName = "Bob" });
             var reward = new EventReward { type = "collectible", key = "hat", npc = "Rona NPC" };
 
-            Assert.Equal("[b]a hat from Rona (#91)[/b]",
+            Assert.Equal("[b]a hat from Rona (SIN 91)[/b]",
                 RandomEventEngine.ApplyEventReward(alice, reward, new Random(1), null, ClaimSerial, Cast));
             Assert.Equal("", RandomEventEngine.ApplyEventReward(alice, reward, new Random(1), null, ClaimSerial, Cast));
         }

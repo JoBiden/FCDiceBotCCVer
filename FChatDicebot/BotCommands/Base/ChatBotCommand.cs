@@ -102,6 +102,12 @@ namespace FChatDicebot.BotCommands.Base
 
         public CommandLockCategory LockCategory;
 
+        /// <summary>
+        /// Tidies what was typed before names are looked for in it, for a command with arguments that
+        /// take more than one word.
+        /// </summary>
+        public virtual string[] PrepareTerms(string[] rawTerms) => rawTerms;
+
         public virtual void Run(BotMain bot, BotCommandController commandController, string[] rawTerms, string[] terms, MessageAddress address, UserGeneratedCommand command)
         {
 

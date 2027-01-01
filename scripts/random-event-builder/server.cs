@@ -34,8 +34,9 @@ class RandomEventBuilderServer
     static readonly string[] WinnerRules = new string[] { "firstValid", "allInWindow", "nth", "random" };
     static readonly string[] RewardTypes = new string[] { "currency", "title", "training", "corruption", "purity", "invert", "curse", "collectible", "none" };
 
-    // Mirrors ChateauCollectible.All - the collectibles an event can hand out.
-    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue",
+    // Mirrors ChateauCollectible.All - the collectibles an event can hand out - plus StatuetteCarry.RewardKey,
+    // which hands the resident another statuette of themself to give away.
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue", "statuette",
         "feather", "bead of slime", "petal", "scale", "loose fragment", "bit of shell", "strand of hair",
         "tuft of fur", "horn", "lock of hair", "antler", "bristle", "tuft of wool", "tuft of fuzz",
         "strand of silk", "pinch of wing dust", "splash of lust essence", "shed sucker", "tooth", "eyelash", "leaf",
@@ -377,7 +378,7 @@ class RandomEventBuilderServer
                     {
                         if (!ContainsIgnoreCase(Collectibles, key)) { error = where + ": collectible must be one of: " + string.Join(", ", Collectibles); return null; }
                         key = Canonical(Collectibles, key);
-                        npc = CanonicalNpc(Trimmed(r, "npc"), where, out error);
+                        if (key != "statuette") npc = CanonicalNpc(Trimmed(r, "npc"), where, out error);
                         if (error != null) return null;
                     }
                     // "invert" is deliberately absent from both needsKey and needsAmount: it always

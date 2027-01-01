@@ -3,6 +3,7 @@ using FChatDicebot.InteractionProcessors.Consequence;
 using FChatDicebot.Model;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
 {
@@ -72,6 +73,10 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
 
             string subjectName = string.IsNullOrEmpty(profile.displayName) ? profile.userName : profile.displayName;
 
+            var satisfied = new List<string>();
+            int cravings = 0;
+            // Shuffled, because whichever is checked first has the best odds.
+            if (vices.Count > 1) vices = vices.OrderBy(v => _rng.Next()).ToList();
             foreach (var vice in vices)
             {
                 if (vice.AddictionLevel <= 0) continue;
@@ -80,21 +85,32 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
 
                 if (IsSatisfiedBy(interactionType, parentIdentifier, vice.Vice, isInitiator))
                 {
-                    result.CompletionAppendix.Add(SatisfactionTemplate
-                        .Replace("{subject}", subjectName)
-                        .Replace("{vice}", vicePhrase));
+                    satisfied.Add(vicePhrase);
                     continue;
                 }
 
                 double chance = vice.AddictionLevel * CravingProbabilityPerLevel;
                 if (chance > 1.0) chance = 1.0;
+                // Every craving shown halves the odds of the next, so a few are common for someone
+                // deeply addicted and a flood of them is rare.
+                chance /= Math.Pow(2, cravings);
                 if (_rng.NextDouble() >= chance) continue;
+                cravings++;
 
                 string template = CravingTemplates[_rng.Next(CravingTemplates.Length)];
                 string fragment = template
                     .Replace("{subject}", subjectName)
                     .Replace("{vice}", vicePhrase);
                 result.CompletionAppendix.Add(fragment);
+            }
+
+            // One line however many were satisfied at once, which only !binge can do. It goes first,
+            // ahead of any craving for something that wasn't on offer.
+            if (satisfied.Count > 0)
+            {
+                result.CompletionAppendix.Insert(0, SatisfactionTemplate
+                    .Replace("{subject}", subjectName)
+                    .Replace("{vice}", CollectionSection.JoinWithAnd(satisfied)));
             }
 
             return result;
@@ -146,7 +162,7 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
             string parentInteractionType, string parentIdentifier, string viceName, bool isInitiator)
         {
             if (string.IsNullOrEmpty(parentIdentifier) || string.IsNullOrEmpty(viceName)) return false;
-            if (!string.Equals(parentIdentifier, viceName, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!parentIdentifier.Split(SubstanceSeparator).Contains(viceName, StringComparer.OrdinalIgnoreCase)) return false;
 
             // One party consumes; the other is present for it.
             if (string.Equals(parentInteractionType, "feed", StringComparison.OrdinalIgnoreCase))
@@ -178,6 +194,9 @@ namespace FChatDicebot.InteractionProcessors.StatusEffectContributors
         /// satisfaction rule and its trigger can't drift apart.
         /// </summary>
         public const string DrinkType = "drink";
+
+        /// <summary>Joins the substances of a <c>!binge</c> into one parent identifier.</summary>
+        public const char SubstanceSeparator = '+';
 
         /// <summary>
         /// The two source-drink verbs, kept distinct here even though they are one act

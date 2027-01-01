@@ -64,7 +64,7 @@ namespace FChatDicebot.Tests.Unit
         [Fact]
         public void ParseSerials_TakesHashPrefixedNumbersInOrderWithoutDuplicates()
         {
-            var serials = CollectiblePayment.ParseSerials(new[] { "bottles", "#12", "#7", "#12", "3" });
+            var serials = StoriedItem.ParseNumbers(new[] { "bottles", "#12", "#7", "#12", "3" });
 
             Assert.Equal(new[] { 12, 7 }, serials.ToArray());
         }
@@ -170,7 +170,7 @@ namespace FChatDicebot.Tests.Unit
             var selection = CollectiblePayment.Select(payer, Bottles, new List<int> { 99 }, null, 1);
 
             Assert.False(selection.IsValid);
-            Assert.Contains("#99", selection.PayerFacingError);
+            Assert.Contains("SIN 99", selection.PayerFacingError);
         }
 
         [Fact]
@@ -247,7 +247,7 @@ namespace FChatDicebot.Tests.Unit
             Assert.False(selection.IsValid);
             // Holding #43 but calling it a bottle is a different mistake from not holding it,
             // and the remedy is a different word rather than a different number.
-            Assert.Contains("#43", selection.PayerFacingError);
+            Assert.Contains("SIN 43", selection.PayerFacingError);
             Assert.Contains("panties", selection.PayerFacingError);
             Assert.DoesNotContain("isn't in your collection", selection.PayerFacingError);
         }

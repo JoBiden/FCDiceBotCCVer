@@ -3,7 +3,7 @@
 **Status:** Implemented.
 
 Residents can ask for, or offer, a portrait. Chroma, one of the Chateau's NPCs, paints the sitter as
-they are at that moment, and the painting joins the new holder's collection with its own number.
+they are at that moment, and the painting joins the new holder's collection with its own SIN.
 
 Depends on [Collectibles](Infrastructure/Collectibles.md) for storage, listing and transfer, and
 [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions.md) for the verb pair. The

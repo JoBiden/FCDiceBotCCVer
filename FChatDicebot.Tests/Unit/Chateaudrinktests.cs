@@ -101,7 +101,7 @@ namespace FChatDicebot.Tests.Unit
             var result = ChateauDrink.Execute(_database, "Alice", null, 99, NeverRolls());
 
             Assert.Null(result.Bottle);
-            Assert.Contains("#99", result.PrivateMessage);
+            Assert.Contains("SIN 99", result.PrivateMessage);
             Assert.False(_database.GetProfile("Alice").Bottles()[0].IsEmpty);
         }
 
@@ -291,11 +291,14 @@ namespace FChatDicebot.Tests.Unit
         [Theory]
         [InlineData(new[] { "#142" }, 142)]
         [InlineData(new[] { "cum", "#7" }, 7)]
-        [InlineData(new[] { "142" }, 0)]      // bare numbers are counts elsewhere, never serials
+        [InlineData(new[] { "SIN", "142" }, 142)]
+        [InlineData(new[] { "142" }, 142)]
+        [InlineData(new[] { "3", "SIN", "142" }, 142)]
+        [InlineData(new[] { "-4" }, 0)]
         [InlineData(new[] { "#0" }, 0)]
         [InlineData(new[] { "#abc" }, 0)]
         [InlineData(new string[0], 0)]
-        public void ParseSerial_RequiresTheHashPrefix(string[] terms, int expected)
+        public void ParseSerial_TakesEveryWayOfNamingABottle(string[] terms, int expected)
         {
             Assert.Equal(expected, ChateauDrink.ParseSerial(terms));
         }

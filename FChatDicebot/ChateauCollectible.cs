@@ -21,19 +21,17 @@ namespace FChatDicebot
                 .Concat(SheddingPiece.All.Select(ForPiece)).ToList();
 
         private readonly Func<Profile, string> _noun;
-        private readonly string _labeled;
         private readonly Func<Profile, Random, Collectible> _create;
 
         /// <param name="noun">What it is, given the NPC it comes from or null.</param>
         /// <param name="create">A new one, or null when the NPC has none to give.</param>
         private ChateauCollectible(string key, bool alwaysOfAnNpc, Func<Profile, string> noun,
-            Func<Profile, Random, Collectible> create, string labeled = "automagically labeled")
+            Func<Profile, Random, Collectible> create)
         {
             Key = key;
             _noun = noun;
             AlwaysOfAnNpc = alwaysOfAnNpc;
             _create = create;
-            _labeled = labeled;
         }
 
         /// <summary>How rewards name this kind. Stored in authored data, so it can't be renamed once used.</summary>
@@ -57,10 +55,9 @@ namespace FChatDicebot
 
         private static ChateauCollectible ForAutograph()
         {
-            // Someone is writing on it anyway, so the label is no magic.
             return new ChateauCollectible("autograph", true,
                 npc => "an autograph from " + npc.displayName,
-                (npc, rng) => Autograph.FromNpc(npc, rng, DateTime.UtcNow), "labeled");
+                (npc, rng) => Autograph.FromNpc(npc, rng, DateTime.UtcNow));
         }
 
         /// <summary>Whatever the NPC's own species sheds.</summary>
@@ -153,9 +150,6 @@ namespace FChatDicebot
 
             /// <summary>"a hat", "a hat from Rona", "a portrait of Rona".</summary>
             public string Noun => _kind._noun(_npc);
-
-            /// <summary>How it came by its number: "automagically labeled", or "labeled".</summary>
-            public string Labeled => _kind._labeled;
 
             /// <summary>Adds it to the profile in memory. The caller saves it.</summary>
             public Collectible AddTo(Profile profile, int serial)

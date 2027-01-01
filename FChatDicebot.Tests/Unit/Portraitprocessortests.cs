@@ -172,8 +172,9 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         {
             Dress("Bob", species, outfit);
 
-            Assert.Equal("Bob poses so Chroma can frame them, " + captured + " with a few skilled spurts of ink, label [b]#43[/b] included. "
-                + "Chroma uses all eight tentacles to pass his work to Alice, who waits for it to dry in both senses of the word.",
+            Assert.Equal("Bob poses so Chroma can frame them, " + captured + " with a few skilled spurts of ink. "
+                + "Chroma uses all eight tentacles to pass his work to Alice, who waits for it to dry in both senses of the word. "
+                + "The Chateau recognizes it as Storied Item Number 43, magically labeling it [b]SIN 43[/b].",
                 _processor.GetCompletionMessage(_database.GetProfile("Alice"), _database.GetProfile("Bob"),
                     KeepsakeProcessor.ComposeIdentifier("portrait", 43)));
         }

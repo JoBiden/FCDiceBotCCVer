@@ -207,27 +207,5 @@ namespace FChatDicebot
         {
             return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
-
-        /// <summary>
-        /// Render a run of serials as "#12, #40, #41", capped at
-        /// <paramref name="cap"/> with an "and N more" tail so one prolific donor can't push the
-        /// rest of the collection out of the message. Serial 0 (pre-backfill) renders as "#?"
-        /// rather than a misleading "#0".
-        /// </summary>
-        public static string FormatSerials(IEnumerable<int> serials, int cap)
-        {
-            if (serials == null) return string.Empty;
-            var all = serials.ToList();
-            if (all.Count == 0) return string.Empty;
-
-            var shown = all.Take(cap).Select(s => s > 0 ? "#" + s : "#?");
-            string text = string.Join(", ", shown);
-            int remaining = all.Count - cap;
-            if (remaining > 0)
-            {
-                text += ", and " + remaining + " more";
-            }
-            return text;
-        }
     }
 }

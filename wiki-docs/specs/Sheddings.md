@@ -3,7 +3,7 @@
 **Status:** Implemented.
 
 Residents can ask for, or offer, something they shed: a feather, a scale, a tuft of fur. It joins the
-new holder's collection with its own number.
+new holder's collection with its own SIN.
 
 Depends on [Collectibles](Infrastructure/Collectibles.md) for storage, listing and transfer, and
 [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions.md) for the verb pair. The

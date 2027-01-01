@@ -115,6 +115,7 @@ namespace FChatDicebot.Tests.Unit
             // nothing in the consent prompt and the completion message, which is the silent
             // half-shipped state panties were in.
             var incomplete = CollectionSections.InPrintOrder
+                .Where(s => s.PayerRefusal == null)
                 .Where(s => string.IsNullOrWhiteSpace(s.TransferNoun)
                     || string.IsNullOrWhiteSpace(s.TransferGiveFlavor)
                     || string.IsNullOrWhiteSpace(s.TransferTakeFlavor)
@@ -127,11 +128,22 @@ namespace FChatDicebot.Tests.Unit
         }
 
         [Fact]
+        public void ASectionRefusesToPay_ExactlyWhenItsItemsCantChangeHands()
+        {
+            foreach (CollectionSection section in CollectionSections.InPrintOrder)
+            {
+                bool refuses = !string.IsNullOrWhiteSpace(section.PayerRefusal);
+                Assert.Equal(!SampleItem(section).IsTransferable, refuses);
+                Assert.Equal(refuses, !string.IsNullOrWhiteSpace(section.BillerRefusal));
+            }
+        }
+
+        [Fact]
         public void EverySection_DescribesAParcelAsSomethingRecognisable()
         {
             // DescribeParcel's output goes into the consent slot that also carries currency
             // amounts, and DescribesCollectibles has to be able to tell them apart.
-            foreach (CollectionSection section in CollectionSections.InPrintOrder)
+            foreach (CollectionSection section in CollectionSections.InPrintOrder.Where(s => s.PayerRefusal == null))
             {
                 string described = section.DescribeParcel(null, new List<Collectible> { SampleItem(section) });
 
@@ -173,7 +185,7 @@ namespace FChatDicebot.Tests.Unit
         {
             Assert.NotNull(CollectionSections.ByKeyword("PANTIES"));
             Assert.IsType<BottleCollectionSection>(CollectionSections.ByKeyword("bottle"));
-            Assert.Null(CollectionSections.ByKeyword("statuettes"));
+            Assert.Null(CollectionSections.ByKeyword("trophies"));
             Assert.Null(CollectionSections.ByKeyword(null));
         }
 

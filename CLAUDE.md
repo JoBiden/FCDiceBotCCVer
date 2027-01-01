@@ -42,6 +42,7 @@ Message flow: `Program.cs` → `BotMain` (WebSocket to F-Chat, 200ms run loop, o
 - Single sources of truth — never inline these:
   - Cooldown/consent warning text: `CooldownSpec` / `ConsentWarningText`. In processors, override `BuildConsentWarning`, **never** `GetConsentWarning` — the base entry point appends the "(or !no)" decline reminder.
   - Readout formatting and section colors: `ReadoutText` / `ReadoutDomain`. Route new readouts through it.
+  - Item numbers (SIN): `StoriedItem`, for showing and reading them.
   - Themed display helpers: `ViceText.ViceName` for vices, `ScentText` for scents, `ParasiteText` for parasites.
   - `Utils.*ToText` helpers read `Identifier.displayText` from the DB, so new identifiers render with no code change.
 - Never expose "UTC day" to players — say "Chateau day" or just "day".

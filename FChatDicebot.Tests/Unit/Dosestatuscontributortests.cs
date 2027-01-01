@@ -203,6 +203,25 @@ namespace FChatDicebot.Tests.Unit.InteractionProcessors
         // ----- Multiple vices: dosed-vice satisfaction + other-vice craving co-exist -----
 
         [Fact]
+        public void Contribute_EachCravingShown_HalvesTheNext()
+        {
+            var profile = new ProfileBuilder().WithUserName("Bob").Build();
+            ViceInstance.SaveAll(profile, Enumerable.Range(0, 10)
+                .Select(i => new ViceInstance { Vice = "vice" + i, AddictionLevel = 5, DosedBy = "Alice" }).ToList());
+            var contributor = new DoseStatusContributor(new Random(42));
+
+            var shown = Enumerable.Range(0, 4000)
+                .Select(i => contributor.Contribute(profile, StatusEffectCallSite.Completion, "kiss", "", false).CompletionAppendix)
+                .ToList();
+
+            // Five on average if each rolled alone.
+            Assert.InRange(shown.Average(s => s.Count), 2.2, 2.55);
+            Assert.InRange(shown.Count(s => s.Count >= 5), 1, 60);
+            // No vice is favoured for being the oldest.
+            Assert.InRange(shown.Count(s => s.Any(l => l.Contains("vice0"))) / (double)shown.Count(s => s.Any(l => l.Contains("vice9"))), 0.8, 1.25);
+        }
+
+        [Fact]
         public void Contribute_WithinDose_DosedViceSatisfiesAndOtherVicesStillRoll()
         {
             // The user's spec: during a !dose with vice X, the X craving gets satisfied

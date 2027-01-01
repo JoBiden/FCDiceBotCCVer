@@ -113,12 +113,14 @@ Static registry of all interaction processors, keyed by interaction type. Every 
 - `SheddingProcessor` — `!shedding` and `!giveshedding`
 - `TissueProcessor` — `!tissue` and `!givetissue`; it and the four above share `KeepsakeProcessor`
 
+`StatuetteProcessor` is a `KeepsakeProcessor` too, but registers only under `!givestatuette`, because a statuette can't be asked for.
+
 **Processor folders** (under `FChatDicebot/InteractionProcessors/`):
 
 | Folder | Processors |
 |--------|------------|
 | `Casual/` | kiss, cuddle, handhold, spank, bully, boobhat, lick, pet, lapsit |
-| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, shedding, tissue, climaxfor, payment (give/receive) |
+| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, shedding, tissue, statuette, climaxfor, payment (give/receive) |
 | `Commitment/` | mark, entitle, petrify, plant, objectify, consume, employ, bond, breed, train, corruption |
 | `Consequence/` | monsterize, rename, odorize, break, dose, infest, curse |
 

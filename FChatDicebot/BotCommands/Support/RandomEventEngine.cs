@@ -771,9 +771,15 @@ namespace FChatDicebot.BotCommands.Support
                     return "the [b]" + reward.key + "[/b] curse";
 
                 case "collectible":
+                    if (StatuetteCarry.IsReward(reward.key))
+                    {
+                        if (StatuetteCarry.IsCarrying(profile, DateTime.UtcNow)) return "";
+                        StatuetteCarry.Refill(profile);
+                        return "[b]a statuette in their own likeness[/b] to give away";
+                    }
                     ChateauCollectible.Drop drop = ChateauCollectible.Find(reward.key, reward.npc, null, profile, getCast, rng);
                     if (drop == null || claimCollectibleSerial == null) return "";
-                    return "[b]" + drop.Noun + " (#" + drop.AddTo(profile, claimCollectibleSerial()).serial + ")[/b]";
+                    return "[b]" + drop.Noun + " (" + StoriedItem.Label(drop.AddTo(profile, claimCollectibleSerial()).serial) + ")[/b]";
 
                 default: // "none" and anything unrecognized: flavor only, no write.
                     return "";

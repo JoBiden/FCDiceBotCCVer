@@ -144,14 +144,9 @@ namespace FChatDicebot.BotCommands
             }
             else //no duty in progress and can work
             {
-                List<Duty> dutyList = MonDB.getDutiesByJob(userProfile.characteristics["job"]);
-                if (dutyList.Count == 0)
-                {
-                    //populate list with a generic duty if none exist for this job
-                    dutyList = MonDB.getDutiesByJob("default");
-                    dutyList[0].job = userProfile.characteristics["job"];
-                }
-                Duty duty = dutyList[random.Next(dutyList.Count)];
+                string job = userProfile.characteristics["job"];
+                Duty duty = DutyPicker.Pick(job, MonDB.getDutiesByJob(job), () => MonDB.getDutiesByJob("default"),
+                    userProfile, random, DateTime.UtcNow);
                 List<DutyResult> validResults = new List<DutyResult>();
                 message += duty.startText + "\n";
                 foreach (KeyValuePair<string, DutyResult> keyvaluepair in duty.dutyResults)

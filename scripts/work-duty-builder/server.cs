@@ -28,8 +28,9 @@ class WorkDutyBuilderServer
     // species identifier carries the category.
     static readonly string[] ConditionalKinds = new string[] { "none", "job", "trn", "cur", "mon" };
 
-    // Mirrors ChateauCollectible.All - the collectibles a duty can pay out.
-    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue",
+    // Mirrors ChateauCollectible.All - the collectibles a duty can pay out - plus StatuetteCarry.RewardKey,
+    // which hands the resident another statuette of themself to give away.
+    static readonly string[] Collectibles = new string[] { "panties", "bra", "socks", "shoes", "hat", "portrait", "autograph", "shedding", "tissue", "statuette",
         "feather", "bead of slime", "petal", "scale", "loose fragment", "bit of shell", "strand of hair",
         "tuft of fur", "horn", "lock of hair", "antler", "bristle", "tuft of wool", "tuft of fuzz",
         "strand of silk", "pinch of wing dust", "splash of lust essence", "shed sucker", "tooth", "eyelash", "leaf",
@@ -212,6 +213,9 @@ class WorkDutyBuilderServer
         string startText = Trimmed(body, "startText");
         if (string.IsNullOrEmpty(startText)) { error = "startText is required."; return null; }
 
+        int oneIn = Int(body, "oneIn", 1);
+        if (oneIn < 1) { error = "How rare: 1 in N needs N to be at least 1."; return null; }
+
         BsonArray categories = new BsonArray();
         BsonValue rawCategories;
         if (body.TryGetValue("categories", out rawCategories) && rawCategories.IsBsonArray)
@@ -292,9 +296,12 @@ class WorkDutyBuilderServer
                     {
                         if (!ContainsIgnoreCase(Collectibles, collectible)) { error = where + ": collectible must be one of: " + string.Join(", ", Collectibles); return null; }
                         collectible = Canonical(Collectibles, collectible);
-                        string npc = CanonicalNpc(Trimmed(r, "npc"), where, out error);
+                        // A duty with a statuette is only offered to someone who can take it, so
+                        // it needs no currency beside it. It is always of the resident.
+                        bool statuette = collectible == "statuette";
+                        string npc = statuette ? "" : CanonicalNpc(Trimmed(r, "npc"), where, out error);
                         if (error != null) return null;
-                        hasCollectible = true;
+                        hasCollectible = hasCollectible || !statuette;
                         // Always a single item; the bot ignores min and max here.
                         BsonDocument item = new BsonDocument
                         {
@@ -352,14 +359,16 @@ class WorkDutyBuilderServer
             return null;
         }
 
-        return new BsonDocument
+        BsonDocument duty = new BsonDocument
         {
             { "label", label },
             { "categories", categories },
             { "job", job },
             { "startText", startText },
-            { "dutyResults", dutyResults },
         };
+        if (oneIn > 1) duty.Add("oneIn", oneIn);
+        duty.Add("dutyResults", dutyResults);
+        return duty;
     }
 
     // Subdocument field names come from authored text: strip the characters Mongo

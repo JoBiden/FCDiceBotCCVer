@@ -69,6 +69,8 @@ If you add a new interaction whose past/present/future form isn't a regular `-ed
 | `[noparse]…[/noparse]` | Wrap `[user]` and `[eicon]` examples in help text so they render literally | `Usage = "!milk [noparse][user]NameInUserTag[/user][/noparse] {substance}"` |
 | `[spoiler]…[/spoiler]` | Hidden admin nudges in the missing-mapping fallback strings |  |
 
+**An item's number is its SIN** (Storied Item Number), the label the Chateau gives an item it recognizes as having a story. Write `SIN 38`, never `#38` or "number 38", and spell the name out once in help text. All of it comes from `StoriedItem`; see [Collectibles](specs/Infrastructure/Collectibles.md#storied-item-numbers).
+
 `[user]…[/user]` appears in literal usage examples and inside error text — not in narration.
 
 ### 7a. Colour

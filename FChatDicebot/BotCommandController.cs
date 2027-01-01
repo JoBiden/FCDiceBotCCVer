@@ -246,6 +246,8 @@ namespace FChatDicebot
             // which of three residents they might have meant.
             bool callerIsRegistered = MonDB.getProfile(command.characterName) != null;
 
+            command.rawTerms = c.PrepareTerms(command.rawTerms);
+
             if (callerIsRegistered && c.ResolvesRecipient())
             {
                 if (!TryResolveBareRecipient(c, command, address))

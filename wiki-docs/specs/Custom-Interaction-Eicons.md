@@ -59,7 +59,7 @@ The party an icon renders on is declared, not overridden: `InteractionProcessorB
 | Surface | Reads |
 |---------|-------|
 | the completion message | `!milk` and the clothing commands, when the item is made |
-| `!collection` rows | bottles: `Cum from Bobby [eicon] • #11, #12 • 5 chips each`; panties: `[u]Bobby[/u] [eicon] • #43` |
+| `!collection` rows | bottles: `Cum from Bobby [eicon] • SIN 11, 12 • 5 chips each`; panties: `[u]Bobby[/u] [eicon] • SIN 43` |
 | the `!drink` line | `… drinks down the tasty cum from Bobby [eicon].` |
 | the `!pay` parcel description | `two of the cum from Bobby [eicon] ([b]corrupt[/b])` — so a recipient sees whose it is before consenting |
 

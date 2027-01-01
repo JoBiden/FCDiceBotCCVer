@@ -178,6 +178,23 @@ What a resident holds from other residents never counts. For a shedding, "thing"
 a feather and a scale from one job are separate. A poverty curse takes the item from a duty's pay,
 and an employer gets no cut. `ChateauCollectible.Find` decides all of this.
 
+The reward key `statuette` isn't one of these kinds. Nothing joins the collection: it lets the resident
+give away another [statuette](../Statuettes.md) of themself.
+
+## Kinds that stay put
+
+A kind whose `IsTransferable` is false also gives its section a `PayerRefusal` and a `BillerRefusal`, which
+`!pay` answers with. `CollectionSection.CountIsPrivate` leaves a kind out of `!bank` and `!dossier`.
+Statuettes use all of them.
+
+## Storied Item Numbers
+
+Residents know a serial as a **Storied Item Number**, or SIN: the Chateau recognizes an item as having a
+story and files it. `StoriedItem` is the only place that words or reads one. Use `Recognized` for the
+sentence that announces a new item, `Label` and `List` to show one or several, and `ParseNumbers` to read
+what was typed. `#12` still works, but nothing shows it. A command that takes SINs overrides
+`ChatBotCommand.PrepareTerms`, so that the digits aren't taken for an amount or part of a name.
+
 ## Persistence and migration
 
 `Profile.milkInventory : List<MilkBottle>` becomes `Profile.collectibles : List<Collectible>`.
@@ -370,11 +387,11 @@ existed carry `"bottles"`; `CollectiblePayment.IsCollectiblePayment` resolves it
 `CollectionSections.ByKeyword`, so their completion messages still render. This is the same
 constraint the `bottleSerial` counter document carries, for the same reason.
 
-**Naming a number of the wrong kind now says so.** `#43 is a pair of panties, not one of your
+**Naming a number of the wrong kind now says so.** `SIN 43 is a pair of panties, not one of your
 bottles. Use !pay with panties instead.` — reading `Collectible.TypeLabel`, which existed for
 exactly this and had no caller.
 
-**"Nothing in your collection is numbered #99" does not name a type, and shouldn't.** Serials are
+**"Nothing in your collection is labeled SIN 99" does not name a type, and shouldn't.** Serials are
 globally exclusive (see [One shared serial space](#one-shared-serial-space)): one counter, claimed
 by every acquisition path, so bottle #12 and panties #12 cannot both exist. A number is either
 yours or nobody's, and the refusal for a number you don't hold is the same sentence whatever kind

@@ -90,8 +90,8 @@ namespace FChatDicebot.InteractionProcessors.Involved
             if (!string.IsNullOrEmpty(painted.outfit)) sitter += " in " + painted.outfit;
 
             return (subject?.displayName ?? "Someone") + " poses so Chroma can frame them, capturing " + sitter
-                + " perfectly with a few skilled spurts of ink, label [b]#" + serial + "[/b] included. Chroma uses all eight tentacles to pass his work to "
-                + (holder?.displayName ?? "someone") + ", who waits for it to dry in both senses of the word.";
+                + " perfectly with a few skilled spurts of ink. Chroma uses all eight tentacles to pass his work to "
+                + (holder?.displayName ?? "someone") + ", who waits for it to dry in both senses of the word. " + StoriedItem.Recognized(serial);
         }
 
         protected override string BuildConsentWarning(Profile initiatorProfile, Profile recipientProfile, string identifier)

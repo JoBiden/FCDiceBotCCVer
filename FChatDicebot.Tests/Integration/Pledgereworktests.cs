@@ -58,6 +58,11 @@ namespace FChatDicebot.Tests.Integration
         [Theory]
         [InlineData("[user]Bob[/user] feed cake", "Alice has pledged to feed Bob (cake) when the time is right.")]
         [InlineData("[user]Bob[/user] feed", "Alice has pledged to feed Bob when the time is right.")]
+        [InlineData("cake feed [user]Bob[/user]", "Alice has pledged to feed Bob (cake) when the time is right.")]
+        [InlineData("[user]Bob[/user] feed milk", "Alice has pledged to feed Bob (milk) when the time is right.")]
+        [InlineData("[user]Bob[/user] milk feed", "Alice has pledged to feed Bob (milk) when the time is right.")]
+        [InlineData("[user]Bob[/user] milk", "Alice has pledged to milk Bob when the time is right.")]
+        [InlineData("gold 100 pay [user]Bob[/user]", "Alice has pledged to pay Bob (100 gold) when the time is right.")]
         [InlineData("[user]Bob[/user] pay 100 gold", "Alice has pledged to pay Bob (100 gold) when the time is right.")]
         [InlineData("[user]Bob[/user] pay gold", "Alice has pledged to pay Bob (gold) when the time is right.")]
         [InlineData("[user]Bob[/user] pay", "Alice has pledged to pay Bob when the time is right.")]
@@ -528,6 +533,19 @@ namespace FChatDicebot.Tests.Integration
                 message.Replace("\r\n", "\n").TrimEnd('\n'));
             AssertBalancedTags(message);
             AssertCleanSpacing(message);
+        }
+
+        [Fact]
+        public void OtherPledgeCommands_TakeTheirWordsInAnyOrder()
+        {
+            Pledge("Alice", "[user]Bob[/user] feed cake");
+
+            FulfillPlan plan = PledgeActions.PlanFulfillment(_database, _controller, "Alice", "cake [user]Bob[/user] feed".Split(' '));
+            Assert.Null(plan.Error);
+            Assert.Equal("feed", plan.CommandName);
+            Assert.Equal(new[] { "cake", "[user]Bob[/user]" }, plan.RawTerms);
+
+            Assert.NotNull(PledgeActions.Release(_database, _controller, "Bob", "cake feed [user]Alice[/user]".Split(' ')).ChannelMessage);
         }
 
         // ---- Helpers ----

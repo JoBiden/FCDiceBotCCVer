@@ -3,7 +3,7 @@
 **Status:** Implemented.
 
 Residents can ask for, or offer, an article of clothing: panties, a bra, socks, shoes or a hat. It
-joins the new holder's collection with its own number and the name of whoever it came from.
+joins the new holder's collection with its own SIN and the name of whoever it came from.
 
 Depends on [Collectibles](Infrastructure/Collectibles.md) for storage, listing and transfer, and
 [Invertible-Role-Interactions](Infrastructure/Invertible-Role-Interactions.md) for the verb pairs.

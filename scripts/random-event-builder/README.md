@@ -61,7 +61,7 @@ as its own app. Re-run the copy above after changing the tool in the repo.
 | outcomes | Rolled by weight when the event resolves. `resultText` may use `{winners}`; rewards apply per winner. Add **conditions** to make an outcome apply only to certain winners — see below |
 
 Reward types: `currency`, `title`, `training`, `corruption`, `purity`, `invert`,
-`curse` (must be one of the engine's cataloged curses), `collectible` (one item, skipped for a winner who already holds the same thing from an event, or from the same NPC when it names one; `shedding` is whatever that NPC's species sheds, and a portrait, autograph, `shedding` or `tissue` with no NPC named is a random one's),
+`curse` (must be one of the engine's cataloged curses), `collectible` (one item, skipped for a winner who already holds the same thing from an event, or from the same NPC when it names one; `shedding` is whatever that NPC's species sheds, and a portrait, autograph, `shedding` or `tissue` with no NPC named is a random one's; `statuette` hands a winner another statuette of themself to give away, skipped for one still carrying theirs),
 `none` (pure flavor).
 Amounts are rolled between `min` and `max` per winner.
 

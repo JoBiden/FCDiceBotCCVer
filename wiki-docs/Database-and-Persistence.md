@@ -88,9 +88,9 @@ Conventions:
 
 #### Collectibles
 
-`Profile.collectibles` holds individually-identified items — the user-keyed counterpart to the fungible `currencies` dict. `Model/Collectible.cs` is the base (serial, `subjectName`, `acquiredAt`, `pastHolders`, `IsTransferable`); `Model/MilkBottle.cs` is the bottle and `Model/Clothing.cs` holds one class per article of clothing; `Model/Portrait.cs` adds the sitter's species and outfit as display text, `Model/Autograph.cs` the line that was written, `Model/Shedding.cs` the piece and the giver's species, and `Model/UsedTissue.cs` the substance. `subjectName` is `ChateauCollectible.OwnerName` for an item from the Chateau itself, and `job` is then the job of the duty that paid it, absent for one from a random event. Each element's stored `_t` is its class name, so a shipped class can't be renamed. Serials are drawn from one counter shared by every type, so serial #1 is the oldest *item* in the Chateau rather than the oldest bottle. `pastHolders` is absent until an item first changes hands through `!pay`; `CollectiblePayment.TryTransfer` then appends the resident parting with it, oldest first, and nothing displays it.
+`Profile.collectibles` holds individually-identified items — the user-keyed counterpart to the fungible `currencies` dict. `Model/Collectible.cs` is the base (serial, `subjectName`, `acquiredAt`, `pastHolders`, `IsTransferable`); `Model/MilkBottle.cs` is the bottle and `Model/Clothing.cs` holds one class per article of clothing; `Model/Likeness.cs` adds the sitter's species and outfit as display text, for `Model/Portrait.cs` and `Model/Statuette.cs`, `Model/Autograph.cs` the line that was written, `Model/Shedding.cs` the piece and the giver's species, and `Model/UsedTissue.cs` the substance. `subjectName` is `ChateauCollectible.OwnerName` for an item from the Chateau itself, and `job` is then the job of the duty that paid it, absent for one from a random event. Each element's stored `_t` is its class name, so a shipped class can't be renamed. Serials are drawn from one counter shared by every type, so serial #1 is the oldest *item* in the Chateau rather than the oldest bottle. `pastHolders` is absent until an item first changes hands through `!pay`; `CollectiblePayment.TryTransfer` then appends the resident parting with it, oldest first, and nothing displays it.
 
-Reading: `CollectionInventory` holds the type-agnostic selection (`OfType<T>`, `FindBySerial`, subject filtering and grouping, serial formatting); `BottleInventory` holds what only bottles have (substance, corruption tag, the full/empty split). Display splits the same way — `CollectionSections` lists one `CollectionSection` per kind (full and empty bottles are one stored type shown as two), and `!collection` prints the sections that had something to report.
+Reading: `CollectionInventory` holds the type-agnostic selection (`OfType<T>`, `FindBySerial`, subject filtering and grouping), `StoriedItem` how a serial is shown and typed; `BottleInventory` holds what only bottles have (substance, corruption tag, the full/empty split). Display splits the same way — `CollectionSections` lists one `CollectionSection` per kind (full and empty bottles are one stored type shown as two), and `!collection` prints the sections that had something to report.
 
 Two things about this field are unlike the rest of `Profile`, and both are load-bearing:
 
@@ -138,8 +138,9 @@ The consent workflow. Key fields (see `PendingCommand` in `Model/ChateauDB.cs` �
 **Purpose:** Job system - the authored duty scenarios `!work` and `!volunteer` roll from
 
 Each document is one scenario for one job. When a player works, one of their job's
-duties is picked at random; if a job has no duties, the `"default"` job's duties are
-used as a fallback. Model classes: `Duty`, `DutyResult`, `Reward`, `Conditional` in
+duties is picked at random; if a job has none to offer, the `"default"` job's duties are
+used as a fallback. A duty with `oneIn` above 1 is rare: it comes up one time in that many, before
+the others share the rest (`BotCommands/Support/DutyPicker.cs`). Model classes: `Duty`, `DutyResult`, `Reward`, `Conditional` in
 `FChatDicebot/Model/ChateauDB.cs`.
 
 **Document Structure:**
@@ -177,7 +178,8 @@ ONE reward is rolled from `rewardList`, weighted by `weight`, for an amount betw
 `min` and `max` inclusive; an empty `rewardList` is pure flavor. A reward can name a
 `collectible` instead of a `currency` (a `ChateauCollectible` key): one item, left out of
 the roll for a resident who already holds that kind, so such a choice also needs a
-currency. `BotCommands/Support/DutyRewardSupport.cs` does the roll.
+currency. The key `statuette` is the exception: it lets the resident give away another
+[statuette](specs/Statuettes.md), and its duty is only offered to one who has none. `BotCommands/Support/DutyRewardSupport.cs` does the roll.
 
 **Conditionals:** `conditional.type` is a three-letter kind prefix plus a lookup key,
 parsed by `BotCommands/Support/DutyConditionalSupport.cs`:
