@@ -54,14 +54,12 @@ namespace FChatDicebot.InteractionProcessors.Casual
                 pendingInteraction = interaction,
                 awaitingConsentFrom = recipient
             };
-            MonDB.addPendingCommand(pending);
-
             var processor = InteractionProcessorRegistry.GetProcessor(typedVerb);
             string consentMessage = processor != null
                 ? processor.GetConsentWarning(initiatorProfile, recipientProfile, interaction.identifier)
                 : ConsentWarningText.WithDeclineHint(
                     initiatorProfile.displayName + " wants to share a lap with " + recipientProfile.displayName + ". Do you !consent?");
-            bot.SendMessageInChannel(consentMessage, channel);
+            ConsentRequests.Post(bot, pending, consentMessage, channel);
         }
     }
 }

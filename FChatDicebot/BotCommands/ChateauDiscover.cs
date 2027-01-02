@@ -52,7 +52,8 @@ namespace FChatDicebot.BotCommands
                 Asker = address.character,
                 RecentSpeakers = commandController.MessageCameFromChannel(address)
                     ? bot.RecentSpeakers.In(address.channel, DateTime.UtcNow)
-                    : new List<string>()
+                    : new List<string>(),
+                GenderOf = bot.Genders.Of
             };
             string message = Execute(context, terms);
             SendMessageToChannelOrUser(bot, commandController, address, message);

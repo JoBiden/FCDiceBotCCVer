@@ -63,8 +63,7 @@ namespace FChatDicebot.BotCommands.Support
                 interaction.extraParameters.Add(CollectiblePayment.EncodePromise(item));
             }
 
-            MonDB.addPendingCommand(new PendingCommand { pendingInteraction = interaction, awaitingConsentFrom = recipient });
-            bot.SendMessageInChannel(processor.GetConsentWarning(initiatorProfile, recipientProfile, described), address.channel);
+            ConsentRequests.Post(bot, new PendingCommand { pendingInteraction = interaction, awaitingConsentFrom = recipient }, processor.GetConsentWarning(initiatorProfile, recipientProfile, described), address.channel);
         }
     }
 }

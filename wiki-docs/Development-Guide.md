@@ -174,13 +174,15 @@ RegisterProcessor(new WaveProcessor());
 
 ### Step 3: Command class
 
-Model it on the initiating command of a neighbor (e.g. `BotCommands/ChateauKiss.cs`): build an `Interaction`, wrap it in a `PendingCommand` (`pendingInteraction`, `awaitingConsentFrom`), save via `MonDB.addPendingCommand`, then let **the processor** produce the consent prompt:
+Model it on the initiating command of a neighbor (e.g. `BotCommands/ChateauKiss.cs`): build an `Interaction`, wrap it in a `PendingCommand` (`pendingInteraction`, `awaitingConsentFrom`), let **the processor** produce the consent prompt, and hand both to `ConsentRequests.Post`. It saves the request, posts the prompt, and applies whatever the other resident told [`!preferences`](specs/Resident-Preferences.md), so never save a `PendingCommand` yourself:
 
 ```csharp
 var processor = InteractionProcessorRegistry.GetProcessor("wave");
 string message = processor.GetConsentWarning(initiatorProfile, recipientProfile, "");
-bot.SendMessageInChannel(message, channel);
+ConsentRequests.Post(bot, pending, message, channel);
 ```
+
+If the command names a body part, fluid or other identifier of the recipient's, add it to `ConsentAsk.ThingKinds` so their answers about it count.
 
 ### Step 4: Tests
 
@@ -196,7 +198,7 @@ MonDB.setProfile(userName, profile);                 // note: two arguments
 MonDB.incrementCount(userName, "kiss");              // +1
 MonDB.changeCount(userName, "kiss", 5);              // arbitrary delta
 MonDB.changeCurrency(userName, "copper", -10);       // atomic currency change
-MonDB.addPendingCommand(pending);
+ConsentRequests.Post(bot, pending, prompt, channel); // not MonDB.addPendingCommand, which skips !preferences
 List<PendingCommand> waiting = MonDB.getPending(userName);
 MonDB.removePendingInteraction(pending.Id);
 MonDB.addInteraction(interaction);                   // history record

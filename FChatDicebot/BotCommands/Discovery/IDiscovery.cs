@@ -92,6 +92,9 @@ namespace FChatDicebot.BotCommands.Discovery
         /// <summary>Login names of everyone who spoke lately where this was asked. Empty in a direct message.</summary>
         public List<string> RecentSpeakers { get; set; } = new List<string>();
 
+        /// <summary>Login name to F-List gender, null for someone who isn't online.</summary>
+        public Func<string, string> GenderOf { get; set; } = name => null;
+
         /// <summary>Login name to profile, null for someone unregistered. Set explicitly in tests.</summary>
         public Func<string, Profile> GetProfile
         {

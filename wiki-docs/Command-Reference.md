@@ -238,7 +238,34 @@ Every section shares one row layout, built by `CollectionSection`; the subclasse
 | `!settitle` | `!settitle {slot} "{title}"` | Display a title in one of 9 dossier slots (or clear a slot) |
 | `!seteicon` | see below | Pin your own eicon to an interaction or bodypart |
 | `!setmark` | `!setmark [eicon]YourMark[/eicon]` | Legacy alias for `!seteicon mark` |
+| `!preferences` (`!prefs`) | see below | Choose what suits your character, and what you always or never consent to |
 | `!random` | `!random` / `!random <keyword/answer>` | Join the ambient random event happening in this channel |
+
+### !preferences
+
+Give the Chateau a standing answer. On its own, `!preferences` lists yours. Replies are always private, and it works in a channel or a direct message.
+
+**Usage:** `!preferences {yes, no, warn, or ask} {what it's for}`, in any order. Add a resident's name to make it only about them.
+
+| Answer | When someone asks you | In `!discover dare` |
+|---|---|---|
+| `ask` (or `default`) | You're asked, as now | Can come up |
+| `yes` | The Chateau consents for you, if you've spoken in that channel in the last 30 minutes | Can come up |
+| `warn` | You're asked, and they're told it isn't usually for you | Never comes up |
+| `no` | Declined for you | Never comes up |
+
+An answer can be for:
+
+- an interaction, with its `!`: `!preferences yes !cuddle`
+- a tier: `!preferences warn commitment`
+- a resident: `!preferences yes Queen Contract`. A yes covers casual and involved interactions only
+- a resident and anything else here: `!preferences yes Queen Contract !lap`
+- a body part or fluid: `!preferences no tail` also declines commands that use yours. `yes wing` only means you have wings
+- a scent, vice, curse or parasite: `!preferences no musk scent`. Add the kind when a word is more than one thing
+- being billed with `!pay`: `!preferences yes Queen Contract bill`. Nothing broader covers bills
+- being named in others' dares: `!preferences no dare`, or `!preferences no Queen Contract dare` for the dares of one resident
+
+`!preferences ask all` goes back to being asked about every interaction, and `!preferences reset` forgets everything. Which answer wins when several apply is in [Resident-Preferences](specs/Resident-Preferences.md#which-answer-wins).
 
 ### !seteicon
 
@@ -398,6 +425,7 @@ Many commands answer to a second name. Either name does exactly the same thing; 
 | `!identifier` | `!whatis` |
 | `!no` | `!refuse`, `!decline` |
 | `!oops` | `!o`, `!withdraw`, `!cancel` |
+| `!preferences` | `!prefs` |
 | `!statistics` | `!stats` |
 | `!volunteer` | `!v` |
 | `!work` | `!w` |

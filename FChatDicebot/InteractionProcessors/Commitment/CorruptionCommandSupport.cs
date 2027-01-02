@@ -1,3 +1,4 @@
+using FChatDicebot.BotCommands.Support;
 using FChatDicebot.Model;
 using System;
 
@@ -109,14 +110,12 @@ namespace FChatDicebot.InteractionProcessors.Commitment
                 awaitingConsentFrom = recipient
             };
 
-            MonDB.addPendingCommand(pending);
-
             var processor = InteractionProcessorRegistry.GetProcessor(effectiveVerb);
             string consentMessage = processor != null
                 ? processor.GetConsentWarning(initiatorProfile, recipientProfile, interaction.identifier)
                 : ConsentWarningText.WithDeclineHint(
                     initiatorProfile.displayName + " wants to " + effectiveVerb + " " + recipientProfile.displayName + ". Do you !consent?");
-            bot.SendMessageInChannel(consentMessage, channel);
+            ConsentRequests.Post(bot, pending, consentMessage, channel);
         }
     }
 }

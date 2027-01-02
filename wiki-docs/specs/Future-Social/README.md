@@ -9,9 +9,8 @@ Self-contained design specs for **upcoming** Chateau Contract community, relatio
 | Spec | Adds |
 |------|------|
 | [Achievement-Titles](Achievement-Titles.md) | System titles beyond "one number crosses one threshold": combo/set-completion, meta (title count), wild-state, variety/breadth, relationship depth, streaks, and narrative arcs — seven new check methods layered onto `ChateauSystemTitles`. (Owner request, not a B-number.) |
-| [Resident-Preferences](Resident-Preferences.md) | `!preferences`: standing `ask` / `yes` / `warn` / `no` answers per interaction, tier, person, body part, fluid, scent, vice, curse or parasite, used by both consent prompts and `!discover dare`, with F-List gender as a default for body parts. |
 
-Shipped out of this cluster: [Bond-Tree](../Bond-Tree.md) (B10), [Feedback](../Feedback.md) (B9), [Random-Events](../Random-Events.md) (B12) and [Winner-Count-Agreement](../Winner-Count-Agreement.md) — all now in [`specs/`](../).
+Shipped out of this cluster: [Bond-Tree](../Bond-Tree.md) (B10), [Feedback](../Feedback.md) (B9), [Random-Events](../Random-Events.md) (B12), [Resident-Preferences](../Resident-Preferences.md) and [Winner-Count-Agreement](../Winner-Count-Agreement.md) — all now in [`specs/`](../).
 
 > **B11** (resurface chips/poker/other dicebot games over which Chateau Work was layered) stays parked pending the original dicebot developer pushing their latest changes to Git, for ease of merging — not specced here.
 

@@ -1,3 +1,4 @@
+using FChatDicebot.BotCommands.Support;
 using System;
 using FChatDicebot.BotCommands.Base;
 using FChatDicebot.InteractionProcessors.Commitment;
@@ -87,8 +88,7 @@ namespace FChatDicebot.BotCommands
                 awaitingConsentFrom = recipient,
             };
 
-            MonDB.addPendingCommand(pendingTrain);
-            bot.SendMessageInChannel(message, channel);
+            ConsentRequests.Post(bot, pendingTrain, message, channel);
         }
     }
 }

@@ -2,6 +2,7 @@ using FChatDicebot.BotCommands;
 using FChatDicebot.BotCommands.Discovery;
 using FChatDicebot.InteractionProcessors;
 using FChatDicebot.Model;
+using FChatDicebot.Preferences;
 using FChatDicebot.Tests.Fixtures;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace FChatDicebot.Tests.Unit
                 new Identifier { type = "dragon", categories = new[] { "monster" }, extraParts = new[] { "wing" } },
                 new Identifier { type = "harpy", categories = new[] { "monster" }, extraParts = new[] { "wing" }, missingParts = new[] { "arm" } },
                 new Identifier { type = "alraune", categories = new[] { "monster" }, fluids = new[] { "sap", "pollen" } },
+                new Identifier { type = "sword", categories = new[] { "monster" }, missingParts = new[] { "arm", "dick" } },
                 new Identifier { type = "golem", categories = new[] { "monster" }, fluids = new string[0] },
                 new Identifier { type = "swimsuit", displayText = "a swimsuit", categories = new[] { "attire" } },
                 Id("toy", "object"), Id("statue", "object"), Id("pet", "bond"), Id("maid", "job"), Id("dance", "training"),
@@ -265,6 +267,147 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.Equal(new[] { "Bob" }, speakers.In("ADH-1", now));
             Assert.Empty(speakers.In(null, now));
+        }
+
+        // ---- What residents told !preferences ----
+
+        /// <summary>Gives them answers written "no interaction:spank, yes Bob:part:tail".</summary>
+        private static Profile Answering(Profile profile, string answers)
+        {
+            foreach (string entry in answers.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] halves = entry.Split(' ');
+                List<string> target = halves[1].Split(':').ToList();
+                string person = char.IsUpper(target[0][0]) ? target[0] : null;
+                if (person != null) target.RemoveAt(0);
+                PreferenceRules.Set(profile, person, target[0], target.Count > 1 ? target[1] : null, halves[0]);
+            }
+            return profile;
+        }
+
+        private static List<string> Dares(string bob, string alice, params string[] terms)
+        {
+            return Many(s => Context(s, new[] { Answering(Resident("Bob"), bob) }, Answering(Resident("Alice"), alice)), terms);
+        }
+
+        [Theory]
+        [InlineData("no interaction:spank", "")]
+        [InlineData("warn interaction:spank", "")]
+        [InlineData("no Alice:interaction:spank", "")]
+        [InlineData("", "no interaction:spank")]
+        [InlineData("", "warn interaction:spank")]
+        [InlineData("", "no Bob:interaction:spank")]
+        public void Dare_LeavesOutWhatEitherOfThemAnsweredWithNoOrWarn(string bob, string alice)
+        {
+            List<string> verbs = Dares(bob, alice, "dare", "casual").Select(VerbOf).Distinct().ToList();
+
+            Assert.DoesNotContain("spank", verbs);
+            Assert.Contains("kiss", verbs);
+        }
+
+        [Fact]
+        public void Dare_AskerNamingIt_OverridesTheirOwnAnswerButNotTheirPartners()
+        {
+            Assert.All(Dares("", "no interaction:spank, no tier:casual", "dare", "spank"), line => Assert.Contains("!spank Bob", line));
+            Assert.All(Dares("no interaction:spank", "", "dare", "spank"), line => Assert.Contains("between you and Rona", line));
+            Assert.All(Dares("", "no Bob:interaction:spank", "dare", "spank"), line => Assert.Contains("between you and Rona", line));
+            Assert.All(Dares("no part:wing", "", "dare", "break", "wing"), line => Assert.Contains("between you and Rona", line));
+            Assert.All(Dares("", "no part:wing", "dare", "consume", "wing"), line => Assert.Contains("!consume Bob wing", line));
+        }
+
+        [Theory]
+        [InlineData("no dare", "")]
+        [InlineData("warn dare", "")]
+        [InlineData("no Alice:dare", "")]
+        [InlineData("yes dare, no Alice:dare", "")]
+        [InlineData("no dare, yes Carol:dare", "")]
+        [InlineData("no Alice:person", "")]
+        [InlineData("", "no Bob:person")]
+        public void Dare_NeverNamesSomeoneWhoWouldRatherNot(string bob, string alice)
+        {
+            Assert.All(Dares(bob, alice, "dare"), line => Assert.Contains("between you and Rona", line));
+        }
+
+        [Theory]
+        [InlineData("no dare, yes Alice:dare")]
+        [InlineData("no dare, ask Alice:dare")]
+        [InlineData("no Carol:dare")]
+        public void Dare_AnswerAboutTheAskerBeatsTheOneForEveryone(string bob)
+        {
+            Assert.Contains(Dares(bob, "", "dare"), line => !line.Contains("between you and Rona"));
+        }
+
+        [Fact]
+        public void Dare_StillWorksForSomeoneKeptOutOfOthersDares()
+        {
+            Assert.All(Dares("", "no dare", "dare"), line => Assert.Contains("If you dare: !", line));
+        }
+
+        [Fact]
+        public void Dare_YesNeverBringsInAHeavierTier()
+        {
+            Assert.DoesNotContain("monsterize", Dares("yes interaction:monsterize", "yes interaction:monsterize", "dare").Select(VerbOf));
+        }
+
+        [Fact]
+        public void Dare_LeavesOutTheCursesAndScentsTheyRefuse()
+        {
+            Assert.Contains(Dares("", "", "dare", "consequence"), line => line.EndsWith(" bimbo"));
+            Assert.DoesNotContain(Dares("no curse:bimbo", "", "dare", "consequence"), line => line.EndsWith(" bimbo"));
+            Assert.DoesNotContain(Dares("", "no curse:bimbo", "dare", "consequence"), line => line.EndsWith(" bimbo"));
+        }
+
+        private static List<string> Broken(Profile bob, string gender = null)
+        {
+            return Many(s =>
+            {
+                DiscoveryContext c = Context(s, new[] { bob });
+                c.GenderOf = name => name == "Bob" ? gender : null;
+                return c;
+            }, "dare", "break").Select(line => line.Split(' ').Last()).Distinct().OrderBy(p => p).ToList();
+        }
+
+        [Fact]
+        public void Dare_PartsGoByTheirAnswer_ThenSpecies_ThenGender()
+        {
+            Assert.Equal(new[] { "arm", "mind" }, Broken(Resident("Bob")));
+            Assert.Equal(new[] { "arm", "mind", "wing" }, Broken(Resident("Bob", "dragon")));
+            Assert.Equal(new[] { "arm", "mind" }, Broken(Answering(Resident("Bob", "dragon"), "no part:wing")));
+            Assert.Equal(new[] { "arm", "mind", "wing" }, Broken(Answering(Resident("Bob"), "yes part:wing")));
+            Assert.Equal(new[] { "arm", "dick", "mind" }, Broken(Resident("Bob"), "Male"));
+            Assert.Equal(new[] { "arm", "mind" }, Broken(Resident("Bob"), "Female"));
+            Assert.Equal(new[] { "arm", "mind" }, Broken(Resident("Bob"), "Transgender"));
+            Assert.Equal(new[] { "arm", "mind" }, Broken(Answering(Resident("Bob"), "no part:dick"), "Male"));
+            // No fleshy body, whatever their gender.
+            Assert.Equal(new[] { "mind" }, Broken(Resident("Bob", "sword"), "Male"));
+        }
+
+        [Fact]
+        public void Dare_FluidsGoByTheirAnswerFirst()
+        {
+            List<string> milked = Dares("yes fluid:cum, no fluid:sweat", "", "dare", "milk").Where(l => l.Contains("!milk"))
+                .Select(line => line.Split(' ').Last()).Distinct().OrderBy(f => f).ToList();
+            Assert.Equal(new[] { "cum", "saliva" }, milked);
+        }
+
+        // ---- F-List gender ----
+
+        [Fact]
+        public void Genders_ComeFromTheLoginMessages()
+        {
+            var genders = new CharacterGenders();
+            genders.Read("LIS", "{\"characters\":[[\"Alice\",\"Female\",\"online\",\"hi \\\"there\\\"\"],[\"Bob\",\"Cunt-boy\",\"busy\",\"\"]]}");
+            genders.Read("LIS", "{\"characters\":[[\"Cleo\",\"None\",\"online\",\"\"]]}");
+            genders.Read("NLN", "{\"status\":\"online\",\"gender\":\"Male-Herm\",\"identity\":\"Dee\"}");
+
+            Assert.Equal("Female", genders.Of("alice"));
+            Assert.Equal("Cunt-boy", genders.Of("Bob"));
+            Assert.Equal("None", genders.Of("Cleo"));
+            Assert.Equal("Male-Herm", genders.Of("Dee"));
+
+            genders.Read("FLN", "{\"character\":\"Alice\"}");
+            Assert.Null(genders.Of("Alice"));
+            Assert.Null(genders.Of(null));
         }
     }
 

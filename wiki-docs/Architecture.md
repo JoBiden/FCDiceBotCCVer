@@ -161,7 +161,9 @@ USER: types "!kiss [user]Target[/user]" (or "!kiss target") in a channel
   → BotCommandController.RunChatBotCommand(): find ChateauKiss,
     check permissions, resolve bare-name target
   → ChateauKiss.Run(bot, commandController, rawTerms, terms, address, command):
-    validate profiles, create PendingCommand in Mongo, post consent prompt
+    validate profiles, build a PendingCommand and its consent prompt
+  → ConsentRequests.Post(): apply the target's !preferences (a standing yes
+    or no settles it here), otherwise save the PendingCommand and post the prompt
   → Channel: "Alice wants to give you a kiss, Bob. Do you !consent to a smooch? (or !no)"
 
 TARGET: types "!consent" (or !no to decline; initiator can !oops to withdraw)

@@ -86,6 +86,7 @@ namespace FChatDicebot
         // in Run() once the database is initialized. Profile reads/writes go through MonDB.
         public BotCommands.Support.RandomEventEngine RandomEventEngine;
         public readonly RecentSpeakers RecentSpeakers = new RecentSpeakers();
+        public readonly CharacterGenders Genders = new CharacterGenders();
         public AccountSettings AccountSettings;
         public List<SavedSlotsSetting> SavedSlots;
         public List<SavedDeck> SavedDecks;
@@ -1167,14 +1168,16 @@ namespace FChatDicebot
                 switch (messageType)
                 {
                     case "NLN": //a user connected
-                    case "STA": //status change for character
                     case "FLN": //a user disconnected
+                    case "LIS": //all online characters, gender, status
+                        Genders.Read(messageType, trimmedChatCommand);
+                        break;
+                    case "STA": //status change for character
                     case "LRP": //a (friend?) user is setting status to looking for RP
                         break;
                     case "RLL": //a user generated /roll using FChat's roll
                         break;
                     case "ICH": //initial channel users
-                    case "LIS": //all online characters, gender, status
                         break;
                     case "COL": //channel OP list, sent in response to join channel and when op list requested
                         COLserver colinfo = JsonConvert.DeserializeObject<COLserver>(trimmedChatCommand);
@@ -1389,7 +1392,7 @@ namespace FChatDicebot
             return commandTerms;
         }
 
-        public void SendMessageInChannel(string message, MessageAddress address)
+        public virtual void SendMessageInChannel(string message, MessageAddress address)
         {
             ChannelSettings settings = GetChannelSettings(address);
             message = TextFormat.ApplyNumberCommasIfNecessary(message, settings);
@@ -1437,7 +1440,7 @@ namespace FChatDicebot
             }
         }
 
-        public void SendPrivateMessage(string message, MessageAddress address)// string recipient)
+        public virtual void SendPrivateMessage(string message, MessageAddress address)// string recipient)
         {
             ChannelSettings settings = GetChannelSettings(address);
             // Private messages always get thousands separators. ShowCommasInNumbers is a

@@ -88,6 +88,7 @@ Design + as-implemented documentation for the Chateau Contract interaction syste
 | Spec | Adds |
 |------|------|
 | [Custom-Interaction-Eicons](Custom-Interaction-Eicons.md) | `!seteicon {interaction\|bodypart} [eicon]…[/eicon]` to pin your own eicon to any interaction (shown on its completion message) or to one of your bodyparts (shown on any interaction involving that part). Verb-keyed storage (`InteractionEiconSupport`), `EiconAppliesToBothParties` directionality, per-processor `BodypartEiconRule`, group + lap-stack rules, `!birth` special-case, and the admin-set `Identifier.eicon` surfaced in `!whatis`. Subsumes `!setmark` (now a legacy alias) and the hardcoded `qcass` easter egg. |
+| [Resident-Preferences](Resident-Preferences.md) | `!preferences`: standing `ask` / `yes` / `warn` / `no` answers per interaction, tier, person, body part, fluid, scent, vice, curse or parasite. Adds `ConsentRequests`, the one doorway for consent requests, and F-List gender as a default for dares. |
 
 ## Upcoming features
 
@@ -96,7 +97,6 @@ Designed but unshipped:
 | Spec | Status |
 |------|--------|
 | [Achievement-Titles](Future-Social/Achievement-Titles.md) | Planned. Title shapes beyond "one number crosses one threshold". |
-| [Resident-Preferences](Future-Social/Resident-Preferences.md) | Planned. `!preferences`: what fits a resident's character, and what they always, rarely or never consent to. |
 | [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) | **Shelved.** Covers named offspring; the authored cast shipped separately, see [NPC-Cast](NPC-Cast.md). Breed-and-Birth shipped without it and degrades gracefully. |
 
 See [`Future-Interactions/README.md`](Future-Interactions/README.md) and [`Future-Social/README.md`](Future-Social/README.md) for the full designs, organized by tier and dependency.

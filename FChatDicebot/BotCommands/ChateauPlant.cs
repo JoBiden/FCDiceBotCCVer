@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FChatDicebot.BotCommands.Support;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -81,9 +82,7 @@ namespace FChatDicebot.BotCommands
                 pendingPlant.pendingInteraction = plantInteraction;
                 pendingPlant.awaitingConsentFrom = recipient;
 
-                MonDB.addPendingCommand(pendingPlant);
-
-                bot.SendMessageInChannel(message, channel);
+                ConsentRequests.Post(bot, pendingPlant, message, channel);
             }
         }
     }

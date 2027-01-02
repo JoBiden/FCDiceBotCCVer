@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FChatDicebot.BotCommands.Support;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -62,12 +63,10 @@ namespace FChatDicebot.BotCommands
             pendingKiss.pendingInteraction = kiss;
             pendingKiss.awaitingConsentFrom = recipient;
 
-            MonDB.addPendingCommand(pendingKiss);
-
             // Delegate consent wording to the processor so it stays in one place.
             var processor = InteractionProcessors.InteractionProcessorRegistry.GetProcessor("kiss");
             string message = processor.GetConsentWarning(initiatorProfile, recipientProfile, "");
-            bot.SendMessageInChannel(message, channel);
+            ConsentRequests.Post(bot, pendingKiss, message, channel);
         }
     }
 }

@@ -1,3 +1,4 @@
+using FChatDicebot.BotCommands.Support;
 using System;
 using FChatDicebot.BotCommands.Base;
 using FChatDicebot.InteractionProcessors;
@@ -82,12 +83,10 @@ namespace FChatDicebot.BotCommands
                 awaitingConsentFrom = recipient
             };
 
-            MonDB.addPendingCommand(pendingOdorize);
-
             // Delegate consent wording to the processor so it stays in one place.
             var processor = InteractionProcessorRegistry.GetProcessor("odorize");
             string message = processor.GetConsentWarning(initiatorProfile, recipientProfile, scent);
-            bot.SendMessageInChannel(message, channel);
+            ConsentRequests.Post(bot, pendingOdorize, message, channel);
         }
     }
 }
