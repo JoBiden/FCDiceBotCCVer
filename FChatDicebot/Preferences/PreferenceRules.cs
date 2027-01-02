@@ -217,6 +217,15 @@ namespace FChatDicebot.Preferences
             profile.preferences = kept.Count == 0 ? null : kept;
         }
 
+        /// <summary>Follows a resident to a new login name. Returns whether this profile had answers about them.</summary>
+        public static bool Repoint(Profile profile, string oldName, string newName)
+        {
+            List<ResidentPreference> about = (profile.preferences ?? new List<ResidentPreference>())
+                .Where(p => p.person != null && Same(p.person, oldName)).ToList();
+            about.ForEach(p => p.person = newName);
+            return about.Count > 0;
+        }
+
         private static bool BroaderAnswerCovers(List<ResidentPreference> others, string person, string kind, string name)
         {
             if (kind == PreferenceKind.Dare) return false;

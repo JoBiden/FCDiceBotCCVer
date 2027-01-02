@@ -61,7 +61,7 @@ Most lasting effects have a themed reversal, each with its own cost or time gate
 !cuddle bob smith jane doe    (group casual)
 ```
 
-The initiating command validates both profiles, writes a `PendingCommand` to Mongo (`pendingInteraction`, `awaitingConsentFrom`), and posts the processor's consent prompt. Every prompt ends with the decline reminder:
+The initiating command validates both profiles and hands `ConsentRequests.Post` a `PendingCommand` (`pendingInteraction`, `awaitingConsentFrom`) and the processor's consent prompt. That applies what the recipient told [`!preferences`](specs/Resident-Preferences.md): a standing yes or no settles the request there. Otherwise it writes the request to Mongo and posts the prompt. Every prompt ends with the decline reminder:
 
 ```
 Alice wants to give you a kiss, Bob. Do you !consent to a smooch? (or !no)

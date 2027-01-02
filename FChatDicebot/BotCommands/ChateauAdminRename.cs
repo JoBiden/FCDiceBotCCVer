@@ -8,6 +8,7 @@ using FChatDicebot.SavedData;
 using Newtonsoft.Json;
 using FChatDicebot.DiceFunctions;
 using FChatDicebot.Model;
+using FChatDicebot.Preferences;
 using System.ComponentModel;
 
 namespace FChatDicebot.BotCommands
@@ -106,6 +107,11 @@ namespace FChatDicebot.BotCommands
                         MonDB.setProfile(partnerProfile.userName, partnerProfile);
                         message = message + "Done!\n";
                     }
+                }
+
+                foreach (Profile answering in MonDB.getAllProfiles().Where(p => PreferenceRules.Repoint(p, targetProfile, newUserName)))
+                {
+                    MonDB.setProfile(answering.userName, answering);
                 }
 
                 oldProfile.userName = newUserName;

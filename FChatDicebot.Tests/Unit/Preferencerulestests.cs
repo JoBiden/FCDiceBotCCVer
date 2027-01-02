@@ -156,5 +156,15 @@ namespace FChatDicebot.Tests.Unit
 
             Assert.Equal("no :part:tail, yes :fluid:milk, no :dare", Saved(profile));
         }
+
+        [Fact]
+        public void Answers_FollowSomeoneToANewLoginName()
+        {
+            var profile = new Profile { preferences = Answers("no Queen:person, no Bob:person, no :interaction:spank") };
+
+            Assert.True(PreferenceRules.Repoint(profile, "Queen", "Empress"));
+            Assert.Equal("no Empress:person, no Bob:person, no :interaction:spank", Saved(profile));
+            Assert.False(PreferenceRules.Repoint(profile, "Queen", "Empress"));
+        }
     }
 }

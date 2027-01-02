@@ -52,8 +52,9 @@ Each owns a list of whole-sentence formats and fills one at random, placing its 
 
 - **Partner.** A registered resident who spoke in the same channel within `RecentSpeakers.Window`, never the asker. `RecentSpeakers` is in memory only and starts empty after a restart. With nobody fitting, or in a direct message, an NPC: those dares give no command, since an NPC can't answer `!consent`.
 - **Tiers.** With none named, only the dares marked `Light` are rolled. `mark` is a commitment in practice as well as in name, so it takes `!discover dare commitment`. Golden is never suggested, as a command or a substance. `!pay` is left out too, since it needs an amount.
-- **Fluids.** `milk`, `drinkfrom` and `letdrink` roll from `SpeciesBody.Fluids`, which reads `fluids` off the species' identifier and takes anyone without one for human (saliva and sweat). Someone whose species has nothing to draw is passed over. NPCs use `Profile.tissueSubstances`. `feed` rolls from the substances that are food.
-- **Bodyparts.** `mark` and `break` go by the other resident's body, `consume` by the asker's: a human one plus the species' `extraParts`, minus its `missingParts`. Breasts and genitals are never assumed unless `extraParts` says so, since residents don't tell us. A part the asker names is used whoever they are. `scripts/seed-species-bodies.js` holds the starting values.
+- **Fluids.** `milk`, `drinkfrom` and `letdrink` roll from `SpeciesBody.Fluids`, which goes by their own `!preferences`, then `fluids` on the species' identifier, and takes anyone with neither for human (saliva and sweat). Someone whose species has nothing to draw is passed over. NPCs use `Profile.tissueSubstances`. `feed` rolls from the substances that are food.
+- **Bodyparts.** `mark` and `break` go by the other resident's body, `consume` by the asker's: a human one plus the species' `extraParts`, minus its `missingParts`. Their own `!preferences` come before both. Breasts and genitals are only assumed when one of those or their F-List gender says so (`CharacterGenders`). A part the asker names is used whatever we assume. `scripts/seed-species-bodies.js` holds the starting values.
+- **Preferences.** An interaction that either of them answered with `no` or `warn` is left out, and `no dare` keeps a resident out of others' dares. See [Resident-Preferences](Resident-Preferences.md#how-a-dare-decides).
 - **The name to type** is the display name, or the login name in its `[user]` tag when the bare name is shared or holds a word the command would take for something else.
 
 `tease` only uses touches with no command of their own, so it never repeats a dare; a test holds that.
@@ -106,7 +107,9 @@ Structuring the record also fixes a latent defect in those readouts: a mixed bro
 | `FChatDicebot/BotCommands/Discovery/NpcDiscovery.cs` etc. | One file per composite (`Npc`, `Encounter`, `Scene`, `Offspring`, `Item`, `Dare`, `Tease`) |
 | `FChatDicebot/BotCommands/Discovery/SpeciesBody.cs` | What someone's body can be assumed to make and have |
 | `scripts/seed-species-bodies.js` | Sets `fluids`, `extraParts` and `missingParts` on the monster identifiers |
+| `scripts/seed-fleshless-species.js` | Adds breasts and genitals to `missingParts` for armor, beholder, chomp, skeleton and sword |
 | `FChatDicebot/RecentSpeakers.cs` | Who spoke in each channel lately |
+| `FChatDicebot/CharacterGenders.cs` | F-List gender of everyone online |
 | `FChatDicebot/Model/ChateauDB.cs` | `BirthRecord` |
 | `FChatDicebot/Database/Ichateaudatabase.cs`, `Chateaudatabase.cs`, `MonDB.cs` | `AddBirthRecord` / `GetAllBirthRecords` |
 | `FChatDicebot/BotCommands/ChateauBirth.cs` | `BuildBirthRecord`, `RecordPointer`, the write in `ExecuteBirth` |

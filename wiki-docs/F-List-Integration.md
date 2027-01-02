@@ -29,7 +29,8 @@ The `switch` in `OnMessage` is authoritative.
 | `COL` | Channel op list: releases commands that were waiting on an op check, and caches the ops |
 | `CDS` | Channel description: marks the channel as joined |
 | `ERR` | Logged |
-| `NLN`, `FLN`, `STA`, `LIS`, `ICH`, `LCH`, `LRP`, `RLL` | Ignored |
+| `LIS`, `NLN`, `FLN` | Who is online and their gender: kept in memory by `CharacterGenders`, for what `!discover dare` assumes of a body |
+| `STA`, `ICH`, `LCH`, `LRP`, `RLL` | Ignored |
 
 Anything else is logged and otherwise ignored.
 
