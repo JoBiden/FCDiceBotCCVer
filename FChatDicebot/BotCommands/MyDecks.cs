@@ -18,7 +18,7 @@ namespace FChatDicebot.BotCommands
             RequireBotAdmin = false;
             RequireChannelAdmin = false;
             RequireChannel = false;
-            LockCategory = CommandLockCategory.SavedTables;
+            LockCategory = CommandLockCategory.SavedDecks;
         }
 
         public override void Run(BotMain bot, BotCommandController commandController, string[] rawTerms, string[] terms, MessageAddress address, UserGeneratedCommand command)

@@ -18,6 +18,7 @@ Depends on [Collectibles](Infrastructure/Collectibles.md) for storage and listin
 - **Getting another sooner.** A duty or random event reward with the `collectible` key `statuette`
   clears the timer. A resident still carrying theirs is given nothing. A poverty curse doesn't take it
   and an employer gets no cut.
+- **It's a commitment interaction**, unlike the other keepsakes, since a resident has to work to get another.
 - **It can't be asked for.** There is no `!statuette`. `StatuetteProcessor` is registered under the
   giving verb only, so `!pledge` can promise one but not promise to ask for one.
 - **It can't be passed on.** `Statuette.IsTransferable` is false, and `!pay` answers with the section's
@@ -49,7 +50,7 @@ No random event pays one yet. The Random Event Builder can author it.
 |---|---|
 | `Model/Statuette.cs`, `Model/Likeness.cs` | the stored class, and what it shares with portraits |
 | `StatuetteCarry.cs` | whether a resident carries one, the refill, and the closing `!collection` line |
-| `InteractionProcessors/Involved/StatuetteProcessor.cs` | prompts, refusals and completion text |
+| `InteractionProcessors/Commitment/StatuetteProcessor.cs` | prompts, refusals and completion text |
 | `StatuetteCollectionSection.cs` | the `!collection` display and the `!pay` refusals |
 | `BotCommands/Support/DutyPicker.cs`, `DutyRewardSupport.cs` | rare duties, and the reward |
 | `FChatDicebot.Tests/Unit/Statuetteprocessortests.cs` | tests |

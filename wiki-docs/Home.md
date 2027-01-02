@@ -26,7 +26,6 @@ FCDiceBot is a feature-rich chatbot designed for F-List chat that provides:
 - **Card Deck Management** - Playing cards, Tarot, Uno, and custom decks
 - **Currency Wagers** - Games and slots played for Chateau currencies
 - **Game Sessions** - Poker, blackjack, roulette, chess, and more
-- **Roll Tables** - User-created weighted random tables
 - **Slot Machines** - Customizable slot games with payout multipliers
 
 ### Chateau Contract System

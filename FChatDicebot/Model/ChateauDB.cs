@@ -260,6 +260,8 @@ namespace FChatDicebot.Model
         public string[] extraParams { get; set; }
         public string description { get; set; }
     }
+    // Ignoring fields it doesn't know lets a build read a catalog seeded for a newer one.
+    [BsonIgnoreExtraElements]
     public class Identifier
     {
         [BsonId]
@@ -295,6 +297,15 @@ namespace FChatDicebot.Model
         public int broodSizeMin { get; set; } = 0;
         [BsonIgnoreIfDefault]
         public int broodSizeMax { get; set; } = 0;
+        // Monster-only: what a body of this species makes and has, for suggestions that should fit
+        // the character (SpeciesBody). Unset means human; an empty fluids list means none at all.
+        // Seeded by scripts/seed-species-bodies.js.
+        [BsonIgnoreIfNull]
+        public string[] fluids { get; set; }
+        [BsonIgnoreIfNull]
+        public string[] extraParts { get; set; }
+        [BsonIgnoreIfNull]
+        public string[] missingParts { get; set; }
     }
     [BsonIgnoreExtraElements]
     public class Interaction

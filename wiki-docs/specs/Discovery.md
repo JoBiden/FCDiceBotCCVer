@@ -2,17 +2,9 @@
 
 **Status:** Implemented.
 
-A Chateau-side counterpart to the legacy `!rolltable`: instead of rolling a hand-authored table off disk, it composes a result out of the Chateau's own database and narrates it as something the resident *found*. The framing is deliberate — the species, jobs, rooms, objects and scents all already exist in the `Identifiers` collection, and `!discover offspring` reports a real birth out of the ledger. Nothing is invented and nothing is persisted.
+It composes a result out of the Chateau's own database and narrates it as something the resident *found*. The framing is deliberate — the species, jobs, rooms, objects and scents all already exist in the `Identifiers` collection, and `!discover offspring` reports a real birth out of the ledger. Nothing is invented and nothing is persisted.
 
-## Why not extend `!rolltable`
-
-Three reasons, all of which would have been silent failures:
-
-1. **Channel gating.** `!rolltable` is refused unless `ChannelSettings.AllowTableRolls` is on, and non-default tables additionally need `AllowCustomTableRolls` (`BotCommands/RollTable.cs`). A Chateau feature hung off that would vanish in any channel where nobody ever enabled legacy tables.
-2. **Name shadowing.** Saved tables live in `C:\BotData\DiceBot\`, not in the repo, so the set of names in production is unknown at build time. A virtual table named `monster` could be permanently shadowed by a saved one with nothing to indicate it.
-3. **Conventions.** `RollTable.cs` predates `ReadoutText`, `MonDB` and the Chateau help categories.
-
-`!discover` is therefore its own command, and `RelatedCommands` on each side points at the other.
+It replaced the legacy `!rolltable` and its saved tables, which were removed once `toy`, `restraint`, `dare` and `tease` had taken over the entries worth keeping. `saved_tables.txt` is no longer read.
 
 ## Command surface
 
@@ -36,6 +28,9 @@ One `IDiscovery` implementation per composite, registered explicitly in `Discove
 | `encounter` | `creature` | monster + location |
 | `scene` | `room` | location + object + scent |
 | `offspring` | `child`, `birth` | the `BirthRecords` ledger |
+| `toy`, `restraint` | none | a hand-written list each, in `ItemDiscovery` |
+| `dare` | none | interaction + identifier + partner |
+| `tease` | none | touch + bodypart |
 
 **Settling a roll in advance.** `DiscoverySupport.RollEach` applies the extra words to exactly one roll: the first category holding an identifier of that name, or failing that the first with a subcategory of that name. So `!discover npc maid` fixes the job and `!discover encounter topfloor` the location. Names beat subcategories because several words are both (`dragon`, `slime`). Matching ignores spaces and also reads `displayText`, so "queen slime" finds `queenslime`. `offspring` matches a species or a breed-time category instead.
 
@@ -50,6 +45,20 @@ Each owns a list of whole-sentence formats and fills one at random, placing its 
 ### The generic category roll
 
 `ChateauDiscover.DiscoverInCategory` has no per-category code: it picks an identifier carrying the named category, renders it, and appends the identifier's own `description` and `eicon`. Its wording varies the same way, except that only categories listed in `ChateauDiscover.NounCategories` use the formats that treat the category as a noun; "Looking for an aquatic?" is not a sentence, so anything unlisted falls back to "Filed under". Every category in the `Identifiers` collection is therefore discoverable, and one added later works with no deploy — the same property `Identifier.displayText` already has.
+
+### Dares
+
+`DareDiscovery.All` lists every interaction a dare can suggest, with its tier, its wording and the category it rolls from. `DareAgreementTests` holds the tiers and categories to the processors and commands.
+
+- **Partner.** A registered resident who spoke in the same channel within `RecentSpeakers.Window`, never the asker. `RecentSpeakers` is in memory only and starts empty after a restart. With nobody fitting, or in a direct message, an NPC: those dares give no command, since an NPC can't answer `!consent`.
+- **Tiers.** With none named, only the dares marked `Light` are rolled. `mark` is a commitment in practice as well as in name, so it takes `!discover dare commitment`. Golden is never suggested, as a command or a substance. `!pay` is left out too, since it needs an amount.
+- **Fluids.** `milk`, `drinkfrom` and `letdrink` roll from `SpeciesBody.Fluids`, which reads `fluids` off the species' identifier and takes anyone without one for human (saliva and sweat). Someone whose species has nothing to draw is passed over. NPCs use `Profile.tissueSubstances`. `feed` rolls from the substances that are food.
+- **Bodyparts.** `mark` and `break` go by the other resident's body, `consume` by the asker's: a human one plus the species' `extraParts`, minus its `missingParts`. Breasts and genitals are never assumed unless `extraParts` says so, since residents don't tell us. A part the asker names is used whoever they are. `scripts/seed-species-bodies.js` holds the starting values.
+- **The name to type** is the display name, or the login name in its `[user]` tag when the bare name is shared or holds a word the command would take for something else.
+
+`tease` only uses touches with no command of their own, so it never repeats a dare; a test holds that.
+
+A subject word that is also an identifier gives way to its category: `!discover object toy` is the object.
 
 ## Rendering rules
 
@@ -94,12 +103,16 @@ Structuring the record also fixes a latent defect in those readouts: a mixed bro
 | `FChatDicebot/BotCommands/Discovery/DiscoveryRegistry.cs` | Explicit registration, key + alias resolution |
 | `FChatDicebot/BotCommands/Discovery/DiscoverySupport.cs` | Category filtering, shuffled picking, per-category rendering, the unusable-rendering guard |
 | `FChatDicebot/BotCommands/Discovery/DiscoveryFormat.cs` | Filling a sentence format: articles and capitals |
-| `FChatDicebot/BotCommands/Discovery/NpcDiscovery.cs` etc. | One file per composite (`Npc`, `Encounter`, `Scene`, `Offspring`) |
+| `FChatDicebot/BotCommands/Discovery/NpcDiscovery.cs` etc. | One file per composite (`Npc`, `Encounter`, `Scene`, `Offspring`, `Item`, `Dare`, `Tease`) |
+| `FChatDicebot/BotCommands/Discovery/SpeciesBody.cs` | What someone's body can be assumed to make and have |
+| `scripts/seed-species-bodies.js` | Sets `fluids`, `extraParts` and `missingParts` on the monster identifiers |
+| `FChatDicebot/RecentSpeakers.cs` | Who spoke in each channel lately |
 | `FChatDicebot/Model/ChateauDB.cs` | `BirthRecord` |
 | `FChatDicebot/Database/Ichateaudatabase.cs`, `Chateaudatabase.cs`, `MonDB.cs` | `AddBirthRecord` / `GetAllBirthRecords` |
 | `FChatDicebot/BotCommands/ChateauBirth.cs` | `BuildBirthRecord`, `RecordPointer`, the write in `ExecuteBirth` |
 | `scripts/backfill-birth-records.js` | Historical reconstruction |
 | `FChatDicebot.Tests/Unit/Discoverytests.cs` | Registry, filtering, rendering guards, every composite, offspring weighting, dispatch |
+| `FChatDicebot.Tests/Unit/Discoverdaretests.cs` | Items, dares, teases, recent speakers |
 | `FChatDicebot.Tests/Unit/Chateaubirthtests.cs` | Record written, line stamped, statistics parsers still fed, mixed broods |
 
 ## Deliberately not built

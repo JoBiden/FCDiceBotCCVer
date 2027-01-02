@@ -83,6 +83,11 @@ namespace FChatDicebot
             "all", "random", "mixed", "self", "me", "none", "list", "help",
         };
 
+        internal static bool IsReserved(string word)
+        {
+            return ReservedTerms.Contains(word);
+        }
+
         /// <summary>
         /// Shortest bare text we'll accept for a *prefix* match. Exact and display-name matches
         /// have no minimum — if someone's name really is "Jo", typing "jo" should find them —

@@ -1,9 +1,10 @@
 using FChatDicebot.Database;
+using FChatDicebot.InteractionProcessors.Involved;
 using FChatDicebot.Model;
 using System;
 using System.Linq;
 
-namespace FChatDicebot.InteractionProcessors.Involved
+namespace FChatDicebot.InteractionProcessors.Commitment
 {
     /// <summary>
     /// <c>!givestatuette</c>: a resident gives away the one statuette of themself they carry. It can't
@@ -23,6 +24,9 @@ namespace FChatDicebot.InteractionProcessors.Involved
 
         public override RoleSpec Roles => StatuetteRoles;
         public override string InteractionType => Verb;
+
+        /// <summary>Above the other keepsakes, since another to give has to be worked for.</summary>
+        public override string InvestmentLevel => "commitment";
 
         public override string GetPromisePhrase(string typedVerb, string otherName, bool toPledger)
         {

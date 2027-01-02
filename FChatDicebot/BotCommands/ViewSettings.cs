@@ -61,8 +61,7 @@ namespace FChatDicebot.BotCommands
             PrintSetting cards = thisChannel.CardPrintSetting ?? new PrintSetting();
 
             return thisChannel.Name + " [b]Channel Settings[/b]: \n"
-                + Row("StartupChannel", thisChannel.StartupChannel, "AllowTableInfo", thisChannel.AllowTableInfo, "AllowTableRolls", thisChannel.AllowTableRolls,
-                    "AllowCustomTableRolls", thisChannel.AllowCustomTableRolls)
+                + Row("StartupChannel", thisChannel.StartupChannel, "AllowTableInfo", thisChannel.AllowTableInfo)
                 + Row("AllowChips", thisChannel.AllowChips, "AllowSlots", thisChannel.AllowSlots, "DefaultSlotsType", thisChannel.DefaultSlotsType,
                     "SlotsMultiplierLimit", thisChannel.SlotsMultiplierLimit, "SlotsCooldownSeconds", thisChannel.SlotsCooldownSeconds,
                     "RemoveSlotsCooldown", thisChannel.RemoveSlotsCooldown, "ShowSpoilerSlots", thisChannel.ShowSpoilerSlots)

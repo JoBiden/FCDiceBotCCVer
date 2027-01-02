@@ -38,7 +38,6 @@ namespace FChatDicebot
         public const string BackupFolder = "C:\\BotData\\DiceBot\\ImmediateBackup";
         public const string TestFilePrefix = "_test_";
         public const string AccountSettingsFileName = "account_settings.txt";
-        public const string SavedTablesFileName = "saved_tables.txt";
         public const string SavedSlotsFileName = "saved_slots.txt";
         public const string SavedDecksFileName = "saved_decks.txt";
         public const string ChannelSettingsFileName = "channel_settings.txt";
@@ -86,23 +85,17 @@ namespace FChatDicebot
         // Ambient "random events" scheduler/resolver (B12). In-memory per-channel state; created
         // in Run() once the database is initialized. Profile reads/writes go through MonDB.
         public BotCommands.Support.RandomEventEngine RandomEventEngine;
+        public readonly RecentSpeakers RecentSpeakers = new RecentSpeakers();
         public AccountSettings AccountSettings;
-        public List<SavedRollTable> SavedTables;
         public List<SavedSlotsSetting> SavedSlots;
         public List<SavedDeck> SavedDecks;
         public List<ChannelSettings> SavedChannelSettings;
         public List<ChipsCoupon> ChipsCoupons;
 
 
-        public const int MinimumCharactersTableId = 2;
-        public const int MaximumCharactersTableName = 80; //30; 1.42c
-        public const int MaximumCharactersTableDescription = 1000; //300; 1.42c
-        public const int MaximumCharactersTableEntryDescription = 500; //200; 1.42c
-        public const int MaximumRollTriggersPerEntry = 4;
-        public const int MaximumSavedTablesPerCharacter = 4;
+        public const int MaximumSavedDecksPerCharacter = 4;
         public const int MaximumJobTiers = 10;
         public const int MaximumCharactersEiconName = 50; //50 1.42c
-        public const int MaximumSavedEntriesPerTable = 50;
         public const int MaximumCardsInDeck = 200;
         public const int ReconnectTimeMs = 120000; //2 minutes reconnect time, was 5 in 1.42c
         public const int InitialWaitTime = 5000;
@@ -166,8 +159,6 @@ namespace FChatDicebot
             LoadAccountSettings();
 
             LoadChannelSettings();
-
-            LoadSavedTables();
 
 
             LoadSavedSlots();
@@ -296,36 +287,6 @@ namespace FChatDicebot
             }
         }
 
-        private void LoadSavedTables()
-        {
-            string path = Utils.GetTotalFileName(FileFolder, SavedTablesFileName);
-            try
-            {
-                VerifyDirectoryExists();
-
-                if (File.Exists(path))
-                {
-                    string fileText = File.ReadAllText(path, Encoding.ASCII);
-
-                    if (_debug)
-                        Console.WriteLine("read " + path);
-
-                    SavedTables = JsonConvert.DeserializeObject<List<SavedRollTable>>(fileText);
-
-                    if (_debug)
-                        Console.WriteLine("loaded SavedTables successfully.");
-                }
-                else
-                {
-                    Console.WriteLine("LoadSavedTables file does not exist.");
-                }
-            }
-            catch (System.Exception exc)
-            {
-                Console.WriteLine("Exception: Failed to load LoadSavedTables for " + path + "\n" + exc.ToString());
-            }
-        }
-
         private void BackupAllData()
         {
             VerifyDirectoryExists(FileFolder);
@@ -339,7 +300,6 @@ namespace FChatDicebot
             Utils.CopyFile(AccountSettingsFileName, FileFolder, BackupFolder);
             Utils.CopyFile(SavedDecksFileName, FileFolder, BackupFolder);
             Utils.CopyFile(SavedSlotsFileName, FileFolder, BackupFolder);
-            Utils.CopyFile(SavedTablesFileName, FileFolder, BackupFolder);
         }
 
         public static void VerifyDirectoryExists(string fileFolder = FileFolder)
@@ -1351,11 +1311,11 @@ namespace FChatDicebot
             // Activity gate for ambient random events (B12): any human message in a channel keeps
             // it "awake" so the scheduler only fires into rooms with live chatter. The bot's own
             // posts are excluded so they can't keep a dead room artificially alive.
-            if (RandomEventEngine != null
-                && BotCommandController.MessageCameFromChannel(newAddress)
+            if (BotCommandController.MessageCameFromChannel(newAddress)
                 && (AccountSettings == null || !string.Equals(messageContent.character, AccountSettings.CharacterName, StringComparison.OrdinalIgnoreCase)))
             {
-                RandomEventEngine.RecordActivity(messageContent.channel, DateTime.UtcNow);
+                RandomEventEngine?.RecordActivity(messageContent.channel, DateTime.UtcNow);
+                RecentSpeakers.Record(messageContent.channel, messageContent.character, DateTime.UtcNow);
             }
 
             if (string.IsNullOrEmpty(messageContent.message))
@@ -1590,8 +1550,6 @@ namespace FChatDicebot
                 set = new ChannelSettings()
                 {
                     Name = channelKey,
-                    AllowCustomTableRolls = true,
-                    AllowTableRolls = true,
                     AllowTableInfo = true,
                     AllowChips = true,
                     AllowGames = true,

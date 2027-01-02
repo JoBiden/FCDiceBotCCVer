@@ -107,7 +107,7 @@ The base-class fields on `ChatBotCommand` drive `!help` and dispatch — see `Bo
 | `Category` | Places the command in the no-arg `!help` listing as well as labelling its `!help {command}` readout. The recognised values are the cases of `ChateauHelp.SectionFor`; every new command sets one. |
 | `Usage` | Also drives bare-name targeting: a `[user]` slot in `Usage` makes the command accept a bare name. Set `AcceptsRecipient` explicitly only where `Usage` can't express it. |
 | `CooldownDuration` / `CooldownAppliesTo` | For interactions, derive these from the processor's `CooldownSpec` (`FormatDuration()` / `FormatAppliesTo()`) — never hand-write strings that can drift. |
-| `LockCategory` | One of `NONE`, `SavedTables`, `SavedChannels`, `ChannelDecks`, `ChannelScores`, `CharacterInventories`, `RPGData`, `ChannelOpsRequest`. |
+| `LockCategory` | One of `NONE`, `SavedDecks`, `SavedChannels`, `ChannelDecks`, `ChannelScores`, `CharacterInventories`, `RPGData`, `ChannelOpsRequest`. |
 
 User-facing strings (help text included) follow the [Style Guide](Style-Guide.md), and every changed string goes to the owner for wording approval before the work is called done.
 
@@ -253,7 +253,7 @@ public class WaveProcessorTests
 3. **Single sources of truth** — cooldown/consent text via `CooldownSpec`/`ConsentWarningText`; readout formatting via `ReadoutText`/`ReadoutDomain`; themed display via `ViceText`/`ScentText`/`ParasiteText`; identifier display via `Utils.*ToText`. Never inline these.
 4. **Match the style guide** for every user-facing string, and list changed strings (before → after) for owner approval.
 5. **Never say "UTC day"** to players — it's "Chateau day" or just "day".
-6. **Use the right `LockCategory`** when touching shared legacy state (tables, decks, chips).
+6. **Use the right `LockCategory`** when touching shared legacy state (decks, chips).
 
 ## Debugging
 

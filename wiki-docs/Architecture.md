@@ -89,7 +89,7 @@ Command discovery, dispatch, and execution:
   - Commands whose `Usage` documents a `[user]` slot accept a bare name too; a normalization pass over `rawTerms` resolves it (unrecognized names abort rather than silently self-targeting)
 
 - **Thread Safety**
-  - `CommandLockCategory`: `NONE`, `SavedTables`, `SavedChannels`, `ChannelDecks`, `ChannelScores`, `CharacterInventories`, `RPGData`, `ChannelOpsRequest`
+  - `CommandLockCategory`: `NONE`, `SavedDecks`, `SavedChannels`, `ChannelDecks`, `ChannelScores`, `CharacterInventories`, `RPGData`, `ChannelOpsRequest`
 
 ### 3. ChateauInteractionHandler
 
@@ -120,8 +120,8 @@ Static registry of all interaction processors, keyed by interaction type. Every 
 | Folder | Processors |
 |--------|------------|
 | `Casual/` | kiss, cuddle, handhold, spank, bully, boobhat, lick, pet, lapsit |
-| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, shedding, tissue, statuette, climaxfor, payment (give/receive) |
-| `Commitment/` | mark, entitle, petrify, plant, objectify, consume, employ, bond, breed, train, corruption |
+| `Involved/` | feed, golden, dressup, milk, source drink, clothing, portrait, autograph, shedding, tissue, climaxfor, payment (give/receive) |
+| `Commitment/` | mark, entitle, petrify, plant, objectify, consume, employ, bond, breed, train, corruption, statuette |
 | `Consequence/` | monsterize, rename, odorize, break, dose, infest, curse |
 
 ### 5. Group interactions and cross-interaction hooks
@@ -147,7 +147,7 @@ Legacy dice rolling and game management:
 **Dual storage:**
 
 - **MongoDB** (`ChateauDb`) behind `IChateauDatabase` (`FChatDicebot/Database/`), accessed almost everywhere through the static adapter `MonDB`. See [Database and Persistence](Database-and-Persistence.md) for the collection list and schemas.
-- **JSON files** under `C:\BotData\DiceBot\` for legacy dicebot state (account settings, channel settings, chips, tables, decks, slots).
+- **JSON files** under `C:\BotData\DiceBot\` for legacy dicebot state (account settings, channel settings, chips, decks, slots).
 
 `MonDB.Initialize(connectionString, databaseName)` must run before anything touches the DB; `GetDatabase()` throws otherwise (deliberately fail-loud so a test or script can never silently write production data).
 
@@ -218,7 +218,7 @@ A `!discover` composite is an `IDiscovery` implementation plus one `Register` li
 ## Configuration
 
 - **`C:\BotData\DiceBot\account_settings.txt`** — JSON of `SavedData/AccountSettings.cs`: F-List account credentials, `CharacterName`, `AdminCharacters`, optional Discord/VelvetCuff credentials.
-- **`C:\BotData\DiceBot\channel_settings.txt`** — per-channel command prefix, feature toggles (chips/games/tables/slots), starting chips, `AllowRandomEvents` opt-in.
+- **`C:\BotData\DiceBot\channel_settings.txt`** — per-channel command prefix, feature toggles (chips/games/slots), starting chips, `AllowRandomEvents` opt-in.
 
 ## See Also
 

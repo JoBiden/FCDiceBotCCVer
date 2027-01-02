@@ -46,10 +46,6 @@ namespace FChatDicebot.BotCommands
                     changed = SettingType.UseEicons;
                 if (terms.Contains("greetnewusers"))
                     changed = SettingType.GreetNewUsers;
-                if (terms.Contains("allowtablerolls"))
-                    changed = SettingType.AllowTableRolls;
-                if (terms.Contains("allowcustomtablerolls"))
-                    changed = SettingType.AllowCustomTableRolls;
                 if (terms.Contains("allowtableinfo"))
                     changed = SettingType.AllowTableInfo;
                 if (terms.Contains("allowchips"))
@@ -151,12 +147,6 @@ namespace FChatDicebot.BotCommands
                     break;
                 case SettingType.GreetNewUsers:
                     thisChannel.GreetNewUsers = setValue;
-                    break;
-                case SettingType.AllowTableRolls:
-                    thisChannel.AllowTableRolls = setValue;
-                    break;
-                case SettingType.AllowCustomTableRolls:
-                    thisChannel.AllowCustomTableRolls = setValue;
                     break;
                 case SettingType.AllowTableInfo:
                     thisChannel.AllowTableInfo = setValue;
@@ -338,8 +328,6 @@ namespace FChatDicebot.BotCommands
         NONE,
         UseEicons,
         GreetNewUsers,
-        AllowTableRolls,
-        AllowCustomTableRolls,
         AllowTableInfo,
         AllowChips,
         AllowSlots,

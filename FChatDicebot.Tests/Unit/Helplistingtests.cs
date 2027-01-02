@@ -24,13 +24,13 @@ namespace FChatDicebot.Tests.Unit
         private static readonly HashSet<string> LegacyWithoutHelp = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "addtogame", "cardinfo", "deckinfo", "deckjson", "decklist", "deletecustomdeck",
-            "deletetable", "discardcard", "discardfromplay", "drawcard", "endhand", "gamehelp",
+            "discardcard", "discardfromplay", "drawcard", "endhand", "gamehelp",
             "gamesessions", "helpgame", "hidecard", "luckforecast", "movecard", "mydecks",
-            "mytables", "playcard", "playfromdiscard", "removefromgame", "resetdeck",
-            "revealcard", "savecustomdeck", "savecustomdecksimple", "savetable",
-            "savetablesimple", "showcardpiles", "showdecks", "showhand", "showtables",
-            "shuffledeck", "shufflediscardintodeck", "slots", "slotsinfo", "tableinfo",
-            "tablejson", "takefromdiscard", "takefromplay", "unlockdice",
+            "playcard", "playfromdiscard", "removefromgame", "resetdeck",
+            "revealcard", "savecustomdeck", "savecustomdecksimple",
+            "showcardpiles", "showdecks", "showhand",
+            "shuffledeck", "shufflediscardintodeck", "slots", "slotsinfo",
+            "takefromdiscard", "takefromplay", "unlockdice",
         };
 
         private readonly BotCommandController _controller;

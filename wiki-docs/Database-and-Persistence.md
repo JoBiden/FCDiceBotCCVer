@@ -19,7 +19,7 @@ Schemas below are illustrative; the model classes in `FChatDicebot/Model/Chateau
                 │                     │
                 ▼                     ▼
       Profiles, interactions,   Account + channel settings,
-      pendings, duties,         chip piles, roll tables,
+      pendings, duties,         chip piles,
       identifiers, pledges,     decks, slots,
       feedback, events, ...     coupons, VC orders
 ```
@@ -257,8 +257,9 @@ straight into it.
 | `displayText` | Optional flavor-text override consumed by the `Utils.*ToText` helpers. Unset = render the raw `type` (locations: "in the {type}"). It is the only home for substance, attire and location wording; location text may use `{initiator}` and `{recipient}`. `scripts/seed-identifier-displaytext.js` restores the original wording. |
 | `eicon` | Optional bot-wide decorative icon, full `[eicon]…[/eicon]` bbcode. Shown by `!whatis`; set with the admin-only `!setidentifiereicon`. |
 | `gestationDays`, `broodSizeMin`, `broodSizeMax` | Monster-only `!breed` overrides. Zero/absent = fall back to the category defaults. |
+| `fluids`, `extraParts`, `missingParts` | Monster-only: what the species' body makes, has beyond a human one, and lacks. Absent = human. Only steers suggestions (`SpeciesBody`); seeded by `scripts/seed-species-bodies.js`. |
 
-`displayText`, `eicon`, and the brood fields are omitted from documents that don't set them, so adding either needs no migration.
+`displayText`, `eicon`, the brood fields and the body fields are omitted from documents that don't set them, so adding either needs no migration.
 
 **Categories** include `bodypart`, `break`, `substance`, `attire`, `species`/`monster`, `object`, `plant`, `scent`, `vice`, `parasite`, `curse`, `training`, `location`, `job`, `bond` — `!category {name}` lists a category live, which is more reliable than any list written here.
 
@@ -296,7 +297,7 @@ Births that predate this change were reconstructed from their log lines by `scri
 C:\BotData\DiceBot\
 ```
 
-JSON files loaded by `BotMain` at startup for the legacy dicebot: `account_settings.txt` (see [Installation-and-Setup](Installation-and-Setup.md) for the fields), `channel_settings.txt` (per-channel prefix + feature toggles), plus saved chip piles, roll tables, decks, slots settings, coupons, and VelvetCuff chip-order state. The classes in `FChatDicebot/SavedData/` are the authoritative shapes.
+JSON files loaded by `BotMain` at startup for the legacy dicebot: `account_settings.txt` (see [Installation-and-Setup](Installation-and-Setup.md) for the fields), `channel_settings.txt` (per-channel prefix + feature toggles), plus saved chip piles, decks, slots settings, coupons, and VelvetCuff chip-order state. The classes in `FChatDicebot/SavedData/` are the authoritative shapes.
 
 ### Backup
 

@@ -27,7 +27,7 @@ Interactions are organized into investment levels. The level names the *weight* 
 
 ### 2. Involved Interactions
 
-**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/letdrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, autograph/giveautograph, shedding/giveshedding, tissue/givetissue, givestatuette, payment (`!pay` give/receive)
+**Location:** `InteractionProcessors/Involved/` — feed, dressup, golden, milk, drinkfrom/letdrink, climax/climaxfor, the clothing pairs (panties/givepanties and the rest of `ClothingKind.All`), portrait/giveportrait, autograph/giveautograph, shedding/giveshedding, tissue/givetissue, payment (`!pay` give/receive)
 
 - More roleplay investment; several take an identifier (substance to feed, attire to wear)
 - Milk produces serial-numbered bottles (`!collection`, `!drink`, transfer via `!pay`) and refuses a self-target; the source-drink verbs deliberately produce nothing, trading the keepsake for double-strength effects
@@ -35,7 +35,7 @@ Interactions are organized into investment levels. The level names the *weight* 
 
 ### 3. Commitment Interactions
 
-**Location:** `InteractionProcessors/Commitment/` — mark, entitle, bond, employ, petrify, plant, objectify, consume, breed, train, corrupt/purify
+**Location:** `InteractionProcessors/Commitment/` — mark, entitle, bond, employ, petrify, plant, objectify, consume, breed, train, corrupt/purify, givestatuette
 
 - Lasting relationships, transformations, and state (marks, bonds, jobs, pregnancies, corruption)
 - Typically 1-day cooldowns; petrify is 7 days; breed is per-direction like milk
