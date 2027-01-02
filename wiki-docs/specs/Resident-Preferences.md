@@ -34,7 +34,7 @@ An answer can be given to any of these:
 | An interaction | `!preferences yes !cuddle` |
 | A tier | `!preferences warn commitment` |
 | A person | `!preferences no Some Resident` |
-| A person and any other target here, except dares | `!preferences yes Queen Contract !lap` |
+| A person and any other target here | `!preferences yes Queen Contract !lap` |
 | A body part or fluid | `!preferences no tail` |
 | A scent, vice, curse or parasite | `!preferences no musk` |
 | Being billed | `!preferences yes Queen Contract bill` |
@@ -101,6 +101,7 @@ Other rules:
 - A `warn` or `no` from either resident takes the interaction out of that dare, including answers they set about each other.
 - A partner's `warn` or `no` beats a part or interaction named by the asker. `!discover dare wing` otherwise ignores fit for named parts.
 - An asker who names a part or interaction overrides their own answer, since they just asked for it.
+- `no dare` keeps a resident's name out of everyone's dares. An answer about one resident's dares beats it, so `no dare` with `yes Queen Contract dare` leaves only hers. It covers being named only: dares they ask for themselves don't change.
 - When nobody present fits, the dare falls back to an NPC, as it does now. It never says that someone's preferences were the reason.
 - A `yes` never brings a heavier tier into a dare that didn't ask for one.
 - NPCs keep the fluid lists written for them.
@@ -176,16 +177,20 @@ A reply about one resident names them: "We'll let Queen Contract know that !span
 
 | Answer | Reply |
 | --- | --- |
-| `yes` | Noted! We'll remember that you have: wing, tail. |
-| `warn` | Noted! We'll let residents know that these aren't usually for you: tail. |
-| `no` | Noted! We'll turn down anything that calls for your: tail. |
-| `ask` or `default` | Noted! We'll go by your species and F-List gender again for: tail. |
+| `yes` | Noted! We'll remember your wing and tail. |
+| `warn` | Noted! We'll let residents know that anything calling for your tail isn't usually for you, and still ask you each time. |
+| `no` | Noted! We'll turn down anything that calls for your tail. |
+| `ask` or `default` | Noted! We'll go by your species and F-List gender again for your tail. |
 
 **Saved, for dares**
 
 > Noted! We'll keep your name out of other residents' dares.
 
 > Noted! Your name can come up in other residents' dares again.
+
+> Noted! We'll keep your name out of dares for Queen Contract.
+
+> Noted! Your name can come up in dares for Queen Contract again.
 
 **Added in small print under a result that used a standing yes**
 
@@ -229,13 +234,9 @@ A reply about one resident names them: "We'll let Queen Contract know that !span
 
 > Name one resident at a time, so we know who each answer is for. For example: !preferences yes Queen Contract !lap
 
-**A resident and `dare` together**
-
-> Dares can't be set for one resident, so nothing was changed. To keep your name out of everyone's dares, send: !preferences no dare
-
 **`yes` or `ask` to a part for one resident**, which lifts a `no` for everyone
 
-> Noted! We'll go by your other answers when something from Queen Contract calls for your: tail.
+> Noted! We'll go by your other answers when something from Queen Contract calls for your tail.
 
 The readout also has a "Still ask" line, for an `ask` that stands against something broader, such as `ask !mark` with `warn commitment`. Species with less than a human body read "everything a human has except arm or hand".
 

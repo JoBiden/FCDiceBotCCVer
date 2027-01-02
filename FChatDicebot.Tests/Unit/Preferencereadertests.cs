@@ -126,7 +126,6 @@ namespace FChatDicebot.Tests.Unit
         {
             Assert.Equal(PreferenceText.OnePerson, Read("yes [user]Bob[/user] [user]Bobby[/user]").Error);
             Assert.Contains("could not be found", Read("yes [user]Nobody[/user]").Error);
-            Assert.Equal(PreferenceText.DaresAreForEveryone, Read("no Queen Contract dare").Error);
         }
 
         [Fact]

@@ -318,11 +318,23 @@ namespace FChatDicebot.Tests.Unit
         [Theory]
         [InlineData("no dare", "")]
         [InlineData("warn dare", "")]
+        [InlineData("no Alice:dare", "")]
+        [InlineData("yes dare, no Alice:dare", "")]
+        [InlineData("no dare, yes Carol:dare", "")]
         [InlineData("no Alice:person", "")]
         [InlineData("", "no Bob:person")]
         public void Dare_NeverNamesSomeoneWhoWouldRatherNot(string bob, string alice)
         {
             Assert.All(Dares(bob, alice, "dare"), line => Assert.Contains("between you and Rona", line));
+        }
+
+        [Theory]
+        [InlineData("no dare, yes Alice:dare")]
+        [InlineData("no dare, ask Alice:dare")]
+        [InlineData("no Carol:dare")]
+        public void Dare_AnswerAboutTheAskerBeatsTheOneForEveryone(string bob)
+        {
+            Assert.Contains(Dares(bob, "", "dare"), line => !line.Contains("between you and Rona"));
         }
 
         [Fact]

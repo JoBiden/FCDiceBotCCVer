@@ -196,7 +196,7 @@ namespace FChatDicebot.BotCommands.Discovery
             {
                 if (string.Equals(name, context.Asker, StringComparison.OrdinalIgnoreCase)) continue;
                 Profile resident = context.GetProfile(name);
-                if (resident != null && !resident.isNpc && PreferenceRules.CanBeDared(resident)) yield return resident;
+                if (resident != null && !resident.isNpc && PreferenceRules.CanBeDared(resident, context.Asker)) yield return resident;
             }
             foreach (Profile npc in DiscoverySupport.Shuffled(context.Npcs, context.Rng))
             {

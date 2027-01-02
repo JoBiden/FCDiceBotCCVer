@@ -54,6 +54,49 @@ namespace FChatDicebot.Tests.Unit
         /// Writes down what it would send. The real one saves channel settings to disk as it sends,
         /// which on the machine that runs the bot would be the live file.
         /// </summary>
+        [Fact]
+        public void Namechange_SavesTheProfileUnderTheNewName()
+        {
+            Profile alice = _database.GetProfile("Alice");
+            alice.preferences = new List<ResidentPreference> { new ResidentPreference { kind = "dare", answer = "no" } };
+            alice.characteristics["employer"] = "Alice";
+            _database.SetProfile("Alice", alice);
+            _database.AddInteraction(new Interaction { initiator = "Alice", recipient = "Alice", type = "employ" });
+
+            Type("Queen", "namechange", "[user]Alice[/user] \"Alice Smith\"");
+
+            Assert.Null(_database.GetProfile("Alice"));
+            Profile renamed = _database.GetProfile("Alice Smith");
+            Assert.Equal("Alice Smith", renamed.displayName);
+            Assert.Equal("no", Assert.Single(renamed.preferences).answer);
+            Assert.Equal("Alice Smith", renamed.characteristics["employer"]);
+            Interaction job = Assert.Single(_database.GetInteractionsByInitiator("Alice Smith"));
+            Assert.Equal("Alice Smith", job.recipient);
+        }
+
+        [Fact]
+        public void Namechange_KeepsANameGivenWithRename()
+        {
+            Profile alice = _database.GetProfile("Alice");
+            alice.displayName = "Princess";
+            _database.SetProfile("Alice", alice);
+
+            Type("Queen", "namechange", "[user]Alice[/user] \"Alice Smith\"");
+
+            Assert.Equal("Princess", _database.GetProfile("Alice Smith").displayName);
+        }
+
+        [Theory]
+        [InlineData("[user]Alice[/user] \"Bob\"", "Bob is already registered, so nothing was changed.")]
+        [InlineData("[user]Alice[/user]", "Put the new username in quotes")]
+        public void Namechange_RefusesAMissingOrTakenName(string typed, string expected)
+        {
+            Type("Queen", "namechange", typed);
+
+            Assert.Contains(expected, Assert.Single(Sent()));
+            Assert.NotNull(_database.GetProfile("Alice"));
+        }
+
         private class SpyBot : BotMain
         {
             public readonly List<string> Messages = new List<string>();

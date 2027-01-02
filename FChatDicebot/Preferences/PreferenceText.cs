@@ -18,9 +18,6 @@ namespace FChatDicebot.Preferences
         public const string OnePerson =
             "Name one resident at a time, so we know who each answer is for. For example: !preferences yes Queen Contract !lap";
 
-        public const string DaresAreForEveryone =
-            "Dares can't be set for one resident, so nothing was changed. To keep your name out of everyone's dares, send: !preferences no dare";
-
         public const string ResetDone =
             "All forgotten! We'll ask you about everything, and go by your species and F-List gender.";
 
@@ -111,13 +108,14 @@ namespace FChatDicebot.Preferences
             }
 
             List<string> body = request.Targets.Where(t => PreferenceKind.IsBody(t.Kind)).Select(Shown).ToList();
-            if (body.Count > 0) lines.Add(SavedBody(answer, who, from) + string.Join(", ", body) + ".");
+            if (body.Count > 0) lines.Add(SavedBody(answer, body, who, from));
 
             if (request.Targets.Any(t => t.Kind == PreferenceKind.Dare))
             {
+                string dares = who == null ? "other residents' dares" : "dares for " + who;
                 lines.Add(PreferenceAnswer.IsReluctant(answer)
-                    ? "We'll keep your name out of other residents' dares."
-                    : "Your name can come up in other residents' dares again.");
+                    ? "We'll keep your name out of " + dares + "."
+                    : "Your name can come up in " + dares + " again.");
             }
 
             string reply = lines.Count == 0 ? "" : Noted + string.Join("\n", lines);
@@ -130,20 +128,21 @@ namespace FChatDicebot.Preferences
             return reply;
         }
 
-        private static string SavedBody(string answer, string who, string from)
+        private static string SavedBody(string answer, IList<string> body, string who, string from)
         {
             switch (answer)
             {
                 case PreferenceAnswer.Yes:
-                    return who == null ? "We'll remember that you have: "
-                        : "We'll go by your other answers when something" + from + " calls for your: ";
+                    return who == null ? "We'll remember your " + And(body) + "."
+                        : "We'll go by your other answers when something" + from + " calls for your " + Or(body) + ".";
                 case PreferenceAnswer.Warn:
-                    return "We'll let " + (who ?? "residents") + " know that these aren't usually for you: ";
+                    return "We'll let " + (who ?? "residents") + " know that anything calling for your " + Or(body)
+                        + " isn't usually for you, and still ask you each time.";
                 case PreferenceAnswer.No:
-                    return "We'll turn down anything" + from + " that calls for your: ";
+                    return "We'll turn down anything" + from + " that calls for your " + Or(body) + ".";
                 default:
-                    return who == null ? "We'll go by your species and F-List gender again for: "
-                        : "We'll go by your other answers when something" + from + " calls for your: ";
+                    return who == null ? "We'll go by your species and F-List gender again for your " + And(body) + "."
+                        : "We'll go by your other answers when something" + from + " calls for your " + Or(body) + ".";
             }
         }
 
@@ -172,7 +171,7 @@ namespace FChatDicebot.Preferences
             // A yes to a part or fluid isn't consent, and shows above instead.
             List<ResidentPreference> answers = (profile.preferences ?? new List<ResidentPreference>())
                 .Where(p => p.person != null || !PreferenceKind.IsBody(p.kind) || p.answer != PreferenceAnswer.Yes)
-                .Where(p => p.kind != PreferenceKind.Dare || PreferenceAnswer.IsReluctant(p.answer)).ToList();
+                .Where(p => p.person != null || p.kind != PreferenceKind.Dare || PreferenceAnswer.IsReluctant(p.answer)).ToList();
             AddAnswers(sections, "Always yes", answers, PreferenceAnswer.Yes, nameOf);
             AddAnswers(sections, "Warn first", answers, PreferenceAnswer.Warn, nameOf);
             AddAnswers(sections, "Always no", answers, PreferenceAnswer.No, nameOf);
@@ -199,7 +198,7 @@ namespace FChatDicebot.Preferences
                 case PreferenceKind.Person:
                     return (p.answer == PreferenceAnswer.Yes ? "casual and involved interactions" : "everything") + from;
                 case PreferenceKind.Tier: return p.name + from;
-                case PreferenceKind.Dare: return "your name in dares";
+                case PreferenceKind.Dare: return "your name in dares" + (p.person == null ? "" : " for " + nameOf(p.person));
                 case PreferenceKind.Part:
                 case PreferenceKind.Fluid: return Shown(target) + (p.person == null ? "" : " for " + nameOf(p.person));
                 default: return Phrase(target) + from;

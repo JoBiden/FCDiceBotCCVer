@@ -188,10 +188,11 @@ namespace FChatDicebot.Preferences
             return found == null ? null : found.answer;
         }
 
-        /// <summary>Whether this resident can be named in other residents' dares.</summary>
-        public static bool CanBeDared(Profile profile)
+        /// <summary>Whether this resident can be named in a dare for <paramref name="asker"/>.</summary>
+        public static bool CanBeDared(Profile profile, string asker)
         {
-            return !PreferenceAnswer.IsReluctant(Find(profile?.preferences, null, PreferenceKind.Dare, null));
+            return !PreferenceAnswer.IsReluctant(Find(profile?.preferences, asker, PreferenceKind.Dare, null)
+                ?? Find(profile?.preferences, null, PreferenceKind.Dare, null));
         }
 
         /// <summary>
@@ -228,7 +229,8 @@ namespace FChatDicebot.Preferences
 
         private static bool BroaderAnswerCovers(List<ResidentPreference> others, string person, string kind, string name)
         {
-            if (kind == PreferenceKind.Dare) return false;
+            if (kind == PreferenceKind.Dare)
+                return person != null && PreferenceAnswer.IsReluctant(Find(others, null, kind, name));
             if (PreferenceKind.IsBody(kind))
                 return person != null && Find(others, null, kind, name) != null;
 

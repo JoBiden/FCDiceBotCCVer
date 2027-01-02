@@ -184,7 +184,6 @@ namespace FChatDicebot.Preferences
             if (request.Targets.Count == 0 && request.Person != null) Add(request, PreferenceKind.Person, null);
 
             if (answers.Count != 1 || request.Targets.Count == 0) request.Error = PreferenceText.OneAnswer;
-            else if (request.Person != null && request.Targets.Any(t => t.Kind == PreferenceKind.Dare)) request.Error = PreferenceText.DaresAreForEveryone;
             return request;
         }
 

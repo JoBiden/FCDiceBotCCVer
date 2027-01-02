@@ -263,7 +263,7 @@ An answer can be for:
 - a body part or fluid: `!preferences no tail` also declines commands that use yours. `yes wing` only means you have wings
 - a scent, vice, curse or parasite: `!preferences no musk scent`. Add the kind when a word is more than one thing
 - being billed with `!pay`: `!preferences yes Queen Contract bill`. Nothing broader covers bills
-- being named in others' dares: `!preferences no dare`
+- being named in others' dares: `!preferences no dare`, or `!preferences no Queen Contract dare` for the dares of one resident
 
 `!preferences ask all` goes back to being asked about every interaction, and `!preferences reset` forgets everything. Which answer wins when several apply is in [Resident-Preferences](specs/Resident-Preferences.md#which-answer-wins).
 

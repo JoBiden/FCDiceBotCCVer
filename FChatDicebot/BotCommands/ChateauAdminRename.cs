@@ -46,12 +46,19 @@ namespace FChatDicebot.BotCommands
                 bot.SendPrivateMessage(ChateauInteractionHandler.notFoundText(targetProfile), characterName);
                 valid = false;
             } 
+            // Saving over a name that's missing or taken would lose a profile.
+            else if (string.IsNullOrWhiteSpace(newUserName) || MonDB.getProfile(newUserName) != null)
+            {
+                bot.SendPrivateMessage(string.IsNullOrWhiteSpace(newUserName)
+                    ? "Put the new username in quotes. Nothing was changed. For example: " + Usage
+                    : newUserName + " is already registered, so nothing was changed.", characterName);
+                valid = false;
+            }
             if (valid)
             {
                 string message = string.Empty;
 
                 List<Interaction> initiatedInteractionList = MonDB.getInteractionsByInitiator(targetProfile);
-                List<Interaction> receivedInteractionList = MonDB.getInteractionsByRecipient(targetProfile);
 
                 Profile partnerProfile = null;
 
@@ -85,7 +92,8 @@ namespace FChatDicebot.BotCommands
                     }
                 }
 
-                foreach (Interaction interaction in receivedInteractionList)
+                // Read after the loop above is saved, so one they initiated on themselves keeps both changes.
+                foreach (Interaction interaction in MonDB.getInteractionsByRecipient(targetProfile))
                 {
                     interaction.recipient = newUserName;
                     MonDB.setInteraction(interaction);
@@ -114,8 +122,12 @@ namespace FChatDicebot.BotCommands
                     MonDB.setProfile(answering.userName, answering);
                 }
 
-                oldProfile.userName = newUserName;
-                oldProfile.displayName = newUserName;
+                // Read again, since the loops above may have saved changes to this same profile.
+                Profile renamed = MonDB.getProfile(targetProfile);
+                // A name given with !rename isn't their F-List name, so it stays.
+                if (string.IsNullOrEmpty(renamed.displayName) || renamed.displayName == targetProfile) renamed.displayName = newUserName;
+                renamed.userName = newUserName;
+                MonDB.setProfile(targetProfile, renamed);
 
                 // Both names just changed, so the bare-name roster is stale.
                 ProfileNameCache.Invalidate();
