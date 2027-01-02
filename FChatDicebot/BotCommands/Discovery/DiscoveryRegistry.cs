@@ -29,6 +29,10 @@ namespace FChatDicebot.BotCommands.Discovery
             Register(new EncounterDiscovery());
             Register(new SceneDiscovery());
             Register(new OffspringDiscovery());
+            Register(ItemDiscovery.Toy);
+            Register(ItemDiscovery.Restraint);
+            Register(new DareDiscovery());
+            Register(new TeaseDiscovery());
 
             _initialized = true;
         }

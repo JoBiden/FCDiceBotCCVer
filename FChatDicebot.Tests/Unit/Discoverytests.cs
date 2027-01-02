@@ -527,6 +527,10 @@ namespace FChatDicebot.Tests.Unit
                 "Encounter - monster, location",
                 "Scene - location, object, scent",
                 "Offspring - species, date, parent, parent (from an actual !birth)",
+                "Toy - something to play with",
+                "Restraint - something to be tied up in",
+                "Dare - interaction, identifier, someone to try it with (a light one, or name a tier: casual, involved, commitment, or consequence)",
+                "Tease - touch, bodypart",
                 "{Category} - identifier",
                 "Optionally, decide a subcategory or identifier for one of the rolls in advance, e.g. !discover npc harpy or !discover encounter aquatic"),
                 message);

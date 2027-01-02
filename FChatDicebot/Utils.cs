@@ -1089,13 +1089,6 @@ namespace FChatDicebot
             return cardDrawingCharacterString;
         }
 
-        public static SavedRollTable GetTableFromId(List<SavedRollTable> tables, string id)
-        {
-            SavedRollTable infoTable = tables.FirstOrDefault(a => a.TableId == id);
-
-            return infoTable;
-        }
-
         public static SavedSlotsSetting GetSlotsFromId(List<SavedSlotsSetting> slots, string id)
         {
             if (id == null || slots == null)

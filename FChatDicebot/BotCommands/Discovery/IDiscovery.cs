@@ -86,6 +86,36 @@ namespace FChatDicebot.BotCommands.Discovery
             set { _birthRecords = value; }
         }
 
+        /// <summary>The login name of whoever is asking, or null.</summary>
+        public string Asker { get; set; }
+
+        /// <summary>Login names of everyone who spoke lately where this was asked. Empty in a direct message.</summary>
+        public List<string> RecentSpeakers { get; set; } = new List<string>();
+
+        /// <summary>Login name to profile, null for someone unregistered. Set explicitly in tests.</summary>
+        public Func<string, Profile> GetProfile
+        {
+            get { return _getProfile ?? (name => _database == null || string.IsNullOrEmpty(name) ? null : _database.GetProfile(name)); }
+            set { _getProfile = value; }
+        }
+        private Func<string, Profile> _getProfile;
+
+        /// <summary>The Chateau's own characters. Set explicitly in tests.</summary>
+        public List<Profile> Npcs
+        {
+            get { return _npcs ?? (_npcs = (_database != null ? _database.GetNpcs() : null) ?? new List<Profile>()); }
+            set { _npcs = value; }
+        }
+        private List<Profile> _npcs;
+
+        /// <summary>Every registered resident's names. Set explicitly in tests.</summary>
+        public List<ProfileName> KnownNames
+        {
+            get { return _knownNames ?? (_knownNames = (_database != null ? _database.GetProfileNames() : null) ?? new List<ProfileName>()); }
+            set { _knownNames = value; }
+        }
+        private List<ProfileName> _knownNames;
+
         /// <summary>
         /// Login name to display name, falling back to the login name. Set explicitly in tests;
         /// backed by the database otherwise.

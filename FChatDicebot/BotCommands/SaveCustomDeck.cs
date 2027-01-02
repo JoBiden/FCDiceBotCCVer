@@ -19,7 +19,7 @@ namespace FChatDicebot.BotCommands
             RequireBotAdmin = false;
             RequireChannelAdmin = true;
             RequireChannel = false;
-            LockCategory = CommandLockCategory.SavedTables;
+            LockCategory = CommandLockCategory.SavedDecks;
         }
 
         public override void Run(BotMain bot, BotCommandController commandController, string[] rawTerms, string[] terms, MessageAddress address, UserGeneratedCommand command)
@@ -54,9 +54,9 @@ namespace FChatDicebot.BotCommands
                 {
                     //sendMessage set in error method
                 }
-                else if (thisCharacterDecks.Count() >= BotMain.MaximumSavedTablesPerCharacter && existingDeck == null)
+                else if (thisCharacterDecks.Count() >= BotMain.MaximumSavedDecksPerCharacter && existingDeck == null)
                 {
-                    sendMessage = "Failed: A character can only save up to " + BotMain.MaximumSavedTablesPerCharacter + " decks at one time. Delete or overwrite old decks.";
+                    sendMessage = "Failed: A character can only save up to " + BotMain.MaximumSavedDecksPerCharacter + " decks at one time. Delete or overwrite old decks.";
                 }
                 else if (existingDeck != null && existingDeck.OriginCharacter != address.character)
                 {

@@ -22,10 +22,8 @@ namespace FChatDicebot.BotCommands
     ///   moment they exist, with no code change, the same way <c>Identifier.displayText</c>
     ///   already works.
     ///
-    /// This is the Chateau-side counterpart to the legacy <c>!rolltable</c>, deliberately kept
-    /// separate from it: <c>!rolltable</c> is gated by per-channel table settings and reads
-    /// hand-authored tables off disk, and a Chateau feature should not silently disappear in a
-    /// channel where nobody ever enabled those.
+    /// The composites also include a few short hand-written lists, adapted from the best of the
+    /// old <c>!rolltable</c> tables this command replaced.
     /// </summary>
     public class ChateauDiscover : ChatBotCommand
     {
@@ -37,7 +35,7 @@ namespace FChatDicebot.BotCommands
             ShortDescription = "Discover something waiting in the Chateau";
             LongDescription = "Randomly discover something that could be found in the Chateau. Specify what you are looking for, and optionally narrow the search to a subcategory or provide an identifier to use it in place of a random outcome. Use !discover with no argument to see the available discovery types.";
             Usage = "!discover\nor\n!discover {subject}\nor\n!discover {subject} {subcategory or identifier}";
-            RelatedCommands = new string[] { "category", "identifier", "birthrates", "rolltable" };
+            RelatedCommands = new string[] { "category", "identifier", "birthrates" };
             CooldownDuration = null;
             CooldownAppliesTo = null;
             IdentifierCategory = null;
@@ -49,20 +47,21 @@ namespace FChatDicebot.BotCommands
 
         public override void Run(BotMain bot, BotCommandController commandController, string[] rawTerms, string[] terms, MessageAddress address, UserGeneratedCommand command)
         {
-            string message = Execute(MonDB.GetDatabase(), terms, new Random());
+            var context = new DiscoveryContext(MonDB.GetDatabase(), new Random())
+            {
+                Asker = address.character,
+                RecentSpeakers = commandController.MessageCameFromChannel(address)
+                    ? bot.RecentSpeakers.In(address.channel, DateTime.UtcNow)
+                    : new List<string>()
+            };
+            string message = Execute(context, terms);
             SendMessageToChannelOrUser(bot, commandController, address, message);
         }
 
         /// <summary>
-        /// Pure entry point: everything the command does, with the database and the randomness
-        /// handed in. <paramref name="terms"/> arrives already lowercased by the dispatcher.
+        /// Pure entry point: everything the command does, with the data and the randomness handed
+        /// in. <paramref name="terms"/> arrives already lowercased by the dispatcher.
         /// </summary>
-        public static string Execute(IChateauDatabase database, string[] terms, Random rng)
-        {
-            var context = new DiscoveryContext(database, rng);
-            return Execute(context, terms);
-        }
-
         public static string Execute(DiscoveryContext context, string[] terms)
         {
             if (terms == null || terms.Length == 0)
@@ -91,7 +90,10 @@ namespace FChatDicebot.BotCommands
         private static int SubjectIndex(DiscoveryContext context, string[] terms)
         {
             List<int> all = Enumerable.Range(0, terms.Length).ToList();
-            int composite = all.FindIndex(i => DiscoveryRegistry.Resolve(terms[i]) != null);
+            // "toy" is also an object and "offspring" also a bond, so "object toy" means the object.
+            int composite = all.FindIndex(i => DiscoveryRegistry.Resolve(terms[i]) != null
+                && !all.Any(j => j != i && DiscoveryRegistry.Resolve(terms[j]) == null
+                    && CategoryExists(context, terms[j]) && DiscoverySupport.HoldsNamed(context, terms[j], terms[i])));
             if (composite >= 0) return composite;
 
             List<int> categories = all.Where(i => CategoryExists(context, terms[i])).ToList();

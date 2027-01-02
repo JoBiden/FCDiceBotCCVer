@@ -43,15 +43,6 @@ Safety limits are constants on `DiceFunctions/DiceBot.cs`:
 | `!unlockdice` | Show a resident's rolls with gold dice icons (admin, cosmetic only, left out of `!help`) |
 | `!luckforecast` | Novelty luck reading |
 
-## Roll Tables
-
-User-created random tables, rolled with `!rolltable {table name}`.
-
-- Table entries are keyed by **roll number with an optional range** (an entry can cover e.g. rolls 5–8); the table rolls across the entries' combined range and prints the matching entry.
-- Entries can **trigger secondary rolls** on other tables, capped at `MaximumSecondaryTableRolls` (3). `!rolltable {name} nosecondary` suppresses them; `nolabel` hides the roll label.
-- Tables are authored as JSON with `!savetable`, or in a simplified format with `!savetablesimple`. Inspect with `!showtables`, `!mytables`, `!tableinfo`, `!tablejson`; remove with `!deletetable`.
-- Saved per user in the legacy JSON storage.
-
 ## Card Deck System
 
 ### Deck Types

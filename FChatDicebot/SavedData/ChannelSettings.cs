@@ -16,8 +16,6 @@ namespace FChatDicebot.SavedData
         public bool GreetNewUsers;
         public string GreetingMessage;
         public bool GreetUsersOnlyOnceEver;
-        public bool AllowTableRolls;
-        public bool AllowCustomTableRolls;
         public bool AllowSlots;
         public bool AllowTableInfo;
         public bool AllowChips;

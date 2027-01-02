@@ -3,6 +3,7 @@ using FChatDicebot.BotCommands;
 using FChatDicebot.BotCommands.Support;
 using FChatDicebot.Database;
 using FChatDicebot.InteractionProcessors;
+using FChatDicebot.InteractionProcessors.Commitment;
 using FChatDicebot.InteractionProcessors.Involved;
 using FChatDicebot.Model;
 using FChatDicebot.Tests.Builders;

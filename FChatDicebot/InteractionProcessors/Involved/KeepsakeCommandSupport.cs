@@ -83,7 +83,7 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 recipient = recipient,
                 type = typedVerb,
                 identifier = identifier,
-                investmentLevel = "involved",
+                investmentLevel = processor.InvestmentLevel,
                 interactionTime = DateTime.UtcNow,
             };
 

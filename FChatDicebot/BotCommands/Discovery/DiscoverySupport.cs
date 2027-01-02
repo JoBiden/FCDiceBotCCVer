@@ -72,7 +72,7 @@ namespace FChatDicebot.BotCommands.Discovery
             return InCategory(context, category, false).Any(i => IsNamed(i, name));
         }
 
-        private static bool IsNamed(Identifier identifier, string name)
+        internal static bool IsNamed(Identifier identifier, string name)
         {
             return SameName(identifier.type, name)
                 || (!string.IsNullOrEmpty(identifier.displayText) && SameName(identifier.displayText, name));
@@ -101,8 +101,8 @@ namespace FChatDicebot.BotCommands.Discovery
                 }
             }
 
-            string except = !string.IsNullOrEmpty(context.Filter) && SameName(context.Filter, neverAtRandom)
-                ? null : neverAtRandom;
+            string[] except = neverAtRandom == null || SameName(context.Filter, neverAtRandom)
+                ? new string[0] : new[] { neverAtRandom };
             var rolls = new Dictionary<string, string>();
             foreach (string category in categories)
             {
@@ -136,7 +136,7 @@ namespace FChatDicebot.BotCommands.Discovery
         /// nothing, or every candidate rendered unusably; the caller turns that into an
         /// explanation rather than a broken sentence.
         /// </summary>
-        public static string PickRendered(DiscoveryContext context, string category, bool applyFilter, out Identifier picked, string exceptType = null)
+        public static string PickRendered(DiscoveryContext context, string category, bool applyFilter, out Identifier picked, params string[] except)
         {
             picked = null;
             List<Identifier> candidates = InCategory(context, category, applyFilter);
@@ -146,7 +146,7 @@ namespace FChatDicebot.BotCommands.Discovery
             // usable entries left, re-rolling can spin for a long time or miss them entirely.
             foreach (Identifier candidate in Shuffled(candidates, context.Rng))
             {
-                if (exceptType != null && string.Equals(candidate.type, exceptType, StringComparison.OrdinalIgnoreCase)) continue;
+                if (except.Contains(candidate.type, StringComparer.OrdinalIgnoreCase)) continue;
                 string rendered = Render(category, candidate);
                 if (string.IsNullOrEmpty(rendered) || IsUnusable(rendered)) continue;
                 picked = candidate;

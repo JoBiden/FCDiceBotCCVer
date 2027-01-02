@@ -16,7 +16,6 @@ namespace FChatDicebot.DiceFunctions
         public System.Random random;
         public const int MaximumDice = 200; //was 100 in 1.30
         public const int MaximumRolls = 400; //was 200 in 1.30
-        public const int MaximumSecondaryTableRolls = 3;
         public const int MaximumSides = 10000000; //was 100000 in 1.30
         public const int MaximumCommandLength = 1000;
         public const int MaximumHandSize = 100;
@@ -1164,115 +1163,6 @@ namespace FChatDicebot.DiceFunctions
         public string TakeCardsFromDiscard(List<int> drawFromDiscardList, bool all, DeckType deckType, string deckTypeId, MessageAddress address, out int movedCount)
         {
             return MoveCards(drawFromDiscardList, all, false, deckType, deckTypeId, address, CardPileId.Discard, CardPileId.Hand, out movedCount);
-        }
-
-        public string GetRollTableResult(List<SavedRollTable> savedTables, string tableName, MessageAddress address, int rollModifier, bool includeLabel, bool includeSecondaryRolls, int dataX, int dataY, int dataZ, int callDepth)
-        {
-            SavedRollTable savedTable = Utils.GetTableFromId(savedTables, tableName);
-            if (savedTable == null || savedTable.Table == null)
-            {
-                return "Table " + tableName + " not found.";
-            }
-
-            RollTable table = savedTable.Table;
-
-            if(table != null)
-            {
-                TableRollResult res = table.GetRollResult(random, rollModifier, includeLabel, includeSecondaryRolls);
-                ChannelSettings settings = botMain.GetChannelSettings(address);
-
-                string returnString = res.ResultString;
-                returnString = returnString.Replace("#x", dataX + "");
-                returnString = returnString.Replace("#y", dataY + "");
-                returnString = returnString.Replace("#z", dataZ + "");
-                string addition = "";
-
-                if(res.TriggeredRolls != null && res.TriggeredRolls.Count > 0 && callDepth > 0)
-                {
-                    if(callDepth > 0)
-                    {
-                        foreach (TableRollTrigger trt in res.TriggeredRolls)
-                        {
-                            if(string.IsNullOrEmpty(trt.Command))
-                            {
-                                continue;
-                            }
-                            string thisCommand = trt.Command.Replace("#x", dataX + "");
-                            thisCommand = thisCommand.Replace("#y", dataY + "");
-                            thisCommand = thisCommand.Replace("#z", dataZ + "");
-
-                            if (thisCommand.StartsWith("!"))
-                            {
-                                if (thisCommand.StartsWith("!rolltable"))
-                                {
-                                    string commandName = "";
-                                    string[] rawTerms = botMain.SeparateCommandTerms(thisCommand, out commandName);
-
-                                    string[] terms = Utils.LowercaseStrings(rawTerms);
-
-                                    string rollResult = BotCommands.RollTable.ParseCommandsAndRoll(botMain, botMain.BotCommandController, terms, address, callDepth - 1);
-
-                                    addition += "\n" + rollResult;
-                                }
-                                else if (thisCommand.StartsWith("!roll "))
-                                {
-                                    string commandName = "";
-                                    string[] commandTerms = botMain.SeparateCommandTerms(thisCommand, out commandName);
-
-                                    string rollResult = GetRollResult(commandTerms, address, false);
-
-                                    addition += "\n" + rollResult;
-                                }
-                                else if (thisCommand.StartsWith("!drawcard"))
-                                {
-                                    string commandName = "";
-                                    string[] rawTerms = botMain.SeparateCommandTerms(thisCommand, out commandName);
-
-                                    string[] terms = Utils.LowercaseStrings(rawTerms);
-
-                                    CardCommandOptions options = new CardCommandOptions(botMain.BotCommandController, terms, address.character);
-
-                                    int numberDrawn = Utils.GetNumberFromInputs(terms);
-                                    if (numberDrawn > 1)
-                                        options.cardsS = "s";
-
-                                    string customDeckName = options.deckTypeId;
-                                    string deckTypeString = Utils.GetDeckTypeStringHidePlaying(options.deckType, customDeckName);
-                                    string cardDrawingCharacterString = Utils.GetCharacterStringFromSpecialName(options.characterDrawName);
-
-                                    //string trueDraw = "";
-                                    var drawResult = DrawCards(numberDrawn, options.jokers, options.deckDraw, options.deckType, options.deckTypeId,
-                                        new MessageAddress() { channel = address.channel, guild = address.guild, character = options.characterDrawName }, options.secretDraw, options.fromExtraDeckType, options.extraDeckTypeId);
-                                    string messageOutput = "[i]" + cardDrawingCharacterString + ": " + deckTypeString + "Card" + options.cardsS + " drawn:[/i] " + drawResult.ToString();
-
-                                    if (options.secretDraw && !(options.characterDrawName == DiceBot.DealerPlayerAlias || options.characterDrawName == DiceBot.BurnCardsPlayerAlias || options.characterDrawName == DiceBot.DiscardPlayerAlias))
-                                    {
-                                        string playerMessageOutput = "[i]" + cardDrawingCharacterString + ": " + deckTypeString + "Card" + options.cardsS + " drawn:[/i] " + drawResult.TrueDraw;// trueDraw;
-                                        botMain.SendPrivateMessage(playerMessageOutput, address);
-                                    }
-
-                                    addition += "\n" + messageOutput;
-                                }
-                            }
-                            else
-                            {
-                                //nothing - no command present (was roll table here)
-                            }
-
-                        }
-                    }
-                    else
-                    {
-                        addition = "\n(maximum call depth exceeded!)";
-                    }
-                }
-
-                return returnString + addition;
-            }
-            else
-            {
-                return "(savedTable inner table not found for " + tableName + ")";
-            }
         }
 
         public DeckCard DrawCard(System.Random random, bool includeJoker, bool fromDeck, MessageAddress address, DeckType deckType, string customDeckName)

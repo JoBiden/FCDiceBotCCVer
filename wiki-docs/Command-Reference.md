@@ -95,7 +95,6 @@ All casual interactions are group-capable (name several residents) and share a 3
 | `!giveshedding` | `!giveshedding [user]Name[/user]` | Offer something you've shed; the other resident consents and is the one who keeps it |
 | `!tissue` | `!tissue [user]Name[/user] {substance}` | Ask another resident for a tissue they've used |
 | `!givetissue` | `!givetissue [user]Name[/user] {substance}` | Offer a tissue you've used; the other resident consents and is the one who keeps it |
-| `!givestatuette` | `!givestatuette [user]Name[/user]` | Give another resident the one statuette of yourself that you carry |
 | `!climaxfor` (`!cumfor`) | `!climaxfor [user]Name[/user]` | Bring yourself to orgasm, solo or for another resident |
 | `!pay` | see below | Transfer currency, or particular items from your collection |
 | `!payinbulk` | see below | Hand over an amount of one kind of item, newest first |
@@ -115,10 +114,6 @@ An autograph is a signature, with a quoted line if the signer wants one. `!conse
 ### Used tissues
 
 Whoever types the command names what the tissue was used for, any identifier in the `substance` category, or cum if they don't. Milk, cum, pre and golden need the part that makes them unbroken. You can collect one from each resident per Chateau day, whichever command was used. See [Used-Tissues](specs/Used-Tissues.md).
-
-### Statuettes
-
-Each resident carries one statuette of themself, and has no way to ask for anyone else's. Once given it can't be passed on, and it shows up only in its holder's own `!collection`. An offer holds the statuette until it's answered, lapses, or is taken back with `!oops`, so it can't be offered to two residents at once. A rare artist duty hands out another, and everyone who gave theirs away has one again on January 1. See [Statuettes](specs/Statuettes.md).
 
 ### Sheddings
 
@@ -163,6 +158,11 @@ Lasting relationships, transformations, and state. Cooldowns are typically daily
 | `!plant` | `!plant [user]Name[/user] {plant}` | Transform another resident into a plant |
 | `!objectify` | `!objectify [user]Name[/user] {object}` | Transform someone into an object |
 | `!consume` | `!consume [user]Name[/user] {bodypart}` | Consume/devour another resident |
+| `!givestatuette` | `!givestatuette [user]Name[/user]` | Give another resident the one statuette of yourself that you carry |
+
+### Statuettes
+
+Each resident carries one statuette of themself, and has no way to ask for anyone else's. Once given it can't be passed on, and it shows up only in its holder's own `!collection`. An offer holds the statuette until it's answered, lapses, or is taken back with `!oops`, so it can't be offered to two residents at once. A rare artist duty hands out another, and everyone who gave theirs away has one again on January 1. See [Statuettes](specs/Statuettes.md).
 
 ## Consequence Interactions
 
@@ -291,12 +291,15 @@ Chateau-wide reports, all read-only:
 | `encounter` (`!discover creature`) | Something waiting in one of the Chateau's rooms |
 | `scene` (`!discover room`) | A room somebody has only just left: an object and a lingering scent |
 | `offspring` (`!discover child`, `!discover birth`) | A real child born in the Chateau, naming both parents |
+| `toy`, `restraint` | One item from a short hand-written list |
+| `dare` | An interaction, the identifier it needs, and a resident who spoke in the channel lately, with the command to type. In a direct message, or with nobody around, an NPC and no command |
+| `tease` | A touch with no command of its own, and a bodypart |
+
+A dare is a light one unless a tier is named: `!discover dare casual`, `involved`, `commitment` or `consequence`. An interaction or an identifier narrows it too (`!discover dare mark neck`).
 
 Any identifier category also works on its own (`!discover monster`, `!discover attire`, `!discover curse`), turning up a single entry with its description. Categories come from the database, so one added there is discoverable with no code change; `!category` lists them.
 
 Any other word, before or after the subject, settles one of its rolls in advance, by identifier (`!discover npc harpy`, `!discover npc maid`) or by subcategory (`!discover encounter aquatic`, `!discover scene topfloor`). A word that is both, such as `dragon`, means the identifier. `!discover` with no subject lists what can be discovered.
-
-Distinct from the legacy `!rolltable`, which rolls hand-authored tables off disk and is gated by per-channel table settings. `!discover` reads the Chateau database and is not.
 
 ## Chateau Admin Commands
 
@@ -321,16 +324,9 @@ The dicebot half predates the Chateau help system; the commands below with usage
 | `!coinflip` | `!coinflip` | Flip a coin |
 | `!tipdie` | `!tipdie {from}>{to}` | Adjust one die from the last roll |
 | `!showlastroll` | `!showlastroll` | Show the last dice roll made |
-| `!rolltable` | `!rolltable {table name}` | Roll on a saved random table |
 | `!fen` | `!fen {FEN string}` | Display a chess board from FEN notation |
 
 Related (no help metadata): `!luckforecast`, and the admin-only `!unlockdice`, which is left out of `!help`.
-
-## Roll Tables
-
-`!savetable`, `!savetablesimple`, `!showtables`, `!mytables`, `!tableinfo`, `!tablejson`, `!deletetable` — create, inspect, and remove weighted random tables, rolled with `!rolltable`.
-
-These tables are hand-authored and stored on disk. For the Chateau-database counterpart, which composes its results from identifiers and birth records instead, see [`!discover`](#discover).
 
 ## Games
 

@@ -23,7 +23,7 @@ namespace FChatDicebot
         // first, so adding an alias can't shadow a command that already exists.
         private Dictionary<string, ChatBotCommand> AliasIndex;
 
-        private object SavedTablesFileLock = new object();
+        private object SavedDecksFileLock = new object();
         private object SavedChannelsFileLock = new object();
         private object ChannelDecksLock = new object();
         private object ChannelScoresLock = new object();
@@ -372,8 +372,8 @@ namespace FChatDicebot
             {
                 case CommandLockCategory.SavedChannels:
                     return SavedChannelsFileLock;
-                case CommandLockCategory.SavedTables:
-                    return SavedTablesFileLock;
+                case CommandLockCategory.SavedDecks:
+                    return SavedDecksFileLock;
                 case CommandLockCategory.ChannelDecks:
                     return ChannelDecksLock;
                 case CommandLockCategory.ChannelScores:
@@ -407,38 +407,6 @@ namespace FChatDicebot
             }
 
             return Bot.SavedSlots.FirstOrDefault(a => a.SlotsId == "Bondage").SlotsSetting;
-        }
-
-        public string GetTableNameFromCommandTerms(string[] terms)
-        {
-            var leftovers = terms.Where(a => a != "nolabel" && !a.Contains('+') && !a.Contains('-'));
-
-            string tableName = leftovers.FirstOrDefault();
-            if (tableName != null)
-                tableName = tableName.ToLower();
-
-            return tableName;
-        }
-
-        public int GetRollModifierFromCommandTerms(string[] terms)
-        {
-            string modifierTerm = terms.FirstOrDefault(a => a.StartsWith("+") || a.StartsWith("-"));
-
-            int mod = 0;
-
-            if (modifierTerm != null && modifierTerm.Length > 1)
-            {
-                bool negative = modifierTerm.StartsWith("-");
-
-                modifierTerm = modifierTerm.Substring(1);
-
-                int.TryParse(modifierTerm, out mod);
-
-                if (negative)
-                    mod = -1 * mod;
-            }
-
-            return mod;
         }
 
         public DeckType GetDeckTypeFromCommandTerms(string[] terms, out string deckId)
@@ -963,11 +931,6 @@ namespace FChatDicebot
             Utils.WriteToFileAsData(Bot.SavedDecks, Utils.GetTotalFileName(BotMain.FileFolder, BotMain.SavedDecksFileName));
         }
 
-        public void SaveCustomTablesToDisk()
-        {
-            Utils.WriteToFileAsData(Bot.SavedTables, Utils.GetTotalFileName(BotMain.FileFolder, BotMain.SavedTablesFileName));
-        }
-
         public void SaveAccountSettingsToDisk()
         {
             Utils.WriteToFileAsData(Bot.AccountSettings, Utils.GetTotalFileName(BotMain.FileFolder, BotMain.AccountSettingsFileName));
@@ -977,7 +940,7 @@ namespace FChatDicebot
     public enum CommandLockCategory
     {
         NONE,
-        SavedTables,
+        SavedDecks,
         SavedChannels,
         ChannelDecks,
         ChannelScores,

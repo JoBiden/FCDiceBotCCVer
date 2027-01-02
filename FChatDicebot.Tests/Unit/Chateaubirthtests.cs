@@ -271,7 +271,7 @@ namespace FChatDicebot.Tests.Unit.BotCommands
 
             ChateauBirth.ExecuteBirth(_database, "Bob", new string[0]);
 
-            string line = ChateauDiscover.Execute(_database, new[] { "offspring" }, new Random(1));
+            string line = ChateauDiscover.Execute(new FChatDicebot.BotCommands.Discovery.DiscoveryContext(_database, new Random(1)), new[] { "offspring" });
 
             Assert.Contains("slime", line);
             Assert.Contains("one of a brood of 3", line);

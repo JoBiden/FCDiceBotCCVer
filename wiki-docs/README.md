@@ -16,7 +16,7 @@ How to edit and expand the docs in `wiki-docs/` without letting them rot. This p
 | [Interaction-System](Interaction-System.md) | Consent flow, investment levels, cooldowns, titles, jobs | interaction machinery changes (new tier behavior, lifecycle verbs, cooldown shapes) |
 | [Command-Reference](Command-Reference.md) | Every command, by category | **any** command is added/renamed/re-aliased, or help text/usage changes |
 | [Database-and-Persistence](Database-and-Persistence.md) | Mongo collections, models, file storage, MonDB | a collection, model field, or storage convention is added/changed |
-| [Dice-and-Games](Dice-and-Games.md) | Legacy dicebot: dice, tables, decks, chips, games | rarely — the dicebot is stable |
+| [Dice-and-Games](Dice-and-Games.md) | Legacy dicebot: dice, decks, chips, games | rarely — the dicebot is stable |
 | [F-List-Integration](F-List-Integration.md) | Protocol, auth, reconnect, rate limits | connection handling changes |
 | [Installation-and-Setup](Installation-and-Setup.md) | Prereqs, config files, running the bot | build/config/run-mode changes |
 | [Style-Guide](Style-Guide.md) | Rules for resident-facing strings | a new text pattern becomes canon (owner's call) |

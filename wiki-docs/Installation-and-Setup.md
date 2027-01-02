@@ -114,7 +114,7 @@ Nothing to create by hand. The bot writes `C:\BotData\DiceBot\channel_settings.t
 !updatesetting
 ```
 
-The file is a JSON list of `SavedData/ChannelSettings.cs`, which is the full field list. The ones you are most likely to want are the command prefix, the toggles for chips, games, tables and slots, starting chips, new-user greetings, and `AllowRandomEvents`.
+The file is a JSON list of `SavedData/ChannelSettings.cs`, which is the full field list. The ones you are most likely to want are the command prefix, the toggles for chips, games and slots, starting chips, new-user greetings, and `AllowRandomEvents`.
 
 ## Running the Bot
 

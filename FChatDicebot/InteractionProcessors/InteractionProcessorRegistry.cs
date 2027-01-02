@@ -51,6 +51,8 @@ namespace FChatDicebot.InteractionProcessors
             RegisterProcessor(new BondProcessor());
             RegisterProcessor(new BreedProcessor());
             RegisterProcessor(new TrainProcessor());
+            // Only the giving verb: a statuette can't be asked for, and !pledge reads these keys too.
+            RegisterProcessor(StatuetteProcessor.GiveVerb, new StatuetteProcessor());
             // CorruptionProcessor backs both !corrupt and !purify — same instance under
             // two type keys so each verb routes to the shared sign-aware logic.
             var corruption = new CorruptionProcessor();
@@ -94,8 +96,6 @@ namespace FChatDicebot.InteractionProcessors
             var tissue = new TissueProcessor();
             RegisterProcessor(tissue);
             RegisterProcessor(TissueProcessor.GiveVerb, tissue);
-            // Only the giving verb: a statuette can't be asked for, and !pledge reads these keys too.
-            RegisterProcessor(StatuetteProcessor.GiveVerb, new StatuetteProcessor());
 
             //consequence interactions
             RegisterProcessor(new MonsterizeProcessor());
