@@ -96,6 +96,7 @@ Designed but unshipped:
 | Spec | Status |
 |------|--------|
 | [Achievement-Titles](Future-Social/Achievement-Titles.md) | Planned. Title shapes beyond "one number crosses one threshold". |
+| [Resident-Preferences](Future-Social/Resident-Preferences.md) | Planned. `!preferences`: what fits a resident's character, and what they always, rarely or never consent to. |
 | [NPC-System](Future-Interactions/Infrastructure/NPC-System.md) | **Shelved.** Covers named offspring; the authored cast shipped separately, see [NPC-Cast](NPC-Cast.md). Breed-and-Birth shipped without it and degrades gracefully. |
 
 See [`Future-Interactions/README.md`](Future-Interactions/README.md) and [`Future-Social/README.md`](Future-Social/README.md) for the full designs, organized by tier and dependency.
