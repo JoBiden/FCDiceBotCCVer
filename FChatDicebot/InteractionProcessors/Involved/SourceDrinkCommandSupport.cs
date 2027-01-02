@@ -1,3 +1,4 @@
+using FChatDicebot.BotCommands.Support;
 using FChatDicebot.BotCommands;
 using FChatDicebot.Model;
 using System;
@@ -78,11 +79,9 @@ namespace FChatDicebot.InteractionProcessors.Involved
                 // drunk from, on !letdrink it's the drinker being offered the drink.
                 awaitingConsentFrom = recipient,
             };
-            MonDB.addPendingCommand(pending);
-
             string consentMessage = processor.GetConsentWarning(
                 initiatorProfile, recipientProfile, substance, typedVerb);
-            bot.SendMessageInChannel(consentMessage, channel);
+            ConsentRequests.Post(bot, pending, consentMessage, channel);
         }
     }
 }

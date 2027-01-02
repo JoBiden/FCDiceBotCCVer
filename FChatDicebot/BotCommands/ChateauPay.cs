@@ -159,9 +159,7 @@ namespace FChatDicebot.BotCommands
                     pendingPay.pendingInteraction = payInteraction;
                     pendingPay.awaitingConsentFrom = recipient;
 
-                    MonDB.addPendingCommand(pendingPay);
-
-                    bot.SendMessageInChannel(message, channel);
+                    ConsentRequests.Post(bot, pendingPay, message, channel);
                 }
             }
         }

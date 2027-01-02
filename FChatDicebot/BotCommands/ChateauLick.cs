@@ -1,3 +1,4 @@
+using FChatDicebot.BotCommands.Support;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,9 +66,7 @@ namespace FChatDicebot.BotCommands
                 pendingLick.pendingInteraction = lick;
                 pendingLick.awaitingConsentFrom = recipient;
 
-                MonDB.addPendingCommand(pendingLick);
-
-                bot.SendMessageInChannel(message, channel);
+                ConsentRequests.Post(bot, pendingLick, message, channel);
             }
         }
     }

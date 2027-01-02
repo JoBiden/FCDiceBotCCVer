@@ -1,3 +1,4 @@
+using FChatDicebot.BotCommands.Support;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,9 +66,7 @@ namespace FChatDicebot.BotCommands
                 pendingBoobhat.pendingInteraction = boobhat;
                 pendingBoobhat.awaitingConsentFrom = recipient;
 
-                MonDB.addPendingCommand(pendingBoobhat);
-
-                bot.SendMessageInChannel(message, channel);
+                ConsentRequests.Post(bot, pendingBoobhat, message, channel);
             }
         }
     }

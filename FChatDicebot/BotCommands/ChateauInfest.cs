@@ -1,3 +1,4 @@
+using FChatDicebot.BotCommands.Support;
 using System;
 using FChatDicebot.BotCommands.Base;
 using FChatDicebot.InteractionProcessors;
@@ -84,11 +85,9 @@ namespace FChatDicebot.BotCommands
                 awaitingConsentFrom = recipient
             };
 
-            MonDB.addPendingCommand(pendingInfest);
-
             var processor = InteractionProcessorRegistry.GetProcessor(InfestProcessor.InfestType);
             string message = processor.GetConsentWarning(initiatorProfile, recipientProfile, parasite);
-            bot.SendMessageInChannel(message, channel);
+            ConsentRequests.Post(bot, pendingInfest, message, channel);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FChatDicebot.BotCommands.Support;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -74,11 +75,9 @@ namespace FChatDicebot.BotCommands
             pendingMonsterize.pendingInteraction = monsterize;
             pendingMonsterize.awaitingConsentFrom = recipient;
 
-            MonDB.addPendingCommand(pendingMonsterize);
-
             // Delegate consent wording to the processor so it stays in one place.
             string message = processor.GetConsentWarning(initiatorProfile, recipientProfile, monsterType);
-            bot.SendMessageInChannel(message, channel);
+            ConsentRequests.Post(bot, pendingMonsterize, message, channel);
         }
     }
 }

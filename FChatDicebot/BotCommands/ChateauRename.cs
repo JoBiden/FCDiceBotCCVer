@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FChatDicebot.BotCommands.Support;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -97,9 +98,7 @@ namespace FChatDicebot.BotCommands
                 pendingRename.pendingInteraction = rename;
                 pendingRename.awaitingConsentFrom = recipient;
 
-                MonDB.addPendingCommand(pendingRename);
-
-                bot.SendMessageInChannel(message, channel);
+                ConsentRequests.Post(bot, pendingRename, message, channel);
             }
         }
     }
