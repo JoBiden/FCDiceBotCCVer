@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FChatDicebot.Model;
+using FChatDicebot.Preferences;
 
 namespace FChatDicebot.BotCommands.Discovery
 {
@@ -106,14 +107,17 @@ namespace FChatDicebot.BotCommands.Discovery
         public string Discover(DiscoveryContext context)
         {
             string asked = context.Filter;
+            List<string> words = Words(context);
             List<Dare> pool = Narrow(context);
+            List<ResidentPreference> own = OwnAnswers(context, words);
 
             foreach (Profile partner in Partners(context))
             {
                 foreach (Dare dare in DiscoverySupport.Shuffled(pool, context.Rng))
                 {
                     string type = null, rendered = null;
-                    if (dare.Category != null && !RollIdentifier(context, dare, partner, out type, out rendered)) continue;
+                    if (dare.Category == null ? !Welcome(context, dare, partner, own, null)
+                        : !RollIdentifier(context, dare, partner, own, out type, out rendered)) continue;
                     return Word(context, dare, partner, type, rendered);
                 }
             }
@@ -129,7 +133,7 @@ namespace FChatDicebot.BotCommands.Discovery
         /// </summary>
         private static List<Dare> Narrow(DiscoveryContext context)
         {
-            List<string> words = (context.Filter ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            List<string> words = Words(context);
             string tier = words.FirstOrDefault(w => All.Any(d => d.Tier == w));
             words.Remove(tier);
             string verb = words.FirstOrDefault(w => All.Any(d => d.Verb == w));
@@ -149,14 +153,50 @@ namespace FChatDicebot.BotCommands.Discovery
             return light.Count > 0 ? light : pool;
         }
 
-        /// <summary>Registered residents who spoke lately, in random order, and then the NPCs.</summary>
+        private static List<string> Words(DiscoveryContext context)
+        {
+            return (context.Filter ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        }
+
+        /// <summary>
+        /// The asker's answers that count against a dare: all but the ones about what they just asked
+        /// for by name. Answers about one resident stay, since nobody asks for a partner.
+        /// </summary>
+        private static List<ResidentPreference> OwnAnswers(DiscoveryContext context, List<string> words)
+        {
+            bool verbNamed = words.Any(w => All.Any(d => d.Verb == w));
+            return (context.GetProfile(context.Asker)?.preferences ?? new List<ResidentPreference>())
+                .Where(p => p.person != null || (!words.Any(w => DiscoverySupport.SameName(w, p.name))
+                    && !DiscoverySupport.SameName(context.Filter, p.name)
+                    && !(verbNamed && p.kind == PreferenceKind.Tier)))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Whether neither of them has said no to this, or asked for a warning. The asker's answers
+        /// count as if it were being done to them: someone who won't be spanked isn't dared to spank.
+        /// </summary>
+        private static bool Welcome(DiscoveryContext context, Dare dare, Profile partner, List<ResidentPreference> own, string identifier)
+        {
+            ConsentAsk theirs = ConsentAsk.Of(context.Asker, dare.Verb, identifier, dare.Tier);
+            ConsentAsk yours = ConsentAsk.Of(partner.userName, dare.Verb, identifier, dare.Tier);
+            // What the asker's own body has says nothing about their partner's.
+            if (PreferenceKind.IsBody(yours.ThingKind)) yours.ThingKind = null;
+            return !PreferenceAnswer.IsReluctant(PreferenceRules.Decide(partner.preferences, theirs))
+                && !PreferenceAnswer.IsReluctant(PreferenceRules.Decide(own, yours));
+        }
+
+        /// <summary>
+        /// Registered residents who spoke lately and don't mind being named, in random order, and then
+        /// the NPCs.
+        /// </summary>
         private static IEnumerable<Profile> Partners(DiscoveryContext context)
         {
             foreach (string name in DiscoverySupport.Shuffled(context.RecentSpeakers, context.Rng))
             {
                 if (string.Equals(name, context.Asker, StringComparison.OrdinalIgnoreCase)) continue;
                 Profile resident = context.GetProfile(name);
-                if (resident != null && !resident.isNpc) yield return resident;
+                if (resident != null && !resident.isNpc && PreferenceRules.CanBeDared(resident)) yield return resident;
             }
             foreach (Profile npc in DiscoverySupport.Shuffled(context.Npcs, context.Rng))
             {
@@ -164,7 +204,7 @@ namespace FChatDicebot.BotCommands.Discovery
             }
         }
 
-        private static bool RollIdentifier(DiscoveryContext context, Dare dare, Profile partner, out string type, out string rendered)
+        private static bool RollIdentifier(DiscoveryContext context, Dare dare, Profile partner, List<ResidentPreference> own, out string type, out string rendered)
         {
             type = rendered = null;
             // Someone who names an identifier wants that one, whether or not we would have suggested it.
@@ -179,6 +219,9 @@ namespace FChatDicebot.BotCommands.Discovery
             if (!named && allowed != null)
                 except.AddRange(DiscoverySupport.InCategory(context, dare.Category, false)
                     .Select(i => i.type).Where(t => !allowed.Contains(t, StringComparer.OrdinalIgnoreCase)));
+
+            except.AddRange(DiscoverySupport.InCategory(context, dare.Category, true)
+                .Select(i => i.type).Where(t => !Welcome(context, dare, partner, own, t)));
 
             Identifier picked;
             rendered = DiscoverySupport.PickRendered(context, dare.Category, true, out picked, except.ToArray());

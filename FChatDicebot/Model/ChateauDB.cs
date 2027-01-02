@@ -37,6 +37,10 @@ namespace FChatDicebot.Model
         [BsonIgnoreIfNull]
         public List<string> tissueSubstances { get; set; }
 
+        // What the resident told !preferences. Null until they answer something.
+        [BsonIgnoreIfNull]
+        public List<ResidentPreference> preferences { get; set; }
+
         public Dictionary<string, int> counts { get; set; } = new Dictionary<string, int>();
         public Dictionary<string, string> characteristics { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, List<string>> lists { get; set; } = new Dictionary<string, List<string>>();
@@ -202,6 +206,22 @@ namespace FChatDicebot.Model
         public DateTime timerStart { get; set; } = DateTime.UtcNow;
         public DateTime timerEnd { get; set; }
 
+    }
+
+    /// <summary>One answer given to <c>!preferences</c>. PreferenceRules says what they add up to.</summary>
+    [BsonIgnoreExtraElements]
+    public class ResidentPreference
+    {
+        /// <summary>The login name of the one resident this is about, or null for everyone.</summary>
+        [BsonIgnoreIfNull]
+        public string person { get; set; }
+        /// <summary>One of PreferenceKind's values.</summary>
+        public string kind { get; set; }
+        /// <summary>Which one of that kind. Null for a whole person, bills and dares.</summary>
+        [BsonIgnoreIfNull]
+        public string name { get; set; }
+        /// <summary>One of PreferenceAnswer's values.</summary>
+        public string answer { get; set; }
     }
 
     [BsonIgnoreExtraElements]

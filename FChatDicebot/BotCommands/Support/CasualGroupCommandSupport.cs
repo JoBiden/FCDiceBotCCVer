@@ -97,43 +97,43 @@ namespace FChatDicebot.BotCommands.Support
                 return;
             }
 
+            recipientProfiles = ConsentRequests.WithoutRefusals(bot, recipientProfiles, channel,
+                recipient => BuildInteraction(characterName, recipient.userName, interactionType, identifier));
+            if (recipientProfiles.Count == 0) return;
+
             // Single valid recipient → ordinary 1:1 pending (nicer 1:1 announcement).
             if (recipientProfiles.Count == 1)
             {
                 Profile only = recipientProfiles[0];
-                MonDB.addPendingCommand(new PendingCommand
-                {
-                    pendingInteraction = BuildInteraction(characterName, only.userName, interactionType, identifier),
-                    awaitingConsentFrom = only.userName
-                });
-
                 string single = processor != null
                     ? processor.GetConsentWarning(initiatorProfile, only, identifier)
                     : ConsentWarningText.WithDeclineHint(
                         initiatorProfile.displayName + " wants to interact with " + only.displayName + ". Do you !consent?");
-                bot.SendMessageInChannel(single, channel);
+                var pending = new PendingCommand
+                {
+                    pendingInteraction = BuildInteraction(characterName, only.userName, interactionType, identifier),
+                    awaitingConsentFrom = only.userName
+                };
+                ConsentRequests.Post(bot, pending, single, channel);
                 return;
             }
 
             // Group: one shared id, one seat per recipient, all awaiting their own consent.
             string groupId = Guid.NewGuid().ToString("N");
-            foreach (var recipient in recipientProfiles)
+            List<PendingCommand> seats = recipientProfiles.Select(recipient => new PendingCommand
             {
-                MonDB.addPendingCommand(new PendingCommand
-                {
-                    pendingInteraction = BuildInteraction(characterName, recipient.userName, interactionType, identifier),
-                    awaitingConsentFrom = recipient.userName,
-                    groupId = groupId,
-                    consentState = PendingCommand.PendingConsentState,
-                    sourceChannel = channel
-                });
-            }
+                pendingInteraction = BuildInteraction(characterName, recipient.userName, interactionType, identifier),
+                awaitingConsentFrom = recipient.userName,
+                groupId = groupId,
+                consentState = PendingCommand.PendingConsentState,
+                sourceChannel = channel
+            }).ToList();
 
             string announcement = processor != null
                 ? processor.GetGroupConsentWarning(initiatorProfile, recipientProfiles, identifier)
                 : ConsentWarningText.WithDeclineHint(
                     initiatorProfile.displayName + " wants to interact with several residents. Each of you, do you !consent?");
-            bot.SendMessageInChannel(announcement, channel);
+            ConsentRequests.PostGroup(bot, seats, announcement, channel);
         }
 
         private static Interaction BuildInteraction(string initiator, string recipient, string type, string identifier)

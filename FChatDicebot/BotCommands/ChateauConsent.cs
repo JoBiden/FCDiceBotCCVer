@@ -8,6 +8,8 @@ using FChatDicebot.SavedData;
 using Newtonsoft.Json;
 using FChatDicebot.DiceFunctions;
 using FChatDicebot.Model;
+using FChatDicebot.Preferences;
+using FChatDicebot.BotCommands.Discovery;
 
 namespace FChatDicebot.BotCommands
 {
@@ -52,9 +54,6 @@ namespace FChatDicebot.BotCommands
 
             var database = MonDB.GetDatabase();
             int pendingMinutesKeep = InteractionProcessors.GroupInteractionResolver.PendingMinutesKeep;
-            // Raised from 500: consent readouts were collapsing into a spoiler more often
-            // than the length really warranted, hiding ordinary-sized results behind a click.
-            int maxNoSpoilerLength = 1000;
             string privateMessage = string.Empty;
             string channelMessage = string.Empty;
 
@@ -155,10 +154,7 @@ namespace FChatDicebot.BotCommands
                 privateMessage += waitMessage;
             }
 
-            if (channelMessage.Length > maxNoSpoilerLength)
-            {
-                channelMessage = "Consent is such a wonderful thing~ This was a long one though, so the details are in the spoiler below. \n[spoiler]" + channelMessage + "[/spoiler]";
-            }
+            channelMessage = SpoilerIfLong(channelMessage);
 
             if (channelMessage != string.Empty)
             {
@@ -168,6 +164,16 @@ namespace FChatDicebot.BotCommands
             {
                 bot.SendPrivateMessage(privateMessage, characterName);
             }
+        }
+
+        /// <summary>Tucks a long result into a spoiler, so it doesn't fill the channel.</summary>
+        internal static string SpoilerIfLong(string channelMessage)
+        {
+            // Raised from 500: consent readouts were collapsing into a spoiler more often
+            // than the length really warranted, hiding ordinary-sized results behind a click.
+            const int maxNoSpoilerLength = 1000;
+            return channelMessage.Length <= maxNoSpoilerLength ? channelMessage
+                : "Consent is such a wonderful thing~ This was a long one though, so the details are in the spoiler below. \n[spoiler]" + channelMessage + "[/spoiler]";
         }
 
         /// <summary>
@@ -249,6 +255,11 @@ namespace FChatDicebot.BotCommands
                 string completion = processor.GetCompletionMessageWithStatusEffects(initProfile, recipProfile, interaction.identifier, interaction.type);
                 outcome.ChannelMessage += completion;
                 outcome.ChannelMessage += processor.GetAndClearRateLimitMessage();
+
+                if (interaction.type == "monsterize")
+                {
+                    outcome.ConsenterNote = PreferenceText.SpeciesMismatch(recipProfile, new DiscoveryContext(MonDB.GetDatabase(), null));
+                }
 
                 // Settled after the completion text, so reminders can tell which pledge this kept.
                 // An empty completion means a lost race: nothing happened, so nothing was kept.
